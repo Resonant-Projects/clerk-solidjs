@@ -53,8 +53,21 @@ describe('IsomorphicClerk setActive', () => {
       publishableKey: 'pk_test_XXX'
     });
 
-    await expect(
-      isomorphicClerk.setActive({ session: 'sess_123' })
-    ).rejects.toBeUndefined();
+    let result!: Promise<void>;
+    expect(() => {
+      result = isomorphicClerk.setActive({ session: 'sess_123' });
+    }).not.toThrow();
+
+    const error = await result.then(
+      () => {
+        throw new Error('expected setActive to reject');
+      },
+      (reason: unknown) => reason
+    );
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toBe(
+      'setActive() cannot run because no Clerk instance is available.'
+    );
+    expect((error as Error).message).not.toContain('sess_123');
   });
 });
