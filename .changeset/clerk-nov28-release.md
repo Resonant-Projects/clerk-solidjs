@@ -4,7 +4,7 @@
 
 Update Clerk dependencies to the Nov 25 releases: `@clerk/backend` 3.33.1 and `@clerk/shared` 4.50.0.
 
-**Passed through from Clerk.** `useSignUp()`'s `signUp.create()` accepts a `channel`. With `strategy: 'phone_code'` and a `phoneNumber`, it creates the sign-up and sends the code over that channel, such as `'whatsapp'`, in one request. `signUp.update()` accepts a `password`, so a custom flow can set one on a sign-up created without it, such as one started from an invitation. Both reach clerk-js unchanged, also when called before Clerk loads. `useOAuthConsent()`'s consent info has `maxOrganizations`, the most organizations one consent can grant. It is `1` unless the instance allows more.
+**Passed through from Clerk.** `useSignUp()`'s `signUp.create()` accepts a `channel`. With `strategy: 'phone_code'` and a `phoneNumber`, it creates the sign-up and sends the code over that channel, such as `'whatsapp'`, in one request. `signUp.update()` accepts a `password`, so a custom flow can set one on a sign-up created without it, such as one started from an invitation. Both reach clerk-js unchanged, also when called before Clerk loads. `useOAuthConsent()`'s consent info has an optional `maxOrganizations`, the most organizations one consent can grant. Clerk sets it to `1` unless the instance allows more. It can be `undefined`, so handle that before enforcing a limit.
 
 A session token whose header or payload is JSON but not an object is now an invalid token. `clerkMiddleware()` signs out a request carrying one with reason `token-invalid`, and `verifyToken()` rejects it with a `TokenVerificationError` whose reason is `token-invalid`. Before, `verifyToken()` threw a `TypeError` for a `null` header.
 
