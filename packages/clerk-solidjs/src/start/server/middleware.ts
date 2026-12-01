@@ -342,14 +342,14 @@ export const clerkMiddleware = (
       const result = await authenticate(fetchEvent);
       if ('response' in result) return result.response;
       // SolidStart's FetchEvent.response is h3's event.res.
-      stageHeaders(fetchEvent.response as H3EventLike['res'], result.headers);
+      stageHeaders(fetchEvent.response, result.headers);
       return;
     }
 
     // An h3 v2 middleware: SolidStart provides the FetchEvent while it runs.
     const h3Event = event as H3EventLike;
     const fetchEvent =
-      (getRequestEvent() as FetchEvent | undefined) ??
+      getRequestEvent() ??
       (h3Event.context?.solidFetchEvent as FetchEvent | undefined);
     if (!fetchEvent) {
       return errorThrower.throw(
@@ -359,7 +359,7 @@ export const clerkMiddleware = (
     const result = await authenticate(fetchEvent);
     if ('response' in result) return result.response;
 
-    const res = h3Event.res ?? (fetchEvent.response as H3EventLike['res']);
+    const res = h3Event.res ?? fetchEvent.response;
     let response: unknown;
     try {
       response = await next();

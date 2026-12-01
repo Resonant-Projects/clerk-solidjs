@@ -240,7 +240,7 @@ export function usePagesOrInfinite<Args, Data>(
       () => params().config.isSignedIn === false,
       (isSignedOut, wasSignedOut) => {
         const { keys } = untrack(params);
-        if (!client || keys.authenticated !== true) return;
+        if (!client || !keys.authenticated) return;
         if (wasSignedOut === false && isSignedOut) {
           const stableKeys: readonly string[] = withInfiniteKey(keys.stableKey);
           client.removeQueries({
@@ -277,9 +277,7 @@ export function usePagesOrInfinite<Args, Data>(
         : (cached?.pages ?? []);
       const validPages = Array.isArray(pages) ? pages.filter(Boolean) : [];
       return {
-        data: validPages
-          .flatMap((page) => page?.data ?? [])
-          .filter(Boolean) as Data[],
+        data: validPages.flatMap((page) => page?.data ?? []).filter(Boolean),
         count: validPages[validPages.length - 1]?.total_count ?? 0,
         page: validPages.length > 0 ? validPages.length : initialPage
       };

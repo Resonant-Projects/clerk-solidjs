@@ -166,7 +166,7 @@ export class IsomorphicClerk
   };
 
   redirectToSignIn = async (opts?: SignInRedirectOptions) => {
-    const callback = () => this.clerkjs?.redirectToSignIn(opts as any);
+    const callback = () => this.clerkjs?.redirectToSignIn(opts);
     if (this.clerkjs && this.loaded) {
       return callback();
     } else {
@@ -176,7 +176,7 @@ export class IsomorphicClerk
   };
 
   redirectToSignUp = async (opts?: SignUpRedirectOptions) => {
-    const callback = () => this.clerkjs?.redirectToSignUp(opts as any);
+    const callback = () => this.clerkjs?.redirectToSignUp(opts);
     if (this.clerkjs && this.loaded) {
       return callback();
     } else {
@@ -417,7 +417,7 @@ export class IsomorphicClerk
   ): Promise<OrganizationResource | void> => {
     const callback = () => this.clerkjs?.createOrganization(params);
     if (this.clerkjs && this.loaded) {
-      return callback() as Promise<OrganizationResource>;
+      return callback();
     } else {
       this.premountMethodCalls.set('createOrganization', callback);
     }
@@ -428,7 +428,7 @@ export class IsomorphicClerk
   ): Promise<OrganizationResource | void> => {
     const callback = () => this.clerkjs?.getOrganization(organizationId);
     if (this.clerkjs && this.loaded) {
-      return callback() as Promise<OrganizationResource>;
+      return callback();
     } else {
       this.premountMethodCalls.set('getOrganization', callback);
     }
@@ -439,7 +439,7 @@ export class IsomorphicClerk
   ): Promise<WaitlistResource | void> => {
     const callback = () => this.clerkjs?.joinWaitlist(params);
     if (this.clerkjs && this.loaded) {
-      return callback() as Promise<WaitlistResource>;
+      return callback();
     } else {
       this.premountMethodCalls.set('joinWaitlist', callback);
     }
