@@ -1,3 +1,4 @@
+import eslintComments from '@eslint-community/eslint-plugin-eslint-comments';
 import pluginJs from '@eslint/js';
 import solid from 'eslint-plugin-solid/configs/typescript';
 import globals from 'globals';
@@ -13,6 +14,14 @@ export default tseslint.config(
     linterOptions: {
       reportUnusedDisableDirectives: 'error',
       reportUnusedInlineConfigs: 'error'
+    }
+  },
+  // Every disable comment names its rules and says why after `--`.
+  {
+    plugins: { '@eslint-community/eslint-comments': eslintComments },
+    rules: {
+      '@eslint-community/eslint-comments/require-description': 'error',
+      '@eslint-community/eslint-comments/no-unlimited-disable': 'error'
     }
   },
   pluginJs.configs.recommended,
