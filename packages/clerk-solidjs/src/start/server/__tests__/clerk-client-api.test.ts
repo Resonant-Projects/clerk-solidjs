@@ -1,8 +1,11 @@
-import { OAuthTokenExchangeError } from '@clerk/backend/errors';
+import {
+  OAuthTokenExchangeError,
+  TokenVerificationError
+} from '@clerk/backend/errors';
 import { expectTypeOf } from 'expect-type';
 import { describe, expect, it, vi } from 'vitest';
 import type { Session, User } from '../index';
-import { clerkClient, createClerkClient } from '../index';
+import { clerkClient, createClerkClient, verifyToken } from '../index';
 
 // clerkClient() and createClerkClient() hand back @clerk/backend's client, so
 // Backend API methods Clerk adds reach SolidStart apps without changes here.
@@ -120,4 +123,50 @@ describe('clerkClient().oauthApplications.__experimental_exchangeToken()', () =>
       expiresIn?: number;
     }>();
   });
+});
+
+// @clerk/backend 3.33.1: a token whose header or payload is JSON but not an
+// object is an invalid token. clerkMiddleware() passes acceptsToken: 'any'.
+describe('a token whose header or payload is not a JSON object', () => {
+  const publishableKey = 'pk_test_Y2xlcmsuZXhhbXBsZS5jb20k';
+  const secretKey = 'sk_test_fake';
+  const b64 = (json: string) => Buffer.from(json).toString('base64url');
+  const tokens = [
+    ['a null header', `${b64('null')}.${b64('{}')}.sig`],
+    ['a string header', `${b64('"x"')}.${b64('{}')}.sig`],
+    [
+      'an array payload',
+      `${b64('{"alg":"RS256","kid":"k"}')}.${b64('[1]')}.sig`
+    ]
+  ] as const;
+
+  it.each(tokens)(
+    'signs out a request with %s as token-invalid, without a request',
+    async (_, token) => {
+      const fetchSpy = vi.spyOn(globalThis, 'fetch');
+      try {
+        const client = clerkClient({ secretKey, publishableKey });
+        const state = await client.authenticateRequest(
+          new Request('https://example.com/', {
+            headers: { authorization: `Bearer ${token}` }
+          }),
+          { secretKey, publishableKey, acceptsToken: 'any' }
+        );
+        expect(state.status).toBe('signed-out');
+        expect(state.reason).toBe('token-invalid');
+        expect(fetchSpy).not.toHaveBeenCalled();
+      } finally {
+        fetchSpy.mockRestore();
+      }
+    }
+  );
+
+  it.each(tokens)(
+    'makes verifyToken() reject %s with TokenVerificationError',
+    async (_, token) => {
+      const verify = verifyToken(token, { secretKey });
+      await expect(verify).rejects.toBeInstanceOf(TokenVerificationError);
+      await expect(verify).rejects.toMatchObject({ reason: 'token-invalid' });
+    }
+  );
 });

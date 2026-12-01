@@ -457,3 +457,59 @@ describe('the legacy entry', () => {
     expect(typeof result.setActive).toBe('function');
   });
 });
+
+// @clerk/shared 4.50.0: create() sends the phone code over a channel in the
+// same request, and update() sets a password on a sign-up created without one.
+describe('sign-up create() and update() options', () => {
+  type SignUp = SignUpSignalValue['signUp'];
+
+  it('types channel on create() and password on update()', () => {
+    expectTypeOf<NonNullable<Parameters<SignUp['create']>[0]>>()
+      .toHaveProperty('channel')
+      .not.toBeAny();
+    expectTypeOf({
+      strategy: 'phone_code' as const,
+      phoneNumber: '+15555550100',
+      channel: 'whatsapp' as const
+    }).toExtend<NonNullable<Parameters<SignUp['create']>[0]>>();
+    expectTypeOf<NonNullable<Parameters<SignUp['update']>[0]>>().toHaveProperty(
+      'password'
+    );
+  });
+
+  it("passes both to clerk-js's sign-up unchanged once Clerk loads", async () => {
+    const signUpFuture = {
+      create: vi.fn(async () => ({ error: null })),
+      update: vi.fn(async () => ({ error: null }))
+    };
+    const { clerkJS, finishLoading } = setup({ signUp: signUpFuture });
+
+    let signUp!: SignUp;
+    const Form = () => {
+      ({ signUp } = useSignUp());
+      return null;
+    };
+    render(() => (
+      <ClerkProvider
+        publishableKey={TEST_PUBLISHABLE_KEY}
+        Clerk={clerkJS as any}
+      >
+        <Form />
+      </ClerkProvider>
+    ));
+
+    const create = {
+      strategy: 'phone_code' as const,
+      phoneNumber: '+15555550100',
+      channel: 'whatsapp' as const
+    };
+    const update = { password: 'correct-horse-battery' };
+    const results = [signUp.create(create), signUp.update(update)];
+    expect(signUpFuture.create).not.toHaveBeenCalled();
+
+    finishLoading();
+    await expect(Promise.all(results)).resolves.toHaveLength(2);
+    expect(signUpFuture.create).toHaveBeenCalledExactlyOnceWith(create);
+    expect(signUpFuture.update).toHaveBeenCalledExactlyOnceWith(update);
+  });
+});
