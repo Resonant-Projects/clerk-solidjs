@@ -8,6 +8,13 @@ export default tseslint.config(
     ignores: ['node_modules/**', 'dist/**', 'src/vendor/**']
   },
   { languageOptions: { globals: { ...globals.browser, ...globals.node } } },
+  // A disable comment or inline config that no longer does anything fails lint.
+  {
+    linterOptions: {
+      reportUnusedDisableDirectives: 'error',
+      reportUnusedInlineConfigs: 'error'
+    }
+  },
   pluginJs.configs.recommended,
   ...tseslint.configs.recommended,
   { files: ['**/*.{ts,tsx}'], ...solid },

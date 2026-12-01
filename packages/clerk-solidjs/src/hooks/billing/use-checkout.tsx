@@ -115,11 +115,10 @@ export const useCheckout = (
     })
   );
 
-  // The views read `value()` lazily, in whatever scope reads them.
   return {
-    // eslint-disable-next-line solid/reactivity
+    // eslint-disable-next-line solid/reactivity -- liveView reads lazily, in the reader's scope.
     checkout: liveView(() => value().checkout),
-    // eslint-disable-next-line solid/reactivity
+    // eslint-disable-next-line solid/reactivity -- liveView reads lazily, in the reader's scope.
     errors: liveView(() => value().errors),
     get fetchStatus() {
       return value().fetchStatus;
