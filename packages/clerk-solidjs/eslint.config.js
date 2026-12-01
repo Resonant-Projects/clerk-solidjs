@@ -18,6 +18,30 @@ export default tseslint.config(
   pluginJs.configs.recommended,
   ...tseslint.configs.recommended,
   { files: ['**/*.{ts,tsx}'], ...solid },
+  // Solid 1.9 rules beyond the preset: SSR state, DOM attributes and
+  // dead signals; and the preset's warnings that have no hits, as errors.
+  // solid/reactivity stays a warning: the context providers still trip it.
+  {
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      'solid/no-module-scope-reactive-primitive': 'error',
+      'solid/no-accessor-as-prop': 'error',
+      'solid/no-boolean-enumerated-attribute': 'error',
+      'solid/no-unused-signal': 'error',
+      'solid/components-return-once': 'error',
+      'solid/event-handlers': 'error',
+      'solid/imports': 'error',
+      'solid/no-react-deps': 'error',
+      'solid/no-react-specific-props': 'error',
+      'solid/self-closing-comp': 'error',
+      'solid/style-prop': 'error'
+    }
+  },
+  {
+    // These signals are the reactive-spread source under test.
+    files: ['src/components/__tests__/custom-pages.test.tsx'],
+    rules: { 'solid/no-unused-signal': 'off' }
+  },
   {
     rules: {
       '@typescript-eslint/no-explicit-any': 'off',
