@@ -242,7 +242,7 @@ export class IsomorphicClerk
     }
   };
 
-  // eslint-disable-next-line @typescript-eslint/no-misused-promises -- Returns a Promise, unlike the other redirects; dropping `async` would change the return type.
+  // eslint-disable-next-line @typescript-eslint/no-misused-promises -- Clerk types redirectToWaitlist as returning void, but this wrapper returns a Promise like most redirects; dropping `async` would change its return type.
   redirectToWaitlist = async () => {
     const callback = () => this.clerkjs?.redirectToWaitlist();
     if (this.clerkjs && this.loaded) {
