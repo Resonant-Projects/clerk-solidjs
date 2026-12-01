@@ -216,9 +216,7 @@ export const PaymentElementProvider = (
 
   const locale = () => {
     try {
-      const localization = untrack(clerk).__internal_getOption(
-        'localization'
-      ) as { locale?: string } | undefined;
+      const localization = untrack(clerk).__internal_getOption('localization');
       return (localization?.locale || 'en').split('-')[0];
     } catch {
       return 'en';

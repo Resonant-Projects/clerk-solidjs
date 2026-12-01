@@ -26,7 +26,7 @@ async function resolveResult<T>(
   try {
     const resolved = await result;
     if (resolved instanceof Response) {
-      return resolved.json();
+      return await resolved.json();
     }
     return resolved;
   } catch (error) {

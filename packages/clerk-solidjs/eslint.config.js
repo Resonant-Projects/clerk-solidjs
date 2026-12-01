@@ -74,5 +74,24 @@ export default tseslint.config(
       '@typescript-eslint/only-throw-error': 'error',
       '@typescript-eslint/prefer-promise-reject-errors': 'error'
     }
+  },
+  // Type-aware rules: casts, void, switches and awaits that hide intent.
+  {
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-meaningless-void-operator': 'error',
+      '@typescript-eslint/no-unnecessary-boolean-literal-compare': 'error',
+      '@typescript-eslint/return-await': ['error', 'in-try-catch'],
+      '@typescript-eslint/switch-exhaustiveness-check': [
+        'error',
+        { considerDefaultExhaustiveForUnions: true }
+      ]
+    }
+  },
+  {
+    // Tests keep their assertions for now.
+    files: ['**/*.{ts,tsx}'],
+    ignores: ['**/__tests__/**'],
+    rules: { '@typescript-eslint/no-unnecessary-type-assertion': 'error' }
   }
 );

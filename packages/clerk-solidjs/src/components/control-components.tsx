@@ -135,7 +135,7 @@ export const RedirectToSignIn = withClerk(
       const hasSignedInSessions =
         (clerk.client?.signedInSessions?.length ?? 0) > 0;
       if (clerk.session === null && hasSignedInSessions) {
-        void clerk.redirectToAfterSignOut();
+        clerk.redirectToAfterSignOut();
       } else {
         void clerk.redirectToSignIn({ ...redirectToSignInProps });
       }

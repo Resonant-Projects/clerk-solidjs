@@ -43,6 +43,7 @@ export function useAPIKeys<T extends UseAPIKeysParams>(
 
   recordTelemetryOnce(clerk, () => eventMethodCalled('useAPIKeys'));
 
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- tsgo, which runs type-check, rejects the defaults as T without it.
   const safeValues = createSafeValues(() => params?.(), {
     initialPage: 1,
     pageSize: 10,
