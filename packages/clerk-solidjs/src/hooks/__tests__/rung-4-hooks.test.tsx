@@ -1,6 +1,7 @@
 import type { UserResource } from '@clerk/shared/types';
 import { cleanup, render } from '@solidjs/testing-library';
 import { QueryClient } from '@tanstack/query-core';
+import { expectTypeOf } from 'expect-type';
 import { createSignal, type JSX } from 'solid-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -235,6 +236,15 @@ describe('previous data across accounts', () => {
 });
 
 describe('useOAuthConsent', () => {
+  // @clerk/shared 4.50.0: how many organizations one consent can grant.
+  it('types maxOrganizations on the consent info', () => {
+    expectTypeOf<
+      NonNullable<ReturnType<ReturnType<typeof useOAuthConsent>['data']>>
+    >()
+      .toHaveProperty('maxOrganizations')
+      .toEqualTypeOf<number | undefined>();
+  });
+
   it('fetches the consent info for a client, and follows its params', async () => {
     const getConsentInfo = vi.fn(async ({ oauthClientId }: any) => ({
       oauthApplicationName: `App ${oauthClientId}`
