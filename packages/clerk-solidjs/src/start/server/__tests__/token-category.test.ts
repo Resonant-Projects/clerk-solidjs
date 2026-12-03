@@ -12,16 +12,18 @@ const { privateKey, publicKey } = generateKeyPairSync('rsa', {
   modulusLength: 2048
 });
 const jwtKey = publicKey.export({ type: 'spki', format: 'pem' }).toString();
+const ecKeys = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
 
 const SESSION_TOKEN_CATEGORY = 'cl_B7d4PD111AAA';
 
 const sessionToken = (
   category: string | undefined,
-  claims: Record<string, unknown> = {}
+  claims: Record<string, unknown> = {},
+  alg: 'RS256' | 'ES256' = 'RS256'
 ) => {
   const now = Math.floor(Date.now() / 1000);
   const header = Buffer.from(
-    JSON.stringify({ alg: 'RS256', typ: 'JWT', kid: 'test-key', cat: category })
+    JSON.stringify({ alg, typ: 'JWT', kid: 'test-key', cat: category })
   ).toString('base64url');
   const payload = Buffer.from(
     JSON.stringify({
@@ -35,10 +37,14 @@ const sessionToken = (
     })
   ).toString('base64url');
   const data = `${header}.${payload}`;
-  return `${data}.${sign('RSA-SHA256', Buffer.from(data), privateKey).toString('base64url')}`;
+  const key =
+    alg === 'ES256'
+      ? { key: ecKeys.privateKey, dsaEncoding: 'ieee-p1363' as const }
+      : privateKey;
+  return `${data}.${sign('sha256', Buffer.from(data), key).toString('base64url')}`;
 };
 
-const authenticate = async (token: string) => {
+const authenticate = async (token: string, verificationKey = jwtKey) => {
   const event = {
     request: new Request('https://app.example.com/api/me', {
       headers: { authorization: `Bearer ${token}` }
@@ -49,7 +55,7 @@ const authenticate = async (token: string) => {
   await clerkMiddleware({
     publishableKey: TEST_PUBLISHABLE_KEY,
     secretKey: 'sk_test_fake',
-    jwtKey
+    jwtKey: verificationKey
   })(event);
   return event;
 };
@@ -97,6 +103,26 @@ describe('verifyToken from clerk-solidjs/start/server', () => {
     await expect(
       verifyToken(sessionToken(SESSION_TOKEN_CATEGORY), { jwtKey })
     ).resolves.toMatchObject({ sub: 'user_test', sid: 'sess_test' });
+  });
+
+  it('verifies an ES256 session token through the server export and middleware', async () => {
+    const token = sessionToken(SESSION_TOKEN_CATEGORY, {}, 'ES256');
+    const ecJwtKey = ecKeys.publicKey
+      .export({ type: 'spki', format: 'pem' })
+      .toString();
+
+    await expect(
+      verifyToken(token, { jwtKey: ecJwtKey })
+    ).resolves.toMatchObject({
+      sub: 'user_test',
+      sid: 'sess_test'
+    });
+    const event = await authenticate(token, ecJwtKey);
+    expect(event.locals.auth).toMatchObject({
+      isAuthenticated: true,
+      userId: 'user_test',
+      sessionId: 'sess_test'
+    });
   });
 });
 
