@@ -437,7 +437,7 @@
     "vendor:clerk-ui-types": "node scripts/vendor-clerk-ui-types.mjs"
   },
   "dependencies": {
-    "@clerk/backend": "^3.33.1",
+    "@clerk/backend": "^3.34.0",
     "@clerk/shared": "^4.50.0",
     "@solid-primitives/jsx-tokenizer": "^1.1.4",
     "@tanstack/query-core": "^5.105.0",
