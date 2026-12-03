@@ -1,5 +1,17 @@
 # clerk-solidjs
 
+## 4.8.0
+
+### Minor Changes
+
+- eccfad2: Update `@clerk/backend` to 3.34.0. `verifyToken()` and SolidStart authentication now support ES256-signed tokens and Clerk instances with multiple signing keys.
+
+  When `CLERK_JWT_KEY` uses a different algorithm from the token, verification can fetch the matching key from Clerk if a secret key is configured. Session cookies signed by a key that has left Clerk's key set now trigger a handshake when possible. If the request cannot start a handshake, Clerk signs it out with `session-token-kid-mismatch`.
+
+### Patch Changes
+
+- eef2eb1: `setActive()` now rejects with an `Error` when no Clerk instance is available, such as during server rendering. The message says that `setActive()` cannot run without one and leaves out your session and organization parameters. Before, the promise rejected with `undefined`. If your code catches that rejection and checks for `undefined`, check for an `Error` instead. When a Clerk instance exists, `setActive()` still forwards your parameters and passes on Clerk's own result or rejection unchanged.
+
 ## 4.7.0
 
 ### Minor Changes
