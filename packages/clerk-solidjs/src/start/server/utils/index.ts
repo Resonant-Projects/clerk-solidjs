@@ -5,8 +5,8 @@ import { getEnvVariable, getPublicEnvVariables } from '../../utils/env';
 import type { AdditionalStateOptions, AnyRequestState } from '../types';
 
 /**
- * Wraps obscured clerk internals with a readable `clerkState` key.
- * This is intended to be passed into <ClerkProvider>
+ * Wraps serialized Clerk SSR state under `__internal_clerk_state`
+ * for passing into `<ClerkProvider>`.
  *
  * @internal
  */

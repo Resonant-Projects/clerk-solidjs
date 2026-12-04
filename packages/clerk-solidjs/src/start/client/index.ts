@@ -5,7 +5,7 @@ export {
    * @example
    * ```tsx
    * // app.tsx
-   * import { ClerkProvider } from 'clerk-solidjs/start';
+   * import { ClerkProvider } from '@resonant-projects/clerk-solidjs/start';
    *
    * export default function App() {
    *   return (

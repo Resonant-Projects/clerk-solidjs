@@ -2,22 +2,20 @@ export {
   /**
    * The main Clerk context provider. You must wrap your application in a `ClerkProvider` to enable Clerk features.
    *
-   * If using SolidStart, import from `clerk-solidjs/start` instead.
+   * If using SolidStart, import from `@resonant-projects/clerk-solidjs/start` instead.
    *
    * @example
    * ```tsx
    * // App.tsx
-   * import { ClerkProvider } from 'clerk-solidjs';
+   * import { ClerkProvider } from '@resonant-projects/clerk-solidjs';
    *
    * const App = () => (
    *   <Router root={(props) => (
-   *     <ClerkProvider>
+   *     <ClerkProvider publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY}>
    *       <Suspense>{props.children}</Suspense>
    *     </ClerkProvider>
    *   )}>
-   *     <Routes>
-   *       <Route path="/" component={Home} />
-   *     </Routes>
+   *     <Route path="/" component={Home} />
    *   </Router>
    * );
    * ```
