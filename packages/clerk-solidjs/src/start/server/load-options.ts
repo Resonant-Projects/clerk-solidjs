@@ -35,11 +35,10 @@ export const loadOptions = (
     getEnvVariable('CLERK_API_URL') ||
     apiUrlFromPublishableKey(publishableKey);
   const apiVersion = overrides.apiVersion || env.API_VERSION;
-  const domain =
-    handleValueOrFn(overrides.domain, new URL(request.url)) || env.DOMAIN;
+  const requestUrl = new URL(request.url);
+  const domain = handleValueOrFn(overrides.domain, requestUrl) || env.DOMAIN;
   const isSatellite =
-    handleValueOrFn(overrides.isSatellite, new URL(request.url)) ||
-    env.IS_SATELLITE;
+    handleValueOrFn(overrides.isSatellite, requestUrl) || env.IS_SATELLITE;
   // The Frontend API proxy's path, when it serves this request's URL.
   const frontendApiProxyPath =
     proxy &&
@@ -107,5 +106,3 @@ export const loadOptions = (
     }
   };
 };
-
-export type LoadedOptions = ReturnType<typeof loadOptions>;

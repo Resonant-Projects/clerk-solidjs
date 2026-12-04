@@ -35,6 +35,7 @@ export function getResponseClerkState(
   requestState: AnyRequestState,
   additionalStateOptions: AdditionalStateOptions = {}
 ) {
+  const publicEnvs = getPublicEnvVariables();
   const clerkInitialState = wrapWithClerkState({
     __clerk_ssr_state: requestState.toAuth(),
     __publishableKey: requestState.publishableKey,
@@ -52,10 +53,10 @@ export function getResponseClerkState(
     __telemetryDisabled: isTruthy(getEnvVariable('CLERK_TELEMETRY_DISABLED')),
     __telemetryDebug: isTruthy(getEnvVariable('CLERK_TELEMETRY_DEBUG')),
     __unsafeDisableDevelopmentModeConsoleWarning:
-      getPublicEnvVariables().unsafeDisableDevelopmentModeConsoleWarning,
+      publicEnvs.unsafeDisableDevelopmentModeConsoleWarning,
     // A server-only CLERK_CHECKOUT_CONTINUE_URL reaches the browser this way.
     __newSubscriptionRedirectUrl:
-      getPublicEnvVariables().newSubscriptionRedirectUrl || undefined,
+      publicEnvs.newSubscriptionRedirectUrl || undefined,
     __signInForceRedirectUrl:
       additionalStateOptions.signInForceRedirectUrl ||
       getEnvVariable('CLERK_SIGN_IN_FORCE_REDIRECT_URL') ||

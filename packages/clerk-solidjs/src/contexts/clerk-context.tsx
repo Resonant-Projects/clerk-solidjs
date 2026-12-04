@@ -35,8 +35,6 @@ type ClerkContextProvider = {
   children: JSXElement;
 };
 
-export type ClerkContextProviderState = Resources;
-
 export function ClerkContextProvider(props: ClerkContextProvider): JSX.Element {
   const {
     isomorphicClerk: clerk,
@@ -44,7 +42,7 @@ export function ClerkContextProvider(props: ClerkContextProvider): JSX.Element {
     loaded: clerkLoaded
   } = useLoadedIsomorphicClerk(() => props.isomorphicClerkOptions);
 
-  const [state, setState] = createSignal<ClerkContextProviderState>({
+  const [state, setState] = createSignal<Resources>({
     client: clerk().client as ClientResource,
     session: clerk().session,
     user: clerk().user,
