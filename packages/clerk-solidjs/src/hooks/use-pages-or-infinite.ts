@@ -318,12 +318,12 @@ export function usePagesOrInfinite<Args, Data>(
   );
   const hasNextPage = createMemo(() =>
     triggerInfinite()
-      ? Boolean(infiniteQuery().hasNextPage)
+      ? infiniteQuery().hasNextPage
       : calculateHasNextPage(count(), page(), pageSize)
   );
   const hasPreviousPage = createMemo(() =>
     triggerInfinite()
-      ? Boolean(infiniteQuery().hasPreviousPage)
+      ? infiniteQuery().hasPreviousPage
       : calculateHasPreviousPage(page(), pageSize, offsetCount)
   );
 

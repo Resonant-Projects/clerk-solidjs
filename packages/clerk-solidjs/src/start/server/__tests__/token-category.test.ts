@@ -11,7 +11,7 @@ import type { SessionAuthObjectWithRedirect } from '../types';
 const { privateKey, publicKey } = generateKeyPairSync('rsa', {
   modulusLength: 2048
 });
-const jwtKey = publicKey.export({ type: 'spki', format: 'pem' }).toString();
+const jwtKey = publicKey.export({ type: 'spki', format: 'pem' });
 const ecKeys = generateKeyPairSync('ec', { namedCurve: 'prime256v1' });
 
 const SESSION_TOKEN_CATEGORY = 'cl_B7d4PD111AAA';
@@ -107,9 +107,7 @@ describe('verifyToken from clerk-solidjs/start/server', () => {
 
   it('verifies an ES256 session token through the server export and middleware', async () => {
     const token = sessionToken(SESSION_TOKEN_CATEGORY, {}, 'ES256');
-    const ecJwtKey = ecKeys.publicKey
-      .export({ type: 'spki', format: 'pem' })
-      .toString();
+    const ecJwtKey = ecKeys.publicKey.export({ type: 'spki', format: 'pem' });
 
     await expect(
       verifyToken(token, { jwtKey: ecJwtKey })
