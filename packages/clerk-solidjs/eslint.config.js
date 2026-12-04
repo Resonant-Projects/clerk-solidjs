@@ -21,7 +21,11 @@ export default tseslint.config(
     plugins: { '@eslint-community/eslint-comments': eslintComments },
     rules: {
       '@eslint-community/eslint-comments/require-description': 'error',
-      '@eslint-community/eslint-comments/no-unlimited-disable': 'error'
+      '@eslint-community/eslint-comments/no-unlimited-disable': 'error',
+      '@eslint-community/eslint-comments/disable-enable-pair': [
+        'error',
+        { allowWholeFile: true }
+      ]
     }
   },
   pluginJs.configs.recommended,

@@ -109,7 +109,6 @@ export interface HeadlessBrowserClerkConstructor {
 
 export type WithClerkProp<T = unknown> = T & { clerk: Accessor<LoadedClerk> };
 
-// Clerk object
 export interface MountProps {
   mount: (node: HTMLDivElement, props: any) => void;
   unmount: (node: HTMLDivElement) => void;
@@ -307,11 +306,11 @@ export type PagesOrInfiniteConfig = PaginatedHookConfig<{
 
 export type PagesOrInfiniteOptions = {
   /**
-   * This the starting point for your fetched results. The initial value persists between re-renders
+   * The starting page for fetched results.
    */
   initialPage?: number;
   /**
-   * Maximum number of items returned per request. The initial value persists between re-renders
+   * Maximum number of items returned per request.
    */
   pageSize?: number;
 };
