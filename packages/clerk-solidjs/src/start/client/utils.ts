@@ -84,7 +84,6 @@ export const mergeWithPublicEnvs = (restInitState: any) => {
     __internal_clerkUIVersion:
       restInitState.__internal_clerkUIVersion ||
       publicEnvVariables.clerkUIVersion,
-    signInForceRedirectUrl: restInitState.signInForceRedirectUrl,
     prefetchUI: restInitState.prefetchUI ?? publicEnvVariables.prefetchUI,
     newSubscriptionRedirectUrl:
       restInitState.newSubscriptionRedirectUrl ||

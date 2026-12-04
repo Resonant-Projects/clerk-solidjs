@@ -17,6 +17,26 @@ import type {
 import { errorThrower } from './errors/error-thrower';
 import type { IsomorphicClerk } from './isomorphic-clerk';
 
+const emptyVerification = (): VerificationResource => ({
+  status: null,
+  error: null,
+  expireAt: null,
+  externalVerificationRedirectURL: null,
+  nonce: null,
+  attempts: null,
+  message: null,
+  strategy: null,
+  verifiedAtClient: null,
+  verifiedFromTheSameClient: () => false,
+  __internal_toSnapshot: () => {
+    throw new Error('__internal_toSnapshot called before Clerk is loaded');
+  },
+  pathRoot: '',
+  reload: () => {
+    throw new Error('__internal_toSnapshot called before Clerk is loaded');
+  }
+});
+
 const defaultSignInErrors = (): SignInErrors => ({
   fields: {
     identifier: null,
@@ -172,29 +192,11 @@ export class StateProxy implements State {
           return gateProperty(target, 'supportedSecondFactors', []);
         },
         get secondFactorVerification() {
-          return gateProperty(target, 'secondFactorVerification', {
-            status: null,
-            error: null,
-            expireAt: null,
-            externalVerificationRedirectURL: null,
-            nonce: null,
-            attempts: null,
-            message: null,
-            strategy: null,
-            verifiedAtClient: null,
-            verifiedFromTheSameClient: () => false,
-            __internal_toSnapshot: () => {
-              throw new Error(
-                '__internal_toSnapshot called before Clerk is loaded'
-              );
-            },
-            pathRoot: '',
-            reload: () => {
-              throw new Error(
-                '__internal_toSnapshot called before Clerk is loaded'
-              );
-            }
-          });
+          return gateProperty(
+            target,
+            'secondFactorVerification',
+            emptyVerification()
+          );
         },
         get clientTrustState() {
           return gateProperty(target, 'clientTrustState', undefined);
@@ -209,29 +211,11 @@ export class StateProxy implements State {
           return gateProperty(target, 'userData', {});
         },
         get firstFactorVerification() {
-          return gateProperty(target, 'firstFactorVerification', {
-            status: null,
-            error: null,
-            expireAt: null,
-            externalVerificationRedirectURL: null,
-            nonce: null,
-            attempts: null,
-            message: null,
-            strategy: null,
-            verifiedAtClient: null,
-            verifiedFromTheSameClient: () => false,
-            __internal_toSnapshot: () => {
-              throw new Error(
-                '__internal_toSnapshot called before Clerk is loaded'
-              );
-            },
-            pathRoot: '',
-            reload: () => {
-              throw new Error(
-                '__internal_toSnapshot called before Clerk is loaded'
-              );
-            }
-          });
+          return gateProperty(
+            target,
+            'firstFactorVerification',
+            emptyVerification()
+          );
         },
         get canBeDiscarded() {
           return gateProperty(target, 'canBeDiscarded', false);
@@ -543,13 +527,10 @@ export class StateProxy implements State {
     key: K,
     defaultValue: T[K]
   ) {
-    return (() => {
-      if (!inBrowser() || !this.isomorphicClerk.loaded) {
-        return defaultValue;
-      }
-      const t = getTarget();
-      return t[key];
-    })();
+    if (!inBrowser() || !this.isomorphicClerk.loaded) {
+      return defaultValue;
+    }
+    return getTarget()[key];
   }
 
   private gateMethod<T extends object, K extends keyof T & string>(

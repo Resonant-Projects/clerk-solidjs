@@ -48,7 +48,6 @@ export const getPublicEnvVariables = (
     domain: get('CLERK_DOMAIN'),
     isSatellite: isTruthy(get('CLERK_IS_SATELLITE')),
     proxyUrl: get('CLERK_PROXY_URL'),
-    pk: get('CLERK_PUBLISHABLE_KEY'),
     signInUrl: get('CLERK_SIGN_IN_URL'),
     signUpUrl: get('CLERK_SIGN_UP_URL'),
     clerkJsUrl: get('CLERK_JS_URL') || getEnvVariable('CLERK_JS', '', context),

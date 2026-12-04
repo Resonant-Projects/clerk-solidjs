@@ -107,5 +107,3 @@ export const loadOptions = (
     }
   };
 };
-
-export type LoadedOptions = ReturnType<typeof loadOptions>;

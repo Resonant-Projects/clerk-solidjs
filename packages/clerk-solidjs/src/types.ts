@@ -1,5 +1,6 @@
 import type {
   Clerk,
+  ClerkAPIResponseError,
   ClerkOptions,
   ClerkPaginatedResponse,
   ClerkUIConstructor,
@@ -40,10 +41,6 @@ declare global {
     theme: Theme;
   }
 }
-
-export type Prettify<T> = {
-  [K in keyof T]: T[K];
-} & {};
 
 export type IsomorphicClerkOptions = SharedIsomorphicClerkOptions;
 
@@ -246,8 +243,6 @@ export type UserButtonLinkProps = {
   labelIcon: JSXElement;
 };
 
-import type { ClerkAPIResponseError } from '@clerk/shared/types';
-
 export type ValueOrSetter<T = unknown> = (size: T | ((_size: T) => T)) => void;
 
 export type CacheSetter<CData = any> = (
@@ -279,13 +274,6 @@ export type PaginatedResources<T = unknown, Infinite = false> = {
   revalidate: () => Promise<void>;
 };
 
-// PaginatedResources with every property undefined, except booleans, which are false.
-export type PaginatedResourcesWithDefault<T> = {
-  [K in keyof PaginatedResources<T>]: PaginatedResources<T>[K] extends boolean
-    ? false
-    : undefined;
-};
-
 export type PaginatedHookConfig<T> = T & {
   /**
    * Persists the previous pages with new ones in the same array
@@ -296,13 +284,6 @@ export type PaginatedHookConfig<T> = T & {
    */
   keepPreviousData?: boolean;
 };
-
-export type PagesOrInfiniteConfig = PaginatedHookConfig<{
-  /**
-   * Should a request be triggered
-   */
-  enabled?: boolean;
-}>;
 
 export type PagesOrInfiniteOptions = {
   /**

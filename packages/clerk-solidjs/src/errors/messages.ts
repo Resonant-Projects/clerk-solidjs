@@ -1,6 +1,3 @@
-export const noClerkProviderError =
-  'You must wrap your application in a <ClerkProvider> component.';
-
 export const multipleClerkProvidersError =
   "You've added multiple <ClerkProvider> components in your SolidJS component tree. Wrap your components in a single <ClerkProvider>.";
 
@@ -31,9 +28,6 @@ export const customPageWrongProps = (componentName: string) =>
 
 export const customLinkWrongProps = (componentName: string) =>
   `Missing props. <${componentName}.Link /> component requires the following props: url, label and labelIcon.`;
-
-export const useAuthHasRequiresRoleOrPermission =
-  'Missing parameters. `has` from `useAuth` requires a permission or role key to be passed. Example usage: `has({permission: "org:posts:edit"`';
 
 export const noPathProvidedError = (componentName: string) =>
   `The <${componentName}/> component uses path-based routing by default unless a different routing strategy is provided using the \`routing\` prop. When path-based routing is used, you need to provide the path where the component is mounted on by using the \`path\` prop. Example: <${componentName} path={'/my-path'} />`;

@@ -2,9 +2,8 @@ import { createComponent, createContext, type JSX, useContext } from 'solid-js';
 
 /**
  * A context whose provider computes its value from its props, with a hook
- * that throws outside it and one that returns `undefined`. The value is
- * computed once, when the provider renders; pass accessors for values that
- * change.
+ * that throws outside it. The value is computed once, when the provider
+ * renders; pass accessors for values that change.
  */
 export function createContextProviderAndHook<T, P extends object>(
   name: string,
@@ -22,8 +21,6 @@ export function createContextProviderAndHook<T, P extends object>(
       }
     });
 
-  const useContextUnsafe = () => useContext(Context);
-
   const useContextOrThrow = () => {
     const ctx = useContext(Context);
     if (ctx === undefined) {
@@ -32,5 +29,5 @@ export function createContextProviderAndHook<T, P extends object>(
     return ctx;
   };
 
-  return [ContextProvider, useContextOrThrow, useContextUnsafe] as const;
+  return [ContextProvider, useContextOrThrow] as const;
 }

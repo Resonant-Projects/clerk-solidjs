@@ -180,43 +180,23 @@ export abstract class IsomorphicClerkResources extends IsomorphicClerkCore {
   }
 
   get client(): ClientResource | undefined {
-    if (this.clerkjs) {
-      return this.clerkjs.client;
-    } else {
-      return undefined;
-    }
+    return this.clerkjs?.client;
   }
 
   get session() {
-    if (this.clerkjs) {
-      return this.clerkjs.session;
-    } else {
-      return undefined;
-    }
+    return this.clerkjs?.session;
   }
 
   get user() {
-    if (this.clerkjs) {
-      return this.clerkjs.user;
-    } else {
-      return undefined;
-    }
+    return this.clerkjs?.user;
   }
 
   get organization() {
-    if (this.clerkjs) {
-      return this.clerkjs.organization;
-    } else {
-      return undefined;
-    }
+    return this.clerkjs?.organization;
   }
 
   get telemetry() {
-    if (this.clerkjs) {
-      return this.clerkjs.telemetry;
-    } else {
-      return undefined;
-    }
+    return this.clerkjs?.telemetry;
   }
 
   get __internal_environment(): EnvironmentResource | null | undefined {
@@ -224,11 +204,7 @@ export abstract class IsomorphicClerkResources extends IsomorphicClerkCore {
   }
 
   get isSignedIn(): boolean {
-    if (this.clerkjs) {
-      return this.clerkjs.isSignedIn;
-    } else {
-      return false;
-    }
+    return this.clerkjs?.isSignedIn ?? false;
   }
 
   /**
