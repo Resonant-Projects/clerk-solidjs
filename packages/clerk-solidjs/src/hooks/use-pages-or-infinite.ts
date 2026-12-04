@@ -316,6 +316,7 @@ export function usePagesOrInfinite<Args, Data>(
   const pageCount = createMemo(() =>
     calculatePageCount(count(), offsetCount, pageSize)
   );
+  /* eslint-disable @typescript-eslint/no-unnecessary-type-conversion -- The server query fallback omits these flags despite their boolean types. */
   const hasNextPage = createMemo(() =>
     triggerInfinite()
       ? Boolean(infiniteQuery().hasNextPage)
@@ -326,6 +327,7 @@ export function usePagesOrInfinite<Args, Data>(
       ? Boolean(infiniteQuery().hasPreviousPage)
       : calculateHasPreviousPage(page(), pageSize, offsetCount)
   );
+  /* eslint-enable @typescript-eslint/no-unnecessary-type-conversion -- The server flag normalization ends here. */
 
   const loadedInfinitePages = () =>
     untrack(infiniteQuery).data?.pages.length ??

@@ -41,7 +41,7 @@ import { IsomorphicClerkQueue } from './queue';
  * when it is undefined, so nothing needs setting at import.
  */
 const remotelyHostedCodeDisabled = () =>
-  typeof __BUILD_DISABLE_RHC__ !== 'undefined' && !!__BUILD_DISABLE_RHC__;
+  typeof __BUILD_DISABLE_RHC__ !== 'undefined' && __BUILD_DISABLE_RHC__;
 
 const SDK_METADATA = {
   name: PACKAGE_NAME,
