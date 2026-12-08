@@ -88,28 +88,25 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
     return this.clerkjs.status || (this.clerkjs.loaded ? 'ready' : 'loading');
   }
 
-  get domain(): string {
-    // This getter can run in environments where window is not available.
-    // In those cases we should expect and use domain as a string
+  #resolveDomainOrProxyUrl(
+    value: DomainOrProxyUrl['domain'] | DomainOrProxyUrl['proxyUrl']
+  ): string {
+    // Runs in environments where window is not available; expect a string there.
     if (typeof window !== 'undefined' && window.location) {
-      return handleValueOrFn(this.#domain, new URL(window.location.href), '');
+      return handleValueOrFn(value, new URL(window.location.href), '');
     }
-    if (typeof this.#domain === 'function') {
+    if (typeof value === 'function') {
       return errorThrower.throw(unsupportedNonBrowserDomainOrProxyUrlFunction);
     }
-    return this.#domain || '';
+    return value || '';
+  }
+
+  get domain(): string {
+    return this.#resolveDomainOrProxyUrl(this.#domain);
   }
 
   get proxyUrl(): string {
-    // This getter can run in environments where window is not available.
-    // In those cases we should expect and use proxy as a string
-    if (typeof window !== 'undefined' && window.location) {
-      return handleValueOrFn(this.#proxyUrl, new URL(window.location.href), '');
-    }
-    if (typeof this.#proxyUrl === 'function') {
-      return errorThrower.throw(unsupportedNonBrowserDomainOrProxyUrlFunction);
-    }
-    return this.#proxyUrl || '';
+    return this.#resolveDomainOrProxyUrl(this.#proxyUrl);
   }
 
   /**

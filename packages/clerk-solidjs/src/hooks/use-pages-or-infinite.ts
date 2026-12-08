@@ -56,10 +56,10 @@ export function createSafeValues<T extends PagesOrInfiniteOptions>(
   });
 }
 
-export const calculateOffsetCount = (initialPage: number, pageSize: number) =>
+const calculateOffsetCount = (initialPage: number, pageSize: number) =>
   (initialPage - 1) * pageSize;
 
-export const calculatePageCount = (
+const calculatePageCount = (
   totalCount: number,
   offsetCount: number,
   pageSize: number
@@ -68,13 +68,13 @@ export const calculatePageCount = (
 // `currentPage` is absolute, so the current page ends at item
 // `currentPage * pageSize` whatever `initialPage` was. (@clerk/shared also
 // subtracts the offset here, which hides the next page when initialPage > 1.)
-export const calculateHasNextPage = (
+const calculateHasNextPage = (
   totalCount: number,
   currentPage: number,
   pageSize: number
 ) => totalCount > currentPage * pageSize;
 
-export const calculateHasPreviousPage = (
+const calculateHasPreviousPage = (
   currentPage: number,
   pageSize: number,
   offsetCount: number
@@ -108,7 +108,7 @@ export const keepPreviousDataOf =
 const sameKey = (a: readonly unknown[], b: readonly unknown[]) =>
   hashKey(a) === hashKey(b);
 
-export type PagesOrInfiniteParams<Args, Data> = {
+type PagesOrInfiniteParams<Args, Data> = {
   fetcher: ((args: Args) => Promise<ClerkPaginatedResponse<Data>>) | undefined;
   config: {
     enabled?: boolean;
