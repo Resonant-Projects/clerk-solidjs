@@ -70,7 +70,7 @@ const submissionInProgress = () =>
  * const device = useOAuthDeviceVerification();
  * await device.lookup({ userCode: code() });
  * <Show when={device.data()}>{(info) => <p>{info().oauthApplicationName}</p>}</Show>
- * <button onClick={() => device.approve({ userCode: code() })}>Allow</button>
+ * <button onClick={() => void device.approve({ userCode: code() })}>Allow</button>
  */
 export function useOAuthDeviceVerification(): UseOAuthDeviceVerificationReturn {
   useAssertWrappedByClerkProvider('useOAuthDeviceVerification');
