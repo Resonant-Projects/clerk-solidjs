@@ -43,6 +43,9 @@ export default tseslint.config(
       'solid/no-unused-signal': 'error',
       'solid/no-store-mutation-outside-setter': 'error',
       'solid/no-browser-globals-in-server-function': 'error',
+      'solid/no-invalid-server-capture': 'error',
+      'solid/require-async-server-function': 'error',
+      'solid/valid-use-server': 'error',
       'solid/components-return-once': 'error',
       'solid/event-handlers': 'error',
       'solid/imports': 'error',
@@ -96,6 +99,7 @@ export default tseslint.config(
     rules: {
       '@typescript-eslint/no-base-to-string': 'error',
       '@typescript-eslint/no-meaningless-void-operator': 'error',
+      '@typescript-eslint/no-misused-spread': 'error',
       '@typescript-eslint/no-unnecessary-boolean-literal-compare': 'error',
       '@typescript-eslint/no-unnecessary-type-conversion': 'error',
       '@typescript-eslint/return-await': ['error', 'in-try-catch'],
