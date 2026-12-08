@@ -20,12 +20,10 @@ export {
 } from '@clerk/shared/authorization-errors';
 
 /**
- * Re-export resource types from @clerk/backend
+ * Resource, auth object, and webhook event types re-exported from `@clerk/backend`.
  */
 export type {
-  // Resources
   AllowlistIdentifier,
-  // Auth objects
   AuthObject,
   Client,
   EmailAddress,
@@ -46,7 +44,6 @@ export type {
   SignInToken,
   Token,
   User,
-  // Webhook event types
   WebhookEvent,
   WebhookEventType
 } from '@clerk/backend';
