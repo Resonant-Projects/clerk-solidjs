@@ -10,7 +10,7 @@ import type { AdditionalStateOptions, AnyRequestState } from '../types';
  *
  * @internal
  */
-export const wrapWithClerkState = (data: any) => {
+const wrapWithClerkState = (data: any) => {
   return { __internal_clerk_state: { ...data } };
 };
 

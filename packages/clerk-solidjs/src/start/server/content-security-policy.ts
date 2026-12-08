@@ -156,7 +156,7 @@ const isNone = (directive: string, values: string[]) =>
   values.some((value) => formatValue(directive, value) === "'none'");
 
 /** A random base64 nonce, new for each request. */
-export const generateNonce = (): string => {
+const generateNonce = (): string => {
   const bytes = new Uint8Array(16);
   crypto.getRandomValues(bytes);
   return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(''));

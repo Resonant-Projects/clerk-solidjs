@@ -60,7 +60,7 @@ export const createDebugLogger = (name: string, enabled: boolean) => {
 };
 
 /** The first seven characters, as `@clerk/backend` shortens keys and tokens. */
-export const shorten = (value: unknown) =>
+const shorten = (value: unknown) =>
   typeof value === 'string' && value ? `${value.substring(0, 7)}…` : value;
 
 /** Keys and tokens, logged as their first seven characters. */
