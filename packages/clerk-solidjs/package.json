@@ -437,17 +437,17 @@
     "vendor:clerk-ui-types": "node scripts/vendor-clerk-ui-types.mjs"
   },
   "dependencies": {
-    "@clerk/backend": "^3.34.0",
-    "@clerk/shared": "^4.50.0",
+    "@clerk/backend": "^3.36.2",
+    "@clerk/shared": "^4.53.0",
     "@solid-primitives/jsx-tokenizer": "^1.1.4",
     "@tanstack/query-core": "^5.105.0",
     "csstype": "^3.2.3"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@clerk/clerk-js": "^6.48.1",
-    "@clerk/localizations": "^4.28.0",
-    "@clerk/ui": "^1.46.0",
+    "@clerk/clerk-js": "^6.50.1",
+    "@clerk/localizations": "^4.29.2",
+    "@clerk/ui": "^1.47.2",
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@eslint/js": "^10.0.1",
     "@solidjs/testing-library": "^0.8.10",
