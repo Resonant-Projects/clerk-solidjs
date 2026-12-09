@@ -19,11 +19,12 @@ const SESSION_TOKEN_CATEGORY = 'cl_B7d4PD111AAA';
 const sessionToken = (
   category: string | undefined,
   claims: Record<string, unknown> = {},
-  alg: 'RS256' | 'ES256' = 'RS256'
+  alg: 'RS256' | 'ES256' = 'RS256',
+  typ = 'JWT'
 ) => {
   const now = Math.floor(Date.now() / 1000);
   const header = Buffer.from(
-    JSON.stringify({ alg, typ: 'JWT', kid: 'test-key', cat: category })
+    JSON.stringify({ alg, typ, kid: 'test-key', cat: category })
   ).toString('base64url');
   const payload = Buffer.from(
     JSON.stringify({
@@ -105,21 +106,34 @@ describe('verifyToken from clerk-solidjs/start/server', () => {
     ).resolves.toMatchObject({ sub: 'user_test', sid: 'sess_test' });
   });
 
-  it('verifies an ES256 session token through the server export and middleware', async () => {
+  // @clerk/backend 3.36.0 removed the ES256 support added in 3.34.0.
+  it('rejects an ES256 session token through the server export and middleware', async () => {
     const token = sessionToken(SESSION_TOKEN_CATEGORY, {}, 'ES256');
     const ecJwtKey = ecKeys.publicKey.export({ type: 'spki', format: 'pem' });
 
     await expect(
       verifyToken(token, { jwtKey: ecJwtKey })
-    ).resolves.toMatchObject({
-      sub: 'user_test',
-      sid: 'sess_test'
-    });
+    ).rejects.toMatchObject({ reason: 'token-invalid-algorithm' });
+
     const event = await authenticate(token, ecJwtKey);
     expect(event.locals.auth).toMatchObject({
-      isAuthenticated: true,
-      userId: 'user_test',
-      sessionId: 'sess_test'
+      isAuthenticated: false,
+      userId: null,
+      sessionId: null
+    });
+    const state = clerkLocals(event.locals)[CLERK_LOCALS]!.requestState;
+    expect(state.status).toBe('signed-out');
+    expect(state.reason).toBe('token-invalid-algorithm');
+  });
+
+  // @clerk/backend 3.36.1 returns a descriptive token-invalid error for
+  // OAuth 2.0 JWT access tokens passed to verifyToken().
+  it('rejects an OAuth 2.0 JWT access token with a descriptive token-invalid error', async () => {
+    const token = sessionToken(undefined, {}, 'RS256', 'at+jwt');
+
+    await expect(verifyToken(token, { jwtKey })).rejects.toMatchObject({
+      reason: 'token-invalid',
+      message: expect.stringContaining('OAuth access tokens')
     });
   });
 });
