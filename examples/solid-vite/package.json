@@ -12,13 +12,13 @@
   },
   "devDependencies": {
     "typescript": "^6.0.3",
-    "vite": "^8.3.5",
-    "vite-plugin-solid": "^2.11.15"
+    "vite": "^8.4.1",
+    "vite-plugin-solid": "^2.11.17"
   },
   "dependencies": {
     "@resonant-projects/clerk-solidjs": "workspace:*",
-    "@solidjs/router": "^1.0.1",
-    "solid-js": "^1.9.18"
+    "@solidjs/router": "^1.0.3",
+    "solid-js": "^1.9.20"
   },
   "engines": {
     "node": ">=24"
