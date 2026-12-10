@@ -27,15 +27,15 @@
   "author": "Resonant Projects",
   "license": "MIT",
   "devDependencies": {
-    "@changesets/cli": "^3.0.3",
+    "@changesets/cli": "^3.1.0",
     "@clerk/backend": "^3.36.2",
     "@clerk/testing": "^2.3.15",
-    "@playwright/test": "^1.64.1",
+    "@playwright/test": "^1.65.2",
     "husky": "^9.1.7",
-    "pkg-pr-new": "0.0.92",
-    "playwright": "1.64.1",
-    "rimraf": "^6.1.3",
-    "turbo": "^2.11.10"
+    "pkg-pr-new": "0.0.95",
+    "playwright": "1.65.2",
+    "rimraf": "^6.1.4",
+    "turbo": "^2.11.14"
   },
   "packageManager": "pnpm@12.14.0",
   "engines": {
