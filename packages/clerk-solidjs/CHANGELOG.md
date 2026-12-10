@@ -1,5 +1,11 @@
 # clerk-solidjs
 
+## 4.9.1
+
+### Patch Changes
+
+- Update `@solid-primitives/jsx-tokenizer` to 1.1.6, `@tanstack/query-core` to 5.108.6, and `csstype` to 3.2.4. Refresh the SolidStart and Vite examples and the build, test, and release tools with releases published at least three days before the dependency audit. The supported Solid and SolidStart peer ranges are unchanged.
+
 ## 4.9.0
 
 ### Minor Changes
