@@ -140,7 +140,7 @@ type ParametersAfterResult<
  *
  * @example
  * const updatePrimaryEmail = useReverification((emailAddressId: string) =>
- *   user()!.update({ primaryEmailAddressId: emailAddressId })
+ *   user()?.update({ primaryEmailAddressId: emailAddressId })
  * );
  */
 export function useReverification<

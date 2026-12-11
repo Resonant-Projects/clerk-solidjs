@@ -142,7 +142,10 @@ const useClerkSignal = <K extends keyof SignalValues>(
  * };
  *
  * <Show when={errors.fields.identifier}>{(e) => <p>{e().message}</p>}</Show>
- * <button disabled={state.fetchStatus === 'fetching'} onClick={submit}>
+ * <button
+ *   disabled={state.fetchStatus === 'fetching'}
+ *   onClick={() => void submit()}
+ * >
  *   Sign in
  * </button>
  */
