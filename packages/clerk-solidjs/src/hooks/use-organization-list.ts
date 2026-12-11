@@ -1,5 +1,6 @@
 import { eventMethodCalled } from '@clerk/shared/telemetry';
 import type {
+  ClerkPaginatedResponse,
   GetUserOrganizationInvitationsParams,
   GetUserOrganizationMembershipParams,
   GetUserOrganizationSuggestionsParams,
@@ -11,8 +12,16 @@ import { Accessor, createMemo } from 'solid-js';
 import { useClerkInstanceContext } from '../contexts/clerk-instance';
 import { useUserContext } from '../contexts/user';
 import { IsomorphicClerk } from '../isomorphic-clerk';
-import { createCacheKeys, STABLE_KEYS } from '../query/keys';
-import type { PaginatedHookConfig } from '../types';
+import {
+  createCacheKeys,
+  type ResourceCacheStableKey,
+  STABLE_KEYS
+} from '../query/keys';
+import type {
+  PagesOrInfiniteOptions,
+  PaginatedHookConfig,
+  PaginatedResources
+} from '../types';
 import { useAssertWrappedByClerkProvider } from './use-assert-wrapped-by-clerk-provider';
 import { useAttemptToEnableOrganizations } from './use-attempt-to-enable-organizations';
 import { createSafeValues, usePagesOrInfinite } from './use-pages-or-infinite';
@@ -91,7 +100,7 @@ export const useOrganizationList = (
 
   const userMembershipsParams = createMemo(
     (): GetUserOrganizationMembershipParams | undefined =>
-      listParams('userMemberships')() === undefined
+      params?.().userMemberships === undefined
         ? undefined
         : {
             initialPage: userMembershipsSafeValues().initialPage,
@@ -101,7 +110,7 @@ export const useOrganizationList = (
 
   const userInvitationsParams = createMemo(
     (): GetUserOrganizationInvitationsParams | undefined =>
-      listParams('userInvitations')() === undefined
+      params?.().userInvitations === undefined
         ? undefined
         : {
             initialPage: userInvitationsSafeValues().initialPage,
@@ -112,7 +121,7 @@ export const useOrganizationList = (
 
   const userSuggestionsParams = createMemo(
     (): GetUserOrganizationSuggestionsParams | undefined =>
-      listParams('userSuggestions')() === undefined
+      params?.().userSuggestions === undefined
         ? undefined
         : {
             initialPage: userSuggestionsSafeValues().initialPage,
@@ -121,68 +130,60 @@ export const useOrganizationList = (
           }
   );
 
-  const memberships = usePagesOrInfinite<
+  const paginate = <TParams extends PagesOrInfiniteOptions, TData>(
+    stablePrefix: ResourceCacheStableKey,
+    getFetcher: () =>
+      ((params: TParams) => Promise<ClerkPaginatedResponse<TData>>) | undefined,
+    safeValues: Accessor<PaginatedHookConfig<TParams>>,
+    args: Accessor<TParams | undefined>
+  ) =>
+    usePagesOrInfinite<TParams, TData>(() => ({
+      fetcher: getFetcher(),
+      config: {
+        keepPreviousData: safeValues().keepPreviousData,
+        infinite: safeValues().infinite,
+        enabled: !!args(),
+        isSignedIn: user() !== null,
+        initialPage: safeValues().initialPage,
+        pageSize: safeValues().pageSize
+      },
+      keys: createCacheKeys({
+        stablePrefix,
+        authenticated: true,
+        tracked: { userId: user()?.id },
+        untracked: { args: args() }
+      })
+    }));
+
+  const memberships = paginate<
     GetUserOrganizationMembershipParams,
     OrganizationMembershipResource
-  >(() => ({
-    fetcher: user()?.getOrganizationMemberships,
-    config: {
-      keepPreviousData: userMembershipsSafeValues().keepPreviousData,
-      infinite: userMembershipsSafeValues().infinite,
-      enabled: !!userMembershipsParams(),
-      isSignedIn: user() !== null,
-      initialPage: userMembershipsSafeValues().initialPage,
-      pageSize: userMembershipsSafeValues().pageSize
-    },
-    keys: createCacheKeys({
-      stablePrefix: STABLE_KEYS.USER_MEMBERSHIPS_KEY,
-      authenticated: true,
-      tracked: { userId: user()?.id },
-      untracked: { args: userMembershipsParams() }
-    })
-  }));
+  >(
+    STABLE_KEYS.USER_MEMBERSHIPS_KEY,
+    () => user()?.getOrganizationMemberships,
+    userMembershipsSafeValues,
+    userMembershipsParams
+  );
 
-  const invitations = usePagesOrInfinite<
+  const invitations = paginate<
     GetUserOrganizationInvitationsParams,
     UserOrganizationInvitationResource
-  >(() => ({
-    fetcher: user()?.getOrganizationInvitations,
-    config: {
-      keepPreviousData: userInvitationsSafeValues().keepPreviousData,
-      infinite: userInvitationsSafeValues().infinite,
-      enabled: !!userInvitationsParams(),
-      isSignedIn: user() !== null,
-      initialPage: userInvitationsSafeValues().initialPage,
-      pageSize: userInvitationsSafeValues().pageSize
-    },
-    keys: createCacheKeys({
-      stablePrefix: STABLE_KEYS.USER_INVITATIONS_KEY,
-      authenticated: true,
-      tracked: { userId: user()?.id },
-      untracked: { args: userInvitationsParams() }
-    })
-  }));
+  >(
+    STABLE_KEYS.USER_INVITATIONS_KEY,
+    () => user()?.getOrganizationInvitations,
+    userInvitationsSafeValues,
+    userInvitationsParams
+  );
 
-  const suggestions = usePagesOrInfinite<
+  const suggestions = paginate<
     GetUserOrganizationSuggestionsParams,
     OrganizationSuggestionResource
-  >(() => ({
-    fetcher: user()?.getOrganizationSuggestions,
-    config: {
-      keepPreviousData: userSuggestionsSafeValues().keepPreviousData,
-      infinite: userSuggestionsSafeValues().infinite,
-      enabled: !!userSuggestionsParams(),
-      isSignedIn: user() !== null,
-      initialPage: userSuggestionsSafeValues().initialPage,
-      pageSize: userSuggestionsSafeValues().pageSize
-    },
-    keys: createCacheKeys({
-      stablePrefix: STABLE_KEYS.USER_SUGGESTIONS_KEY,
-      authenticated: true,
-      tracked: { userId: user()?.id },
-      untracked: { args: userSuggestionsParams() }
-    })
-  }));
+  >(
+    STABLE_KEYS.USER_SUGGESTIONS_KEY,
+    () => user()?.getOrganizationSuggestions,
+    userSuggestionsSafeValues,
+    userSuggestionsParams
+  );
 
   const isLoaded = createMemo(() => !!(clerk().loaded && user()));
 
@@ -193,22 +194,15 @@ export const useOrganizationList = (
   const setActive = (params: Parameters<IsomorphicClerk['setActive']>[0]) =>
     clerk().setActive(params);
 
-  const userMemberships = createMemo(() =>
-    isLoaded() ? memberships : undefined
-  );
-  const userInvitations = createMemo(() =>
-    isLoaded() ? invitations : undefined
-  );
-  const userSuggestions = createMemo(() =>
-    isLoaded() ? suggestions : undefined
-  );
+  const list = <T>(resources: PaginatedResources<T>) =>
+    createMemo(() => (isLoaded() ? resources : undefined));
 
   return {
     isLoaded,
     createOrganization,
     setActive,
-    userMemberships,
-    userInvitations,
-    userSuggestions
+    userMemberships: list(memberships),
+    userInvitations: list(invitations),
+    userSuggestions: list(suggestions)
   };
 };
