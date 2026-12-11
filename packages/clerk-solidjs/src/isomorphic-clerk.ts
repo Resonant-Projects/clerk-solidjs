@@ -85,7 +85,7 @@ export class IsomorphicClerk
 
   static getOrCreateInstance(options: IsomorphicClerkOptions) {
     // During SSR: a new instance should be created for every request
-    // During CSR: use the cached instance for the whole lifetime of the app
+    // During CSR: share the cached instance while at least one provider is mounted
     // Also will recreate the instance if the provided Clerk instance changes
     // Each call counts one more user of the instance; see releaseInstance().
     if (
