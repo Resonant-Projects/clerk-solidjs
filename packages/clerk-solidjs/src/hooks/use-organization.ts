@@ -1,6 +1,7 @@
 import { getCurrentOrganizationMembership } from '@clerk/shared/organization';
 import { eventMethodCalled } from '@clerk/shared/telemetry';
 import type {
+  ClerkPaginatedResponse,
   GetDomainsParams,
   GetInvitationsParams,
   GetMembershipRequestParams,
@@ -14,8 +15,16 @@ import { Accessor, createMemo } from 'solid-js';
 import { useClerkInstanceContext } from '../contexts/clerk-instance';
 import { useOrganizationContext } from '../contexts/organization';
 import { useSessionContext } from '../contexts/session';
-import { createCacheKeys, STABLE_KEYS } from '../query/keys';
-import type { PaginatedHookConfig, PaginatedResources } from '../types';
+import {
+  createCacheKeys,
+  type ResourceCacheStableKey,
+  STABLE_KEYS
+} from '../query/keys';
+import type {
+  PagesOrInfiniteOptions,
+  PaginatedHookConfig,
+  PaginatedResources
+} from '../types';
 import { useAssertWrappedByClerkProvider } from './use-assert-wrapped-by-clerk-provider';
 import { useAttemptToEnableOrganizations } from './use-attempt-to-enable-organizations';
 import { createSafeValues, usePagesOrInfinite } from './use-pages-or-infinite';
@@ -94,7 +103,7 @@ export const useOrganization = (params?: Accessor<UseOrganizationParams>) => {
   });
 
   const domainParams = createMemo((): GetDomainsParams | undefined =>
-    listParams('domains')() === undefined
+    params?.().domains === undefined
       ? undefined
       : {
           initialPage: domainSafeValues().initialPage,
@@ -105,7 +114,7 @@ export const useOrganization = (params?: Accessor<UseOrganizationParams>) => {
 
   const membershipRequestParams = createMemo(
     (): GetMembershipRequestParams | undefined =>
-      listParams('membershipRequests')() === undefined
+      params?.().membershipRequests === undefined
         ? undefined
         : {
             initialPage: membershipRequestSafeValues().initialPage,
@@ -115,7 +124,7 @@ export const useOrganization = (params?: Accessor<UseOrganizationParams>) => {
   );
 
   const membersParams = createMemo((): GetMembersParams | undefined =>
-    listParams('memberships')() === undefined
+    params?.().memberships === undefined
       ? undefined
       : {
           initialPage: membersSafeValues().initialPage,
@@ -126,7 +135,7 @@ export const useOrganization = (params?: Accessor<UseOrganizationParams>) => {
   );
 
   const invitationsParams = createMemo((): GetInvitationsParams | undefined =>
-    listParams('invitations')() === undefined
+    params?.().invitations === undefined
       ? undefined
       : {
           initialPage: invitationsSafeValues().initialPage,
@@ -135,89 +144,67 @@ export const useOrganization = (params?: Accessor<UseOrganizationParams>) => {
         }
   );
 
-  const domains = usePagesOrInfinite<
-    GetDomainsParams,
-    OrganizationDomainResource
-  >(() => ({
-    fetcher: organization()?.getDomains,
-    config: {
-      keepPreviousData: domainSafeValues().keepPreviousData,
-      infinite: domainSafeValues().infinite,
-      enabled: !!domainParams(),
-      isSignedIn: organization() !== null,
-      initialPage: domainSafeValues().initialPage,
-      pageSize: domainSafeValues().pageSize
-    },
-    keys: createCacheKeys({
-      stablePrefix: STABLE_KEYS.DOMAINS_KEY,
-      authenticated: true,
-      tracked: { organizationId: organization()?.id },
-      untracked: { args: domainParams() }
-    })
-  }));
+  const paginate = <TParams extends PagesOrInfiniteOptions, TData>(
+    stablePrefix: ResourceCacheStableKey,
+    getFetcher: () =>
+      ((params: TParams) => Promise<ClerkPaginatedResponse<TData>>) | undefined,
+    safeValues: Accessor<PaginatedHookConfig<TParams>>,
+    args: Accessor<TParams | undefined>
+  ) =>
+    usePagesOrInfinite<TParams, TData>(() => ({
+      fetcher: getFetcher(),
+      config: {
+        keepPreviousData: safeValues().keepPreviousData,
+        infinite: safeValues().infinite,
+        enabled: !!args(),
+        isSignedIn: organization() !== null,
+        initialPage: safeValues().initialPage,
+        pageSize: safeValues().pageSize
+      },
+      keys: createCacheKeys({
+        stablePrefix,
+        authenticated: true,
+        tracked: { organizationId: organization()?.id },
+        untracked: { args: args() }
+      })
+    }));
 
-  const membershipRequests = usePagesOrInfinite<
+  const domains = paginate<GetDomainsParams, OrganizationDomainResource>(
+    STABLE_KEYS.DOMAINS_KEY,
+    () => organization()?.getDomains,
+    domainSafeValues,
+    domainParams
+  );
+
+  const membershipRequests = paginate<
     GetMembershipRequestParams,
     OrganizationMembershipRequestResource
-  >(() => ({
-    fetcher: organization()?.getMembershipRequests,
-    config: {
-      keepPreviousData: membershipRequestSafeValues().keepPreviousData,
-      infinite: membershipRequestSafeValues().infinite,
-      enabled: !!membershipRequestParams(),
-      isSignedIn: organization() !== null,
-      initialPage: membershipRequestSafeValues().initialPage,
-      pageSize: membershipRequestSafeValues().pageSize
-    },
-    keys: createCacheKeys({
-      stablePrefix: STABLE_KEYS.MEMBERSHIP_REQUESTS_KEY,
-      authenticated: true,
-      tracked: { organizationId: organization()?.id },
-      untracked: { args: membershipRequestParams() }
-    })
-  }));
+  >(
+    STABLE_KEYS.MEMBERSHIP_REQUESTS_KEY,
+    () => organization()?.getMembershipRequests,
+    membershipRequestSafeValues,
+    membershipRequestParams
+  );
 
-  const memberships = usePagesOrInfinite<
+  const memberships = paginate<
     GetMembersParams,
     OrganizationMembershipResource
-  >(() => ({
-    fetcher: organization()?.getMemberships,
-    config: {
-      keepPreviousData: membersSafeValues().keepPreviousData,
-      infinite: membersSafeValues().infinite,
-      enabled: !!membersParams(),
-      isSignedIn: organization() !== null,
-      initialPage: membersSafeValues().initialPage,
-      pageSize: membersSafeValues().pageSize
-    },
-    keys: createCacheKeys({
-      stablePrefix: STABLE_KEYS.MEMBERSHIPS_KEY,
-      authenticated: true,
-      tracked: { organizationId: organization()?.id },
-      untracked: { args: membersParams() }
-    })
-  }));
+  >(
+    STABLE_KEYS.MEMBERSHIPS_KEY,
+    () => organization()?.getMemberships,
+    membersSafeValues,
+    membersParams
+  );
 
-  const invitations = usePagesOrInfinite<
+  const invitations = paginate<
     GetInvitationsParams,
     OrganizationInvitationResource
-  >(() => ({
-    fetcher: organization()?.getInvitations,
-    config: {
-      keepPreviousData: invitationsSafeValues().keepPreviousData,
-      infinite: invitationsSafeValues().infinite,
-      enabled: !!invitationsParams(),
-      isSignedIn: organization() !== null,
-      initialPage: invitationsSafeValues().initialPage,
-      pageSize: invitationsSafeValues().pageSize
-    },
-    keys: createCacheKeys({
-      stablePrefix: STABLE_KEYS.INVITATIONS_KEY,
-      authenticated: true,
-      tracked: { organizationId: organization()?.id },
-      untracked: { args: invitationsParams() }
-    })
-  }));
+  >(
+    STABLE_KEYS.INVITATIONS_KEY,
+    () => organization()?.getInvitations,
+    invitationsSafeValues,
+    invitationsParams
+  );
 
   // The four states of @clerk/shared's useOrganization: Clerk still loading,
   // no active organization, an organization rendered on the server before
