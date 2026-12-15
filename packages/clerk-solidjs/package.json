@@ -438,16 +438,16 @@
   },
   "dependencies": {
     "@clerk/backend": "^3.36.2",
-    "@clerk/shared": "^4.53.0",
+    "@clerk/shared": "^4.53.3",
     "@solid-primitives/jsx-tokenizer": "^1.1.6",
     "@tanstack/query-core": "^5.108.6",
     "csstype": "^3.2.4"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.5",
-    "@clerk/clerk-js": "^6.50.1",
-    "@clerk/localizations": "^4.29.2",
-    "@clerk/ui": "^1.47.2",
+    "@clerk/clerk-js": "^6.50.4",
+    "@clerk/localizations": "^4.29.5",
+    "@clerk/ui": "^1.47.5",
     "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1",
     "@eslint/js": "^10.0.1",
     "@solidjs/testing-library": "^0.8.10",
