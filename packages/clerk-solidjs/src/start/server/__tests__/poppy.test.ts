@@ -113,6 +113,50 @@ const h3App = (middleware: ClerkMiddleware, route: () => unknown) => {
   );
 };
 
+describe('Poppy API discovery', () => {
+  const api = {
+    type: 'mcp',
+    url: 'https://company.example/mcp',
+    description: 'Tools'
+  };
+  const spec = {
+    type: 'openapi',
+    url: 'https://company.example/spec',
+    description: 'API'
+  };
+  const apis = [{ ...api, description: 'Old' }, spec, api];
+
+  it('publishes the last entry per URL without changing the Clerk artifact', async () => {
+    backend.getPoppyJson.mockResolvedValue(metadata);
+    const middleware = clerkMiddleware(() => ({ ...options, poppy: { apis } }));
+    const response = await middleware(
+      fetchEvent('https://company.example/.well-known/poppy.json')
+    );
+    expect(await response!.json()).toEqual({ ...metadata, apis: [api, spec] });
+    expect(metadata).not.toHaveProperty('apis');
+    expect(backend.authenticateRequest).not.toHaveBeenCalled();
+  });
+
+  it('keeps the protected resource document unchanged', async () => {
+    backend.getPoppyJson.mockResolvedValue(metadata);
+    const response = await clerkMiddleware({ ...options, poppy: { apis } })(
+      fetchEvent('https://company.example/.well-known/oauth-protected-resource')
+    );
+    expect(await response!.json()).toEqual(protectedResource);
+  });
+
+  it('passes only the enabled flag to authentication', async () => {
+    backend.authenticateRequest.mockResolvedValue(signedOut());
+    await clerkMiddleware({ ...options, poppy: { apis } })(
+      fetchEvent('https://company.example/app')
+    );
+    expect(backend.authenticateRequest).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ poppy: true })
+    );
+  });
+});
+
 describe('clerkMiddleware({ poppy: true })', () => {
   it.each([
     'https://company.example/.well-known/poppy.json',

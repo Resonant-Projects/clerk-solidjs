@@ -249,11 +249,15 @@ export const clerkMiddleware = (
           response: await poppyDiscoveryResponse(
             event.request,
             clerkRequest.clerkUrl,
-            client
+            client,
+            loadedOptions.poppy
           )
         };
       }
 
+      if (loadedOptions.poppy && typeof loadedOptions.poppy === 'object') {
+        loadedOptions.poppy = true;
+      }
       const requestState = await client.authenticateRequest(clerkRequest, {
         ...loadedOptions,
         acceptsToken: 'any'

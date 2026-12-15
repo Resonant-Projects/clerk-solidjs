@@ -37,7 +37,9 @@ export type FrontendApiProxyOptions = {
  * `poppy: true` is Clerk's preview flag for Personal Agent Protocol sessions:
  * the middleware serves `/.well-known/poppy.json` and
  * `/.well-known/oauth-protected-resource` from the Backend API, before
- * authenticating. Clerk may change it while the protocol is a draft. Agent
+ * authenticating. Set `poppy.apis` to list APIs in the Poppy document. For
+ * duplicate URLs the last entry wins.
+ * Clerk may change it while the protocol is a draft. Agent
  * sessions are attributed with or without it: `auth().agent` names the
  * agent when the session token carries one.
  */
