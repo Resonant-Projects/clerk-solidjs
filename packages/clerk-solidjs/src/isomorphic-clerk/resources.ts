@@ -24,7 +24,7 @@ import { IsomorphicClerkCore } from './core';
 
 /** The URL builders, the resources clerk-js holds, and `setActive`. */
 export abstract class IsomorphicClerkResources extends IsomorphicClerkCore {
-  // Created after the core constructor, as before: a stand-in until load.
+  // Stands in for clerk-js's state until it loads; see `__internal_state`.
   #stateProxy = new StateProxy(this as unknown as IsomorphicClerk);
 
   buildSignInUrl = (opts?: RedirectOptions): string | void => {
@@ -289,7 +289,8 @@ export abstract class IsomorphicClerkResources extends IsomorphicClerkCore {
   }
 
   /**
-   * `setActive` can be used to set the active session and/or organization.
+   * Sets the active session or organization. Unlike the redirects, it is not
+   * queued: without a clerk-js instance it rejects, so callers can retry.
    */
   setActive = (params: SetActiveParams): Promise<void> => {
     if (this.clerkjs) {

@@ -179,8 +179,8 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
   }
 
   /**
-   * Starts loading clerk-js. `IsomorphicClerk`'s constructor calls this once
-   * every member exists, as the single class's constructor did.
+   * Starts loading clerk-js. `IsomorphicClerk`'s constructor calls this last,
+   * once the members its subclasses add exist.
    */
   protected startLoading(): void {
     if (
@@ -420,9 +420,6 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
 
   public addOnLoaded = (cb: () => void) => {
     this.loadedListeners.push(cb);
-    /**
-     * When IsomorphicClerk is loaded execute the callback directly
-     */
     if (this.loaded) {
       this.emitLoaded();
     }

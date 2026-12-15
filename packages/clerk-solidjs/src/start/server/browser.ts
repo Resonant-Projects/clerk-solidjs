@@ -2,7 +2,7 @@
  * What a browser build gets for `@resonant-projects/clerk-solidjs/start/server`,
  * through its `browser` export condition. A route file may import `auth` for
  * its `"use server"` functions, so importing works, and the browser bundle
- * no longer includes `@clerk/backend`. Calling anything server-only in the
+ * leaves out `@clerk/backend`. Calling anything server-only in the
  * browser throws an error that says where to call it instead.
  *
  * Keep the names in step with `./index.ts`; a test checks them.
