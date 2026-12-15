@@ -144,7 +144,7 @@ export const useOrganization = (params?: Accessor<UseOrganizationParams>) => {
         }
   );
 
-  const paginate = <TParams extends PagesOrInfiniteOptions, TData>(
+  const createPaginatedList = <TParams extends PagesOrInfiniteOptions, TData>(
     stablePrefix: ResourceCacheStableKey,
     getFetcher: () =>
       ((params: TParams) => Promise<ClerkPaginatedResponse<TData>>) | undefined,
@@ -169,14 +169,17 @@ export const useOrganization = (params?: Accessor<UseOrganizationParams>) => {
       })
     }));
 
-  const domains = paginate<GetDomainsParams, OrganizationDomainResource>(
+  const domains = createPaginatedList<
+    GetDomainsParams,
+    OrganizationDomainResource
+  >(
     STABLE_KEYS.DOMAINS_KEY,
     () => organization()?.getDomains,
     domainSafeValues,
     domainParams
   );
 
-  const membershipRequests = paginate<
+  const membershipRequests = createPaginatedList<
     GetMembershipRequestParams,
     OrganizationMembershipRequestResource
   >(
@@ -186,7 +189,7 @@ export const useOrganization = (params?: Accessor<UseOrganizationParams>) => {
     membershipRequestParams
   );
 
-  const memberships = paginate<
+  const memberships = createPaginatedList<
     GetMembersParams,
     OrganizationMembershipResource
   >(
@@ -196,7 +199,7 @@ export const useOrganization = (params?: Accessor<UseOrganizationParams>) => {
     membersParams
   );
 
-  const invitations = paginate<
+  const invitations = createPaginatedList<
     GetInvitationsParams,
     OrganizationInvitationResource
   >(

@@ -35,13 +35,13 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   { files: ['**/*.{ts,tsx}'], ...solid },
   // Solid 1.9 rules beyond the preset: SSR state, DOM attributes and
-  // dead signals; and the preset's warnings that have no hits, as errors.
-  // solid/reactivity stays a warning: the context providers still trip it.
+  // dead signals; and the preset's warnings as errors.
   {
     files: ['**/*.{ts,tsx}'],
     rules: {
       'solid/no-module-scope-reactive-primitive': 'error',
       'solid/no-accessor-as-prop': 'error',
+      'solid/no-array-handlers': 'error',
       'solid/no-boolean-enumerated-attribute': 'error',
       'solid/no-unused-signal': 'error',
       'solid/no-store-mutation-outside-setter': 'error',
@@ -56,6 +56,7 @@ export default tseslint.config(
       'solid/imports': 'error',
       'solid/no-react-deps': 'error',
       'solid/no-react-specific-props': 'error',
+      'solid/reactivity': 'error',
       'solid/self-closing-comp': 'error',
       'solid/style-prop': 'error'
     }
@@ -95,7 +96,8 @@ export default tseslint.config(
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/no-misused-promises': 'error',
       '@typescript-eslint/only-throw-error': 'error',
-      '@typescript-eslint/prefer-promise-reject-errors': 'error'
+      '@typescript-eslint/prefer-promise-reject-errors': 'error',
+      '@typescript-eslint/use-unknown-in-catch-callback-variable': 'error'
     }
   },
   // Type-aware rules: casts, void, switches and awaits that hide intent.
@@ -109,6 +111,7 @@ export default tseslint.config(
       '@typescript-eslint/no-unnecessary-boolean-literal-compare': 'error',
       '@typescript-eslint/no-unnecessary-type-conversion': 'error',
       '@typescript-eslint/restrict-plus-operands': 'error',
+      '@typescript-eslint/restrict-template-expressions': 'error',
       '@typescript-eslint/return-await': ['error', 'in-try-catch'],
       '@typescript-eslint/switch-exhaustiveness-check': [
         'error',

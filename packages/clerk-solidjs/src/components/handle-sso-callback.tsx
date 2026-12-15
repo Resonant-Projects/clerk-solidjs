@@ -272,7 +272,7 @@ export function HandleSSOCallback(props: HandleSSOCallbackProps): JSX.Element {
       // Anything else that throws, such as finalize() without a created
       // session, also goes back to the step's flow to try again instead of
       // leaving an unhandled rejection; so does a navigation that throws.
-      run(flow).catch((error) => {
+      run(flow).catch((error: unknown) => {
         const failed = step ?? flow ?? 'signIn';
         // After a handoff, only the app's navigation callback can throw.
         report(handedOff ? 'navigation' : 'unexpected', failed, error);
