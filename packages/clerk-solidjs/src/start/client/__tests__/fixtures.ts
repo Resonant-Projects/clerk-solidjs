@@ -40,7 +40,21 @@ export const signedInInitState = (
     }
   }) as unknown as ClerkState;
 
-export const seedClerkHydration = (state: ClerkState) =>
-  vi.stubGlobal('_$HY', {
-    r: { '@resonant-projects/clerk-solidjs:initial-state': state }
-  });
+export const seedClerkHydration = (state: ClerkState) => {
+  let pending: ClerkState | undefined = state;
+  const registry = new Proxy(
+    {},
+    {
+      has: (_, key) =>
+        typeof key === 'string' &&
+        key.startsWith('@resonant-projects/clerk-solidjs:initial-state:') &&
+        pending !== undefined,
+      get: () => pending,
+      deleteProperty: () => {
+        pending = undefined;
+        return true;
+      }
+    }
+  );
+  vi.stubGlobal('_$HY', { r: registry });
+};

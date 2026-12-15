@@ -10,7 +10,11 @@ import { readHydratedClerkState } from './ssr-fixture';
 
 const Router = createRouter({ history: memoryHistory(), routes: [] });
 
-const renderPage = (locals: Record<string, unknown>, nonce?: string) =>
+const renderPage = (
+  locals: Record<string, unknown>,
+  nonce?: string,
+  count = 1
+) =>
   provideRequestEvent(
     {
       request: new Request('http://localhost:3000/'),
@@ -26,18 +30,20 @@ const renderPage = (locals: Record<string, unknown>, nonce?: string) =>
               <HydrationScript />
             </head>
             <body>
-              <Router>
-                {() => (
-                  <ClerkProvider>
-                    <Show when="signed-in">
-                      <p>signed-in</p>
-                    </Show>
-                    <Show when="signed-out">
-                      <p>signed-out</p>
-                    </Show>
-                  </ClerkProvider>
-                )}
-              </Router>
+              {Array.from({ length: count }, () => (
+                <Router>
+                  {() => (
+                    <ClerkProvider>
+                      <Show when="signed-in">
+                        <p>signed-in</p>
+                      </Show>
+                      <Show when="signed-out">
+                        <p>signed-out</p>
+                      </Show>
+                    </ClerkProvider>
+                  )}
+                </Router>
+              ))}
             </body>
           </html>
         ),
@@ -60,6 +66,18 @@ describe('SolidStart ClerkProvider on the server', () => {
     expect(state.__internal_clerk_state.__clerk_ssr_state.userId).toBe(
       'user_1'
     );
+  });
+
+  it('serializes a separate snapshot for each sibling provider', () => {
+    const html = renderPage(
+      { clerkInitialState: signedInInitState() },
+      undefined,
+      2
+    );
+    const userIds = readHydratedClerkState(html).states.map(
+      (state) => state.__internal_clerk_state.__clerk_ssr_state.userId
+    );
+    expect(userIds).toEqual(['user_1', 'user_1']);
   });
 
   it('escapes the state so a value cannot close the script element', () => {

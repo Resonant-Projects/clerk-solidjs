@@ -181,8 +181,10 @@ try {
     assert.equal(destination.searchParams.get("redirect_url"), `${base}/me`);
     await page.getByTestId("userId").getByText("user_first").waitFor();
     assert.equal(
-      await page.evaluate(
-        () => "@resonant-projects/clerk-solidjs:initial-state" in window._$HY.r,
+      await page.evaluate(() =>
+        Object.keys(window._$HY.r).some((key) =>
+          key.startsWith("@resonant-projects/clerk-solidjs:initial-state:"),
+        ),
       ),
       false,
     );

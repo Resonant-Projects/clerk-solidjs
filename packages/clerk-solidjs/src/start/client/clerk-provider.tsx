@@ -5,7 +5,7 @@ import {
   isServer,
   takeHydrationValue
 } from '@solidjs/web';
-import { createMemo, omit } from 'solid-js';
+import { createMemo, createUniqueId, omit } from 'solid-js';
 import { ClerkProvider as SolidClerkProvider } from '../../contexts/clerk';
 import type { ClerkState, SolidStartClerkProviderProps } from './types';
 import { useAwaitableNavigate } from './use-awaitable-navigate';
@@ -28,20 +28,18 @@ const SDK_METADATA = {
 
 /** Reads the request state for SSR and hydrates the same state in the browser. */
 const readClerkInitState = (): ClerkState | undefined => {
+  const key = `${CLERK_HYDRATION_KEY}:${createUniqueId()}`;
   if (isServer) {
     const state = getRequestEvent()?.locals.clerkInitialState as
       ClerkState | undefined;
     if (state) {
       // Clerk auth objects have methods. Keep the same JSON data sent by
       // the v4 provider so Solid's serializer never receives a function.
-      getHydrationWriter()?.write(
-        CLERK_HYDRATION_KEY,
-        JSON.parse(JSON.stringify(state))
-      );
+      getHydrationWriter()?.write(key, JSON.parse(JSON.stringify(state)));
     }
     return state;
   }
-  const entry = takeHydrationValue<ClerkState>(CLERK_HYDRATION_KEY);
+  const entry = takeHydrationValue<ClerkState>(key);
   return entry?.status === 'resolved' ? entry.value : undefined;
 };
 

@@ -11,8 +11,12 @@ export const readHydratedClerkState = (html: string) => {
   );
   for (const script of scripts)
     runInNewContext(script[1], Object.assign(scope, { self: scope }));
+  const states = Object.entries(scope._$HY.r)
+    .filter(([entry]) => entry.startsWith(`${key}:`))
+    .map(([, state]) => state);
   return {
-    state: scope._$HY.r[key],
+    state: states[0],
+    states,
     scripts: scripts.map(([tag]) => tag).join('')
   };
 };
