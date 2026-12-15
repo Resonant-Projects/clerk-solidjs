@@ -128,8 +128,8 @@ export function useOAuthDeviceVerification(): UseOAuthDeviceVerificationReturn {
         if (generation === requestGeneration) setData(() => info);
         return info;
       })
-      .catch((err: HookError) => {
-        if (generation === requestGeneration) setError(() => err);
+      .catch((err: unknown) => {
+        if (generation === requestGeneration) setError(() => err as HookError);
         throw err;
       })
       .finally(() => {
@@ -171,8 +171,8 @@ export function useOAuthDeviceVerification(): UseOAuthDeviceVerificationReturn {
         if (generation === requestGeneration) setResult(() => decision);
         return decision;
       })
-      .catch((err: HookError) => {
-        if (generation === requestGeneration) setError(() => err);
+      .catch((err: unknown) => {
+        if (generation === requestGeneration) setError(() => err as HookError);
         throw err;
       })
       .finally(() => {

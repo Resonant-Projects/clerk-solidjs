@@ -106,6 +106,7 @@ describe('Clerk buttons', () => {
     renderInProvider(clerkJS, () => (
       <>
         <SignInButton>
+          {/* eslint-disable-next-line solid/no-array-handlers -- Apps can pass Solid's bound-handler form, so the test needs it. */}
           <button onClick={[bound, 'data']}>Bound</button>
         </SignInButton>
         <SignUpButton>

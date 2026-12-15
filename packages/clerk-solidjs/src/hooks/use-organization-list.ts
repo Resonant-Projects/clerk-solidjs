@@ -130,7 +130,7 @@ export const useOrganizationList = (
           }
   );
 
-  const paginate = <TParams extends PagesOrInfiniteOptions, TData>(
+  const createPaginatedList = <TParams extends PagesOrInfiniteOptions, TData>(
     stablePrefix: ResourceCacheStableKey,
     getFetcher: () =>
       ((params: TParams) => Promise<ClerkPaginatedResponse<TData>>) | undefined,
@@ -155,7 +155,7 @@ export const useOrganizationList = (
       })
     }));
 
-  const memberships = paginate<
+  const memberships = createPaginatedList<
     GetUserOrganizationMembershipParams,
     OrganizationMembershipResource
   >(
@@ -165,7 +165,7 @@ export const useOrganizationList = (
     userMembershipsParams
   );
 
-  const invitations = paginate<
+  const invitations = createPaginatedList<
     GetUserOrganizationInvitationsParams,
     UserOrganizationInvitationResource
   >(
@@ -175,7 +175,7 @@ export const useOrganizationList = (
     userInvitationsParams
   );
 
-  const suggestions = paginate<
+  const suggestions = createPaginatedList<
     GetUserOrganizationSuggestionsParams,
     OrganizationSuggestionResource
   >(

@@ -177,7 +177,7 @@ describe('fuzzed tokens into verifyToken()', () => {
       );
       const result = await verifyToken(token, { jwtKey }).then(
         () => 'ok',
-        (e: { reason?: string }) => e.reason ?? 'no-reason'
+        (e: unknown) => (e as { reason?: string }).reason ?? 'no-reason'
       );
       outcomes.set(result, (outcomes.get(result) ?? 0) + 1);
       const expectOk =
@@ -209,7 +209,7 @@ describe('fuzzed tokens into verifyToken()', () => {
         clockSkewInMs: skewS * 1000
       }).then(
         () => 'ok',
-        (e: { reason?: string }) => e.reason
+        (e: unknown) => (e as { reason?: string }).reason
       );
       expect(
         result === 'ok',
@@ -239,7 +239,7 @@ describe('fuzzed tokens into verifyToken()', () => {
         { jwtKey, authorizedParties: parties }
       ).then(
         () => 'ok',
-        (e: { reason?: string }) => e.reason
+        (e: unknown) => (e as { reason?: string }).reason
       );
       // With parties set, a token without azp fails closed.
       const expectOk = !parties?.length || (!!azp && parties.includes(azp));
