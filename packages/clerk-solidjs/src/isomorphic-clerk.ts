@@ -161,7 +161,6 @@ export class IsomorphicClerk
       return callback();
     } else {
       this.premountMethodCalls.set('redirectWithAuth', callback);
-      return;
     }
   };
 
@@ -171,7 +170,6 @@ export class IsomorphicClerk
       return callback();
     } else {
       this.premountMethodCalls.set('redirectToSignIn', callback);
-      return;
     }
   };
 
@@ -181,7 +179,6 @@ export class IsomorphicClerk
       return callback();
     } else {
       this.premountMethodCalls.set('redirectToSignUp', callback);
-      return;
     }
   };
 
@@ -191,7 +188,6 @@ export class IsomorphicClerk
       return callback();
     } else {
       this.premountMethodCalls.set('redirectToUserProfile', callback);
-      return;
     }
   };
 
@@ -228,7 +224,6 @@ export class IsomorphicClerk
       return callback();
     } else {
       this.premountMethodCalls.set('redirectToOrganizationProfile', callback);
-      return;
     }
   };
 
@@ -238,7 +233,6 @@ export class IsomorphicClerk
       return callback();
     } else {
       this.premountMethodCalls.set('redirectToCreateOrganization', callback);
-      return;
     }
   };
 
@@ -249,7 +243,6 @@ export class IsomorphicClerk
       return callback();
     } else {
       this.premountMethodCalls.set('redirectToWaitlist', callback);
-      return;
     }
   };
 
@@ -259,7 +252,6 @@ export class IsomorphicClerk
       return callback();
     } else {
       this.premountMethodCalls.set('redirectToTasks', callback);
-      return;
     }
   };
 
@@ -309,7 +301,6 @@ export class IsomorphicClerk
       return callback();
     }
     this.premountMethodCalls.set('__internal_handleResourceCallback', callback);
-    return;
   };
 
   /**
