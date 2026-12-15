@@ -1,8 +1,8 @@
 import type { UserResource } from '@clerk/shared/types';
-import { cleanup, render } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
 import { QueryClient } from '@tanstack/query-core';
 import { expectTypeOf } from 'expect-type';
-import { createSignal, type JSX } from 'solid-js';
+import { createSignal, flush } from 'solid-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ClerkProvider,
@@ -13,6 +13,7 @@ import {
   useOrganizationCreationDefaults,
   useOrganizationList
 } from '../..';
+import { cleanup, render } from '../../__tests__/helpers/dom';
 import {
   createFakeClerkJS,
   TEST_PUBLISHABLE_KEY
@@ -351,6 +352,7 @@ describe('useOAuthDeviceVerification', () => {
 
     const stale = device.lookup({ userCode: 'AAAA' });
     device.reset();
+    flush();
     finishLookup({ oauthApplicationName: 'stale' });
     await stale;
     expect(device.data()).toBeUndefined();
@@ -373,6 +375,7 @@ describe('useOAuthDeviceVerification', () => {
 
     const pending = device.approve({ userCode: 'AAAA' });
     device.reset();
+    flush();
     expect(device.isSubmitting()).toBe(true);
     await expect(device.deny({ userCode: 'BBBB' })).rejects.toMatchObject({
       code: 'oauth_device_verification_submission_in_progress'

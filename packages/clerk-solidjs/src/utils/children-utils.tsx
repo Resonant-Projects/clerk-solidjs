@@ -1,12 +1,11 @@
+import type { JSX } from '@solidjs/web';
+import { delegateEvents, isServer } from '@solidjs/web';
 import {
   createEffect,
   createMemo,
-  JSX,
-  onCleanup,
   children as resolveChildren,
   Show
 } from 'solid-js';
-import { delegateEvents, isServer } from 'solid-js/web';
 import { errorThrower } from '../errors/error-thrower';
 import { multipleChildrenInButtonComponent } from '../errors/messages';
 
@@ -40,14 +39,14 @@ const isText = (child: unknown): child is string | number =>
   typeof child === 'string' || typeof child === 'number';
 
 type DelegatedClickTarget = Element & {
-  $$click?: (...args: unknown[]) => unknown;
+  _$$click?: (...args: unknown[]) => unknown;
 };
 
 /**
  * Makes `onClick` run after the element's own Solid `onClick`, awaiting it, as
  * @clerk/react does with `child.props.onClick`. A rendered Solid element keeps
  * no props, so this composes in the slot Solid's delegated click dispatch
- * reads (`$$click`), which also skips disabled elements and stops when a
+ * reads (`_$$click`), which also skips disabled elements and stops when a
  * handler calls `stopPropagation`. Returns a function that restores the slot.
  */
 const composeClickHandler = (
@@ -56,7 +55,7 @@ const composeClickHandler = (
   isDisabled: () => boolean
 ) => {
   const target = element as DelegatedClickTarget;
-  let childHandler = target.$$click;
+  let childHandler = target._$$click;
   // Solid calls a bound handler as (data, event), otherwise as (event).
   const composed = function (this: Element, ...args: unknown[]) {
     const event = args[args.length - 1] as MouseEvent;
@@ -74,7 +73,7 @@ const composeClickHandler = (
     }
     return onClick(event);
   };
-  Object.defineProperty(target, '$$click', {
+  Object.defineProperty(target, '_$$click', {
     configurable: true,
     get: () => composed,
     // Solid assigns again when a reactive onClick changes.
@@ -83,8 +82,8 @@ const composeClickHandler = (
     }
   });
   return () => {
-    delete target.$$click;
-    target.$$click = childHandler;
+    delete target._$$click;
+    target._$$click = childHandler;
   };
 };
 
@@ -138,27 +137,28 @@ export const ClerkButton = (props: {
 
   if (!isServer) {
     delegateEvents(['click']);
-    createEffect(() => {
-      const element = child();
-      if (!(element instanceof Element)) return;
-      if (__DEV__) {
-        const ignored = Object.keys(props.attributes).filter(
-          (name) => name !== 'disabled'
-        );
-        if (ignored.length) {
-          console.warn(
-            `${PACKAGE_NAME}: <${props.name}> sets ${ignored.join(', ')} only on its default button. With your own element as the child, set them on that element.`
+    createEffect(
+      child,
+      (element) => {
+        if (!(element instanceof Element)) return;
+        if (__DEV__) {
+          const ignored = Object.keys(props.attributes).filter(
+            (name) => name !== 'disabled'
           );
+          if (ignored.length) {
+            console.warn(
+              `${PACKAGE_NAME}: <${props.name}> sets ${ignored.join(', ')} only on its default button. With your own element as the child, set them on that element.`
+            );
+          }
         }
-      }
-      onCleanup(
-        composeClickHandler(
+        return composeClickHandler(
           element,
           handleClick,
           () => !!props.attributes.disabled
-        )
-      );
-    });
+        );
+      },
+      { transparent: true }
+    );
   }
 
   return (

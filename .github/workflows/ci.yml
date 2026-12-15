@@ -30,6 +30,10 @@ jobs:
         uses: ./.github/actions/ci-setup
       - name: Build
         run: pnpm run build
+      - name: Install Playwright Chromium
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Test start mode without hosted credentials
+        run: node scripts/smoke-start-mode.mjs
 
   export-paths:
     name: Export paths
@@ -59,8 +63,8 @@ jobs:
         include:
           - solid-js-label: latest
             solid-js-version: latest
-          - solid-js-label: 1.9.8
-            solid-js-version: 1.9.8
+          - solid-js-label: 2.0.5
+            solid-js-version: 2.0.5
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -68,7 +72,7 @@ jobs:
           persist-credentials: false
       - name: CI setup
         uses: ./.github/actions/ci-setup
-      - name: Pin solid-js to oldest supported 1.9.x
+      - name: Pin solid-js to oldest supported Solid 2
         if: matrix.solid-js-version != 'latest'
         env:
           SOLID_JS_VERSION: ${{ matrix.solid-js-version }}
@@ -77,10 +81,13 @@ jobs:
           const fs = require('node:fs');
           const edits = [
             ['packages/clerk-solidjs/package.json', (pkg) => {
-              pkg.devDependencies['solid-js'] = process.env.SOLID_JS_VERSION;
+              const version = process.env.SOLID_JS_VERSION;
+              pkg.devDependencies['solid-js'] = version;
+              pkg.devDependencies['@solidjs/web'] = version;
             }],
-            ['examples/basic/package.json', (pkg) => {
+            ['examples/solid-vite/package.json', (pkg) => {
               pkg.dependencies['solid-js'] = process.env.SOLID_JS_VERSION;
+              pkg.dependencies['@solidjs/web'] = process.env.SOLID_JS_VERSION;
             }],
           ];
           for (const [path, edit] of edits) {
@@ -97,7 +104,7 @@ jobs:
           node - <<'NODE'
           const fs = require('node:fs');
           const paths = [
-            'examples/basic/node_modules/solid-js/package.json',
+            'examples/solid-vite/node_modules/solid-js/package.json',
             'packages/clerk-solidjs/node_modules/solid-js/package.json',
           ];
           for (const path of paths) {
@@ -109,6 +116,30 @@ jobs:
           }
           NODE
       - name: Test
+        run: pnpm run test
+
+  solid-1-baseline:
+    name: Clerk v4 and SolidStart baseline (${{ matrix.solid-js }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        solid-js: [locked, 1.9.8]
+    steps:
+      - name: Check out the v4 baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: a6b2ab7a0949831ae64d222f9b68c4dbf2b025f4
+          persist-credentials: false
+      - name: CI setup
+        uses: ./.github/actions/ci-setup
+      - name: Pin Solid 1.9.8
+        if: matrix.solid-js == '1.9.8'
+        run: |
+          pnpm --filter @resonant-projects/clerk-solidjs add --save-dev --save-exact solid-js@1.9.8
+          pnpm --filter clerk-solidjs-basic-example add --save-exact solid-js@1.9.8
+      - name: Run the v4 suite, including the SolidStart H3 middleware
         run: pnpm run test
 
   oldest-node:
@@ -206,6 +237,7 @@ jobs:
       - export-paths
       - tests
       - oldest-node
+      - solid-1-baseline
       - quality
       - smoke
     runs-on: ubuntu-latest

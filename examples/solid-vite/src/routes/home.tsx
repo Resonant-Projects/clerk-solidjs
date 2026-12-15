@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import {
   ClerkFailed,
   ClerkLoading,
@@ -23,7 +22,7 @@ export default function Home() {
           <SignInButton>
             <button>Sign in</button>
           </SignInButton>
-          <A href="/sign-up">Sign up</A>
+          <a href="/sign-up">Sign up</a>
         </div>
       </Show>
       <Show when="signed-in">
@@ -33,8 +32,8 @@ export default function Home() {
         </div>
       </Show>
       <nav>
-        <A href="/protected">Protected Page</A> <A href="/me">Me</A>{" "}
-        <A href="/pricing">Pricing</A>
+        <a href="/protected">Protected Page</a> <a href="/me">Me</a>{" "}
+        <a href="/pricing">Pricing</a>
       </nav>
     </main>
   );

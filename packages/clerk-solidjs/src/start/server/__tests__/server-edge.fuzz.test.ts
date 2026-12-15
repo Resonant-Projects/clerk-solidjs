@@ -1,4 +1,3 @@
-import type { RequestMiddleware } from '@solidjs/start/middleware';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TEST_PUBLISHABLE_KEY } from '../../../__tests__/helpers/fake-clerk-js';
@@ -14,6 +13,7 @@ import {
 import { verifyToken } from '../index';
 import { CLERK_LOCALS, clerkLocals } from '../locals';
 import { clerkMiddleware } from '../middleware';
+import { requestEvent } from './request';
 
 const SESSION_CATEGORY = 'cl_B7d4PD111AAA';
 const { privateKey, publicKey } = generateKeyPairSync('rsa', {
@@ -261,18 +261,14 @@ const runMiddleware = async (
   debug = false,
   publishableKey = TEST_PUBLISHABLE_KEY
 ) => {
-  const event = {
-    request: new Request(url, { headers }),
-    response: { headers: new Headers() },
-    locals: {}
-  } as Parameters<RequestMiddleware>[0];
+  const event = requestEvent(url, { headers });
   const response = await clerkMiddleware({
     publishableKey,
     secretKey:
       publishableKey === TEST_PUBLISHABLE_KEY ? 'sk_test_fake' : 'sk_live_fake',
     jwtKey,
     debug
-  })(event);
+  })(event, async () => new Response());
   return { event, response };
 };
 
@@ -354,7 +350,7 @@ describe('fuzzed requests into clerkMiddleware()', () => {
         const { event, response } = result as Awaited<
           ReturnType<typeof runMiddleware>
         >;
-        if (response instanceof Response) {
+        if (response.status !== 200) {
           // A handshake: a redirect to Clerk, never an authenticated page.
           expect(response.status, context).toBe(307);
           expect(event.locals.auth, context).toBeUndefined();

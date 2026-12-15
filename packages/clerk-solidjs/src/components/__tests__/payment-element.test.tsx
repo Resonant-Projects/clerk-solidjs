@@ -1,9 +1,9 @@
 import type { UserResource } from '@clerk/shared/types';
-import { cleanup, render, screen } from '@solidjs/testing-library';
 import { QueryClient } from '@tanstack/query-core';
-import { createSignal, Show } from 'solid-js';
+import { createSignal, flush, Show } from 'solid-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClerkProvider } from '../..';
+import { cleanup, render, screen } from '../../__tests__/helpers/dom';
 import {
   createFakeClerkJS,
   TEST_PUBLISHABLE_KEY
@@ -128,6 +128,7 @@ describe('PaymentElement', () => {
     expect(payment.isFormReady).toBe(false);
 
     fake.ready();
+    flush();
     await vi.waitFor(() =>
       expect(screen.queryByText('Loading payment form...')).toBeNull()
     );
@@ -202,6 +203,7 @@ describe('PaymentElement', () => {
     await vi.waitFor(() => expect(fake.element.mount).toHaveBeenCalled());
 
     setDescription('Billed monthly');
+    flush();
     expect(fake.element.update).toHaveBeenCalledWith({
       applePay: expect.objectContaining({
         recurringPaymentRequest: expect.objectContaining({
@@ -210,6 +212,7 @@ describe('PaymentElement', () => {
       })
     });
     setAppearance({ colorPrimary: 'blue' });
+    flush();
     expect(fake.elements.update).toHaveBeenCalledWith({
       appearance: { variables: { colorPrimary: 'blue' } }
     });
@@ -243,13 +246,16 @@ describe('PaymentElement', () => {
     ));
     await vi.waitFor(() => expect(fake.element.mount).toHaveBeenCalled());
     fake.ready();
+    flush();
     await vi.waitFor(() => expect(payment.isFormReady).toBe(true));
 
     setShown(false);
+    flush();
     expect(fake.element.destroy).toHaveBeenCalledOnce();
     expect(payment.isFormReady).toBe(false);
 
     setShown(true);
+    flush();
     expect(fake.elements.create).toHaveBeenCalledTimes(2);
     expect(screen.getByText('Loading payment form...')).toBeTruthy();
     expect(payment.isFormReady).toBe(false);
@@ -334,6 +340,7 @@ describe('PaymentElement', () => {
     ));
     await vi.waitFor(() => expect(fake.element.mount).toHaveBeenCalled());
     fake.ready();
+    flush();
     await vi.waitFor(() => expect(payment.isFormReady).toBe(true));
 
     await queryClient.refetchQueries();

@@ -10,7 +10,7 @@ import {
   getAuthObjectForAcceptedToken,
   TokenType
 } from '@clerk/backend/internal';
-import { getRequestEvent } from 'solid-js/web';
+import { getRequestEvent } from '@solidjs/web';
 
 import { errorThrower } from '../../errors/error-thrower';
 import {
@@ -27,17 +27,17 @@ const redirectResponse = (url: string) =>
 /** A server function called from the browser, which posts to `/_server`. */
 const isServerFunctionRequest = (request: Request) =>
   request.headers.has('X-Server-Id') ||
-  new URL(request.url).pathname.endsWith('/_server');
+  request.headers.has('X-Server-Function-Format') ||
+  /\/_server(?:\/|$)/.test(new URL(request.url).pathname);
 
 /**
  * Where a sign-in started now should come back to: the page, not the
  * endpoint. A single-flight render after a server function runs with a page
- * request of its own, so use its path; SolidStart copies the function's
- * headers onto it, `X-Server-Id` and Referer included. Its origin is the
+ * request of its own, so use its path. Its origin is the
  * server's own, so take the public one from `clerkUrl`, which honours
  * `X-Forwarded-Host` and `X-Forwarded-Proto` behind a proxy. Otherwise a
  * browser-invoked server function's request is to `/_server`, so use its
- * Referer, as SolidStart does for redirects.
+ * Referer.
  */
 const defaultReturnBackUrl = (clerkRequest: ClerkRequest): string => {
   const current = getRequestEvent()?.request;

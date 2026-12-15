@@ -7,7 +7,7 @@ import type {
   OAuthDeviceVerificationResult,
   SubmitOAuthDeviceVerificationParams
 } from '@clerk/shared/types';
-import { Accessor, batch, createSignal, untrack } from 'solid-js';
+import { Accessor, createSignal, untrack } from 'solid-js';
 import { useIsomorphicClerkContext } from '../contexts/isomorphic-clerk';
 import { useAssertWrappedByClerkProvider } from './use-assert-wrapped-by-clerk-provider';
 import { recordTelemetryOnce } from './utils';
@@ -115,12 +115,10 @@ export function useOAuthDeviceVerification(): UseOAuthDeviceVerificationReturn {
     }
 
     const requestGeneration = generation;
-    batch(() => {
-      setError(null);
-      setData(undefined);
-      setResult(undefined);
-      setIsLoading(true);
-    });
+    setError(null);
+    setData(undefined);
+    setResult(undefined);
+    setIsLoading(true);
 
     const request: Promise<OAuthDeviceVerificationInfo> = application
       .lookupDeviceVerification({ ...params, userCode: key })
@@ -160,10 +158,8 @@ export function useOAuthDeviceVerification(): UseOAuthDeviceVerificationReturn {
     }
 
     const requestGeneration = generation;
-    batch(() => {
-      setError(null);
-      setIsSubmitting(true);
-    });
+    setError(null);
+    setIsSubmitting(true);
 
     const request: Promise<OAuthDeviceVerificationResult> = application
       .submitDeviceVerification({ ...params, userCode, approved })
@@ -193,13 +189,11 @@ export function useOAuthDeviceVerification(): UseOAuthDeviceVerificationReturn {
     // to Clerk cannot: it still blocks another, as in @clerk/shared, so
     // isSubmitting stays true until it settles.
     pendingLookup = null;
-    batch(() => {
-      setData(undefined);
-      setResult(undefined);
-      setError(null);
-      setIsLoading(false);
-      setIsSubmitting(pendingSubmit !== null);
-    });
+    setData(undefined);
+    setResult(undefined);
+    setError(null);
+    setIsLoading(false);
+    setIsSubmitting(pendingSubmit !== null);
   };
 
   return {

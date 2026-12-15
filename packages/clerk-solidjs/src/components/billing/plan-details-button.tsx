@@ -2,7 +2,7 @@ import type {
   __experimental_PlanDetailsButtonProps,
   __internal_PlanDetailsProps
 } from '@clerk/shared/types';
-import { splitProps } from 'solid-js';
+import { omit } from 'solid-js';
 import type { ButtonAttributes, WithClerkProp } from '../../types';
 import { ClerkButton } from '../../utils';
 import { withClerk } from '../with-clerk';
@@ -13,18 +13,23 @@ export type PlanDetailsButtonProps = ButtonAttributes &
 /** Opens Clerk's drawer with a plan's details, signed in or not. */
 export const PlanDetailsButton = withClerk(
   (props: WithClerkProp<PlanDetailsButtonProps>) => {
-    const [local, clerkProps, rest] = splitProps(
+    const rest = omit(
       props,
-      ['children', 'onClick'],
-      ['clerk', 'plan', 'planId', 'initialPlanPeriod', 'planDetailsProps']
+      'children',
+      'onClick',
+      'clerk',
+      'plan',
+      'planId',
+      'initialPlanPeriod',
+      'planDetailsProps'
     );
 
     const open = () =>
-      clerkProps.clerk().__internal_openPlanDetails({
-        plan: clerkProps.plan,
-        planId: clerkProps.planId,
-        initialPlanPeriod: clerkProps.initialPlanPeriod,
-        ...clerkProps.planDetailsProps
+      props.clerk().__internal_openPlanDetails({
+        plan: props.plan,
+        planId: props.planId,
+        initialPlanPeriod: props.initialPlanPeriod,
+        ...props.planDetailsProps
       } as __internal_PlanDetailsProps);
 
     return (
@@ -32,10 +37,10 @@ export const PlanDetailsButton = withClerk(
         name="PlanDetailsButton"
         defaultText="Plan details"
         attributes={rest}
-        onClick={local.onClick}
+        onClick={props.onClick}
         action={open}
       >
-        {local.children}
+        {props.children}
       </ClerkButton>
     );
   },

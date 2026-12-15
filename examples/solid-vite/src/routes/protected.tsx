@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import { RedirectToSignIn, Show, useUser } from "@resonant-projects/clerk-solidjs";
 
 // Without a server, the browser guards the page: a signed-out visitor is sent
@@ -10,7 +9,7 @@ export default function Protected() {
       <Show when="signed-in" fallback={<RedirectToSignIn />}>
         <p>Welcome, {user()?.fullName || user()?.username || user()?.id}</p>
       </Show>
-      <A href="/">Back</A>
+      <a href="/">Back</a>
     </main>
   );
 }

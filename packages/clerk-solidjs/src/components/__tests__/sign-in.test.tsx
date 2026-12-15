@@ -1,6 +1,6 @@
 import { expectTypeOf } from 'expect-type';
 
-import { ComponentProps } from 'solid-js';
+import type { ComponentProps } from '@solidjs/web';
 import { describe, test } from 'vitest';
 import type { SignIn } from '..';
 

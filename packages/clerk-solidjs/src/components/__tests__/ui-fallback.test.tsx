@@ -1,7 +1,6 @@
 import type { WaitlistProps } from '@clerk/shared/types';
-import { cleanup, render, screen } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
 import { expectTypeOf } from 'expect-type';
-import type { JSX } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ClerkProvider,
@@ -10,6 +9,7 @@ import {
   UserButton,
   Waitlist
 } from '../..';
+import { cleanup, render, screen } from '../../__tests__/helpers/dom';
 import {
   createFakeClerkJS,
   TEST_PUBLISHABLE_KEY

@@ -1,4 +1,5 @@
-import { createMemo, type JSX, on, type ParentProps } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createMemo, For, type ParentProps } from 'solid-js';
 import { useSessionContext } from '../contexts/session';
 import { useAssertWrappedByClerkProvider } from '../hooks/use-assert-wrapped-by-clerk-provider';
 
@@ -11,9 +12,6 @@ export const MultisessionAppSupport = (props: ParentProps): JSX.Element => {
   useAssertWrappedByClerkProvider('MultisessionAppSupport');
   const session = useSessionContext();
   const key = createMemo(() => session()?.id ?? 'no-users');
-  // A new tracked memo for each session: it owns the children, so they are
-  // disposed when the session changes, and it keeps them reactive within one.
-  return createMemo(
-    on(key, () => createMemo(() => props.children))
-  ) as unknown as JSX.Element;
+  // Each session key owns one child tree, including its local reactive state.
+  return <For each={[key()]}>{() => <>{props.children}</>}</For>;
 };

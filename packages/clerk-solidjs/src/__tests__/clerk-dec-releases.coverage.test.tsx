@@ -8,13 +8,13 @@ import type {
   SignedInSessionResource,
   UserResource
 } from '@clerk/shared/types';
-import { cleanup, render } from '@solidjs/testing-library';
 import { expectTypeOf } from 'expect-type';
 import { createSignal } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ClerkProviderProps } from '..';
 import { ClerkProvider, useOrganization } from '..';
 import * as errors from '../errors';
+import { cleanup, render } from './helpers/dom';
 import {
   createFakeClerkJS,
   TEST_PUBLISHABLE_KEY

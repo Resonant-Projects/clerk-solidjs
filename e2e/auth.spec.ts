@@ -87,7 +87,7 @@ test("restores a signed-in session after the session cookie is cleared", async (
   page,
   primaryUser,
 }) => {
-  test.skip(!hasServer, "The handshake runs in the SolidStart middleware.");
+  test.skip(!hasServer, "The handshake runs in the Clerk server middleware.");
   await page.goto("/");
   await clerk.loaded({ page });
   await clerk.signIn({ emailAddress: primaryUser.email, page });

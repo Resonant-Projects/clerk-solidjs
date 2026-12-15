@@ -1,7 +1,7 @@
 import type { UserResource } from '@clerk/shared/types';
-import { cleanup, render, screen } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
 import { QueryClient } from '@tanstack/query-core';
-import { ErrorBoundary, type JSX } from 'solid-js';
+import { Errored, flush } from 'solid-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClerkProvider } from '..';
 import {
@@ -16,6 +16,7 @@ import {
   useSubscription
 } from '../experimental';
 import { __setClerkQueryClientForTest } from '../query/clerk-query-client';
+import { cleanup, render, screen } from './helpers/dom';
 import {
   createFakeClerkJS,
   createFakeState,
@@ -115,12 +116,12 @@ describe('billing buttons', () => {
     );
   });
 
-  it('throw to the ErrorBoundary once the user is known to be signed out', async () => {
+  it('throw to the Errored once the user is known to be signed out', async () => {
     const clerkJS = signedOut();
     renderInProvider(clerkJS, () => (
-      <ErrorBoundary fallback={(error) => <p>{error.message}</p>}>
+      <Errored fallback={(error) => <p>{(error() as Error).message}</p>}>
         <CheckoutButton planId="plan_pro" />
-      </ErrorBoundary>
+      </Errored>
     ));
 
     expect(
@@ -131,9 +132,9 @@ describe('billing buttons', () => {
   it('require an active organization for for="organization"', async () => {
     const clerkJS = signedIn();
     renderInProvider(clerkJS, () => (
-      <ErrorBoundary fallback={(error) => <p>{error.message}</p>}>
+      <Errored fallback={(error) => <p>{(error() as Error).message}</p>}>
         <SubscriptionDetailsButton for="organization" />
-      </ErrorBoundary>
+      </Errored>
     ));
 
     expect(
@@ -342,6 +343,7 @@ describe('useCheckout', () => {
       checkout: { ...checkoutValue.checkout, status: 'needs_confirmation' }
     };
     signals.set('signIn', {});
+    flush();
     expect(screen.getByTestId('status').textContent).toBe('needs_confirmation');
   });
 });

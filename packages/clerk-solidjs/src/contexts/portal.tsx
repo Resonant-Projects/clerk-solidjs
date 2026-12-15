@@ -1,8 +1,9 @@
-import { createContext, JSX, useContext } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createContext, useContext } from 'solid-js';
 
 type GetContainer = () => HTMLElement | null;
 
-const PortalContext = createContext<GetContainer>();
+const PortalContext = createContext<GetContainer | null>(null);
 
 /**
  * Renders the Clerk components and modals inside it into the element
@@ -20,9 +21,9 @@ export const UNSAFE_PortalProvider = (props: {
   children?: JSX.Element;
 }): JSX.Element => (
   // eslint-disable-next-line solid/reactivity -- A function, read at call time, so a changed `getContainer` prop is used.
-  <PortalContext.Provider value={() => props.getContainer()}>
+  <PortalContext value={() => props.getContainer()}>
     {props.children}
-  </PortalContext.Provider>
+  </PortalContext>
 );
 
 /**
@@ -32,4 +33,4 @@ export const UNSAFE_PortalProvider = (props: {
  * @internal
  */
 export const usePortalRoot = (): GetContainer | undefined =>
-  useContext(PortalContext);
+  useContext(PortalContext) ?? undefined;

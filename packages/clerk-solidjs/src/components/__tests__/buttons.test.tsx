@@ -1,6 +1,5 @@
-import { cleanup, render, screen } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
 import userEvent from '@testing-library/user-event';
-import type { JSX } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ClerkProvider,
@@ -9,6 +8,7 @@ import {
   SignOutButton,
   SignUpButton
 } from '../..';
+import { cleanup, render, screen } from '../../__tests__/helpers/dom';
 import {
   createFakeClerkJS,
   TEST_PUBLISHABLE_KEY

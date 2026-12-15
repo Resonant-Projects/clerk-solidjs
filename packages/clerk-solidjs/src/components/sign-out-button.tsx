@@ -1,4 +1,4 @@
-import { splitProps } from 'solid-js';
+import { omit } from 'solid-js';
 import type { SignOutButtonProps, WithClerkProp } from '../types';
 import { ClerkButton } from '../utils';
 import { withClerk } from './with-clerk';
@@ -9,17 +9,20 @@ import { withClerk } from './with-clerk';
  */
 export const SignOutButton = withClerk(
   (props: WithClerkProp<SignOutButtonProps>) => {
-    const [local, clerkProps, rest] = splitProps(
+    const rest = omit(
       props,
-      ['children', 'onClick'],
-      ['clerk', 'redirectUrl', 'sessionId']
+      'children',
+      'onClick',
+      'clerk',
+      'redirectUrl',
+      'sessionId'
     );
 
     const signOut = () =>
-      clerkProps.clerk().signOut({
-        redirectUrl: clerkProps.redirectUrl,
-        ...(clerkProps.sessionId !== undefined && {
-          sessionId: clerkProps.sessionId
+      props.clerk().signOut({
+        redirectUrl: props.redirectUrl,
+        ...(props.sessionId !== undefined && {
+          sessionId: props.sessionId
         })
       });
 
@@ -28,10 +31,10 @@ export const SignOutButton = withClerk(
         name="SignOutButton"
         defaultText="Sign out"
         attributes={rest}
-        onClick={local.onClick}
+        onClick={props.onClick}
         action={signOut}
       >
-        {local.children}
+        {props.children}
       </ClerkButton>
     );
   },

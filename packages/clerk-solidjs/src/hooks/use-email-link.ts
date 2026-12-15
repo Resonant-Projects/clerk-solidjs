@@ -7,7 +7,7 @@ import type {
   SignUpResource,
   StartEmailLinkFlowParams
 } from '@clerk/shared/types';
-import { Accessor, createEffect, on, onCleanup } from 'solid-js';
+import { Accessor, createEffect } from 'solid-js';
 
 type EmailLinkable = SignUpResource | EmailAddressResource | SignInResource;
 
@@ -91,16 +91,12 @@ function useEmailLink(
   };
 
   // A flow for a resource the accessor no longer returns stops waiting.
-  createEffect(
-    on(resource, (target) => {
-      onCleanup(() => {
-        if (current?.resource === target) {
-          current.flows.cancelEmailLinkFlow();
-          current = undefined;
-        }
-      });
-    })
-  );
+  createEffect(resource, (target) => () => {
+    if (current?.resource === target) {
+      current.flows.cancelEmailLinkFlow();
+      current = undefined;
+    }
+  });
 
   const start = (params: unknown) => flows().startEmailLinkFlow(params);
 

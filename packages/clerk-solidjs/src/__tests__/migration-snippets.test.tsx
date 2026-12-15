@@ -1,7 +1,7 @@
-import { cleanup, render, screen } from '@solidjs/testing-library';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ClerkProvider, Show, SignInButton, UserButton, useSignIn } from '..';
 import * as legacy from '../legacy';
+import { cleanup, render, screen } from './helpers/dom';
 import {
   createFakeClerkJS,
   createFakeState,

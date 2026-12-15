@@ -4,9 +4,9 @@ import type {
   SignedInSessionResource,
   UserResource
 } from '@clerk/shared/types';
-import { cleanup, render, screen } from '@solidjs/testing-library';
 import { createSignal, For, untrack } from 'solid-js';
 import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from './helpers/dom';
 
 import { ClerkProvider, Show } from '..';
 import type { ShowProps } from '../components/control-components';

@@ -11,6 +11,7 @@ import { createEffect, onCleanup, untrack } from 'solid-js';
 export const useAwaitableNavigate = () => {
   const navigate = useNavigate();
   const isRouting = useIsRouting();
+  let disposed = false;
   let pending: Array<() => void> = [];
 
   const settle = () => {
@@ -18,21 +19,26 @@ export const useAwaitableNavigate = () => {
     pending = [];
     settled.forEach((resolve) => resolve());
   };
-  createEffect(() => {
-    if (!isRouting()) settle();
+  createEffect(isRouting, (routing) => {
+    if (!routing) settle();
   });
   // Never leave a caller waiting on a router that is gone.
-  onCleanup(settle);
+  onCleanup(() => {
+    disposed = true;
+    settle();
+  });
 
   return (to: string, options?: Partial<NavigateOptions>) =>
     new Promise<void>((resolve) => {
       navigate(to, options);
-      // The router starts its transition synchronously; if it did not, the
-      // target was the current location.
-      if (untrack(isRouting)) {
-        pending.push(resolve);
-      } else {
-        resolve();
-      }
+      // Router 2 stages navigation writes. Read its pending state after
+      // Solid applies the write, including when the target was a no-op.
+      queueMicrotask(() => {
+        if (!disposed && untrack(isRouting)) {
+          pending.push(resolve);
+        } else {
+          resolve();
+        }
+      });
     });
 };

@@ -14,9 +14,8 @@ import {
 } from '@tanstack/query-core';
 import {
   type Accessor,
-  createComputed,
+  createRenderEffect,
   createSignal,
-  on,
   onCleanup,
   untrack
 } from 'solid-js';
@@ -68,15 +67,13 @@ function createBaseQuery<TResult>(
   observer.updateResult();
   onCleanup(unsubscribe);
 
-  createComputed(
-    on(
-      defaulted,
-      (next) => {
-        setResult(observer.getOptimisticResult(next));
-        observer.setOptions(next);
-      },
-      { defer: true }
-    )
+  createRenderEffect(
+    defaulted,
+    (next) => {
+      setResult(observer.getOptimisticResult(next));
+      observer.setOptions(next);
+    },
+    { defer: true, transparent: true }
   );
 
   return result as unknown as Accessor<TResult>;

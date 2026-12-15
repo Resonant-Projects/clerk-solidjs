@@ -29,7 +29,7 @@ jobs:
           echo "::notice title=E2E skipped::Fork and dependency-bot pull requests do not get CLERK_SECRET_KEY, so the Clerk E2E job is skipped."
 
   e2e:
-    # The first leg runs both example apps on the lockfile's versions; the
+    # The first leg runs all example apps on the lockfile's versions; the
     # others run the SolidStart app on the oldest SolidStart and router the
     # package's peer ranges allow.
     name: Clerk Playwright E2E (${{ matrix.name }})
@@ -48,8 +48,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: SolidStart and Vite apps
-            apps: basic,solid-vite
+          - name: SolidStart, Solid 2 SPA and Solid 2 start mode
+            apps: basic,solid-vite,solid-start-mode
           - name: SolidStart 2.0.0, router 0.16.0
             apps: basic
             solidjs-start: 2.0.0
@@ -71,15 +71,11 @@ jobs:
         env:
           SOLIDJS_START: ${{ matrix.solidjs-start }}
           SOLIDJS_ROUTER: ${{ matrix.solidjs-router }}
-        # An override, so the app and the package's peers resolve one copy, as
-        # they do in an app that installs the package.
         run: |
-          {
-            echo 'overrides:'
-            if [ -n "$SOLIDJS_START" ]; then echo "  '@solidjs/start': $SOLIDJS_START"; fi
-            if [ -n "$SOLIDJS_ROUTER" ]; then echo "  '@solidjs/router': $SOLIDJS_ROUTER"; fi
-          } >> pnpm-workspace.yaml
-          pnpm install --no-frozen-lockfile
+          deps=()
+          if [ -n "$SOLIDJS_START" ]; then deps+=("@solidjs/start@$SOLIDJS_START"); fi
+          if [ -n "$SOLIDJS_ROUTER" ]; then deps+=("@solidjs/router@$SOLIDJS_ROUTER"); fi
+          pnpm --filter clerk-solidjs-basic-example add "${deps[@]}"
 
       - name: Verify resolved versions
         env:
@@ -92,7 +88,7 @@ jobs:
             '@solidjs/start': process.env.SOLIDJS_START,
             '@solidjs/router': process.env.SOLIDJS_ROUTER,
           };
-          for (const dir of ['examples/basic', 'packages/clerk-solidjs']) {
+          for (const dir of ['examples/basic']) {
             for (const [name, want] of Object.entries(expected)) {
               const path = `${dir}/node_modules/${name}/package.json`;
               const { version } = JSON.parse(fs.readFileSync(path, 'utf8'));

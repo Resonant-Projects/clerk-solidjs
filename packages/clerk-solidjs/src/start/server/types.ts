@@ -12,7 +12,7 @@ import type {
   SignUpFallbackRedirectUrl,
   SignUpForceRedirectUrl
 } from '@clerk/shared/types';
-import type { FetchEvent } from '@solidjs/start/server';
+import type { CSPNonce, RequestEvent, ResponseStub } from '@solidjs/web';
 import type { ContentSecurityPolicyOptions } from './content-security-policy';
 
 export type {
@@ -77,13 +77,20 @@ export type ClerkMiddlewareOptions = Omit<
   SignUpForceRedirectUrl &
   SignUpFallbackRedirectUrl;
 
+/** The request and mutable response head supplied by Vite start mode. */
+export type ClerkRequestEvent = RequestEvent & {
+  response: ResponseStub;
+  nonce?: CSPNonce | null;
+  nativeEvent?: unknown;
+};
+
 /**
  * Returns middleware options for one request, for keys or settings that are
  * only known at request time, such as Cloudflare Workers bindings.
  */
 export type ClerkMiddlewareOptionsCallback = (context: {
   url: URL;
-  event: FetchEvent;
+  event: ClerkRequestEvent;
 }) => ClerkMiddlewareOptions | Promise<ClerkMiddlewareOptions>;
 
 /** @deprecated Use `ClerkMiddlewareOptions`. */

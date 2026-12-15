@@ -7,11 +7,11 @@ import {
   resolveTokens,
   type TokenElement
 } from '@solid-primitives/jsx-tokenizer';
+import type { JSX } from '@solidjs/web';
 import {
   type Accessor,
   createEffect,
   createMemo,
-  type JSX,
   type ParentProps
 } from 'solid-js';
 import {
@@ -112,8 +112,8 @@ const MenuItemTokenizer = createTokenizer<MenuItemToken>({
  * logged from the memo that builds, nor on the server.
  */
 export const useBuildWarnings = (warnings: Accessor<string[]>) =>
-  createEffect(() => {
-    for (const message of warnings()) logErrorInDevMode(message);
+  createEffect(warnings, (messages) => {
+    for (const message of messages) logErrorInDevMode(message);
   });
 
 const renderedOutsideParent = (message: string) => () => {

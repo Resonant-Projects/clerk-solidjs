@@ -1,97 +1,82 @@
+import { transform } from '@solidjs/compiler';
+import { readFile } from 'node:fs/promises';
 import { defineConfig } from 'tsup';
-import * as preset from 'tsup-preset-solid';
 import thisPackage from './package.json' with { type: 'json' };
 
-// package.json `exports` are maintained by hand, so the preset's
-// writePackageJson is not used: it would reorder the conditions and drop the
-// `types` siblings and the `./package.json` export.
-export default defineConfig((config) => {
-  const watching = !!config.watch;
-  const shouldPublish = !!config.env?.publish;
+const components = {
+  index: 'src/index.tsx',
+  start: 'src/start/index.tsx',
+  legacy: 'src/legacy.tsx',
+  experimental: 'src/experimental.tsx',
+  internal: 'src/internal.tsx'
+};
+const utilities = {
+  'errors/index': 'src/errors.ts',
+  'server/index': 'src/server/index.ts',
+  'start/server/index': 'src/start/server/index.ts',
+  'start/server/browser/index': 'src/start/server/browser.ts',
+  'webhooks/index': 'src/webhooks.ts'
+};
 
-  const parsed = preset.parsePresetOptions(
-    {
-      entries: [
-        {
-          entry: 'src/index.tsx',
-          server_entry: true,
-          // A `development` build, where __DEV__ is true.
-          dev_entry: true
-        },
-        {
-          name: 'errors',
-          entry: 'src/errors.ts'
-        },
-        {
-          name: 'server',
-          entry: 'src/server/index.ts'
-        },
-        {
-          name: 'start',
-          entry: 'src/start/index.tsx',
-          server_entry: true,
-          dev_entry: true
-        },
-        {
-          name: 'start/server',
-          entry: 'src/start/server/index.ts'
-        },
-        {
-          // `./start/server` under the `browser` condition.
-          name: 'start/server/browser',
-          entry: 'src/start/server/browser.ts'
-        },
-        {
-          name: 'legacy',
-          entry: 'src/legacy.tsx',
-          server_entry: true,
-          dev_entry: true
-        },
-        {
-          name: 'experimental',
-          entry: 'src/experimental.tsx',
-          server_entry: true,
-          dev_entry: true
-        },
-        {
-          name: 'internal',
-          entry: 'src/internal.tsx',
-          server_entry: true,
-          dev_entry: true
-        },
-        {
-          name: 'webhooks',
-          entry: 'src/webhooks.ts'
-        }
-      ],
-      cjs: false,
-      // Keep console output: it is how clerk-js load failures are reported.
-      drop_console: false,
-      modify_esbuild_options: (options, permutation) => {
-        options.bundle = true;
-        options.treeShaking = true;
-        options.external = [
-          ...(options.external ?? []),
-          ...Object.keys(thisPackage.peerDependencies)
-        ];
-        options.define = {
-          ...options.define,
-          PACKAGE_NAME: `"${thisPackage.name}"`,
-          PACKAGE_VERSION: `"${thisPackage.version}"`,
-          __DEV__: `${watching || permutation.type.dev}`
-        };
+export default defineConfig((config) =>
+  [false, true].flatMap((jsx) =>
+    (['index', 'dev', 'server'] as const).map((variant) => {
+      const main = !jsx && variant === 'index';
+      const ssr = variant === 'server';
+      const dev = !!config.watch || variant === 'dev';
 
-        return options;
-      },
-      out_dir: 'dist'
-    },
-    watching
-  );
-
-  const options = preset.generateTsupOptions(parsed);
-  if (shouldPublish) {
-    options[options.length - 1].onSuccess = ' && pnpm run publish:local';
-  }
-
-  return options;
-});
+      return {
+        entry: {
+          ...Object.fromEntries(
+            Object.entries(components).map(([name, entry]) => [
+              `${name}/${variant}`,
+              entry
+            ])
+          ),
+          ...(main ? utilities : {})
+        },
+        format: 'esm',
+        target: 'esnext',
+        platform: ssr ? 'node' : 'browser',
+        clean: main && !config.watch,
+        dts: main ? { resolve: false } : false,
+        splitting: true,
+        external: Object.keys(thisPackage.peerDependencies),
+        define: {
+          PACKAGE_NAME: JSON.stringify(thisPackage.name),
+          PACKAGE_VERSION: JSON.stringify(thisPackage.version),
+          __DEV__: String(dev),
+          'process.env.NODE_ENV': JSON.stringify(
+            dev ? 'development' : 'production'
+          )
+        },
+        outExtension: () => ({ js: jsx ? '.jsx' : '.js' }),
+        esbuildOptions(options) {
+          options.jsx = 'preserve';
+          options.chunkNames = 'chunk/[hash]';
+        },
+        esbuildPlugins: jsx
+          ? []
+          : [
+              {
+                name: 'solid',
+                setup(build) {
+                  build.onLoad({ filter: /\.[jt]sx$/ }, async ({ path }) => ({
+                    contents: transform(await readFile(path, 'utf8'), {
+                      filename: path,
+                      generate: ssr ? 'ssr' : 'dom',
+                      hydratable: true,
+                      dev
+                    }).code,
+                    loader: path.endsWith('.tsx') ? 'ts' : 'js'
+                  }));
+                }
+              }
+            ],
+        ...(main && config.env?.publish
+          ? { onSuccess: 'pnpm run publish:local' }
+          : {})
+      };
+    })
+  )
+);

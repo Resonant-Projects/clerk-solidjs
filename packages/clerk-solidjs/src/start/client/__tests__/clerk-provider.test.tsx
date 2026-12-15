@@ -1,15 +1,17 @@
 import type { SDKMetadata } from '@clerk/shared/types';
-import { Router } from '@solidjs/router';
-import { cleanup, render, screen } from '@solidjs/testing-library';
+import { createRouter, memoryHistory } from '@solidjs/router';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ClerkProvider } from '..';
+import { cleanup, render, screen } from '../../../__tests__/helpers/dom';
 import { createFakeClerkJS } from '../../../__tests__/helpers/fake-clerk-js';
 import { Show } from '../../../components';
-import { signedInInitState } from './fixtures';
+import { seedClerkHydration, signedInInitState } from './fixtures';
+
+const Router = createRouter({ history: memoryHistory(), routes: [] });
 
 afterEach(() => {
   cleanup();
-  delete window.__clerk_init_state;
+  vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
 
@@ -19,13 +21,13 @@ const loadOptions = async (ui?: {
 }) => {
   const { clerkJS } = createFakeClerkJS();
   render(() => (
-    <Router
-      root={() => (
+    <Router>
+      {() => (
         <ClerkProvider Clerk={clerkJS as any} {...ui}>
           <p>app</p>
         </ClerkProvider>
       )}
-    />
+    </Router>
   ));
   await vi.waitFor(() => expect(clerkJS.load).toHaveBeenCalled());
   return clerkJS.load.mock.calls[0]![0] as Record<string, any>;
@@ -40,8 +42,8 @@ const neverLoadingClerk = () => {
 
 const renderApp = () =>
   render(() => (
-    <Router
-      root={() => (
+    <Router>
+      {() => (
         <ClerkProvider Clerk={neverLoadingClerk() as any}>
           <Show when="signed-in">
             <p>signed-in</p>
@@ -51,12 +53,12 @@ const renderApp = () =>
           </Show>
         </ClerkProvider>
       )}
-    />
+    </Router>
   ));
 
 describe('SolidStart ClerkProvider in the browser', () => {
   it('renders the server auth state before clerk-js loads', () => {
-    window.__clerk_init_state = signedInInitState();
+    seedClerkHydration(signedInInitState());
 
     renderApp();
 
@@ -65,18 +67,28 @@ describe('SolidStart ClerkProvider in the browser', () => {
     expect(screen.queryByText('signed-out')).toBeNull();
   });
 
+  it('keeps the public key on remount without reusing the hydrated identity', () => {
+    seedClerkHydration(signedInInitState());
+    renderApp();
+    expect(screen.getByText('signed-in')).toBeTruthy();
+
+    cleanup();
+    renderApp();
+    expect(screen.queryByText('signed-in')).toBeNull();
+  });
+
   it('takes the publishable key from the server state', async () => {
     const { clerkJS } = createFakeClerkJS();
-    window.__clerk_init_state = signedInInitState();
+    seedClerkHydration(signedInInitState());
 
     render(() => (
-      <Router
-        root={() => (
+      <Router>
+        {() => (
           <ClerkProvider Clerk={clerkJS as any}>
             <p>app</p>
           </ClerkProvider>
         )}
-      />
+      </Router>
     ));
 
     await vi.waitFor(() => expect(clerkJS.load).toHaveBeenCalled());
@@ -88,7 +100,7 @@ describe('SolidStart ClerkProvider in the browser', () => {
   });
 
   it('identifies itself to clerk-js as the SolidStart SDK', async () => {
-    window.__clerk_init_state = signedInInitState();
+    seedClerkHydration(signedInInitState());
 
     expect((await loadOptions()).sdkMetadata).toEqual({
       name: `${PACKAGE_NAME}/start`,
@@ -98,7 +110,7 @@ describe('SolidStart ClerkProvider in the browser', () => {
   });
 
   it('passes on SDK metadata the app provides', async () => {
-    window.__clerk_init_state = signedInInitState();
+    seedClerkHydration(signedInInitState());
     const sdkMetadata = { name: 'my-sdk', version: '1.0.0' };
 
     expect((await loadOptions({ sdkMetadata })).sdkMetadata).toEqual(
@@ -107,7 +119,7 @@ describe('SolidStart ClerkProvider in the browser', () => {
   });
 
   it('falls back to the env proxy URL and telemetry settings', async () => {
-    window.__clerk_init_state = signedInInitState();
+    seedClerkHydration(signedInInitState());
     vi.stubEnv('VITE_CLERK_PROXY_URL', 'https://example.com/__clerk');
     vi.stubEnv('VITE_CLERK_TELEMETRY_DISABLED', 'true');
     vi.stubEnv('VITE_CLERK_TELEMETRY_DEBUG', 'true');
@@ -119,7 +131,7 @@ describe('SolidStart ClerkProvider in the browser', () => {
   });
 
   it('keeps an env telemetry opt-out when the app passes other telemetry options', async () => {
-    window.__clerk_init_state = signedInInitState();
+    seedClerkHydration(signedInInitState());
     vi.stubEnv('VITE_CLERK_TELEMETRY_DISABLED', 'true');
 
     expect(
@@ -128,9 +140,11 @@ describe('SolidStart ClerkProvider in the browser', () => {
   });
 
   it('takes the checkout continue URL from the server state', async () => {
-    window.__clerk_init_state = signedInInitState({
-      __newSubscriptionRedirectUrl: '/billing/done'
-    });
+    seedClerkHydration(
+      signedInInitState({
+        __newSubscriptionRedirectUrl: '/billing/done'
+      })
+    );
 
     expect((await loadOptions()).newSubscriptionRedirectUrl).toBe(
       '/billing/done'
@@ -138,9 +152,11 @@ describe('SolidStart ClerkProvider in the browser', () => {
   });
 
   it('prefers the server state over the env', async () => {
-    window.__clerk_init_state = signedInInitState({
-      __proxyUrl: 'https://server.example.com/__clerk'
-    });
+    seedClerkHydration(
+      signedInInitState({
+        __proxyUrl: 'https://server.example.com/__clerk'
+      })
+    );
     vi.stubEnv('VITE_CLERK_PROXY_URL', 'https://example.com/__clerk');
 
     expect((await loadOptions()).proxyUrl).toBe(

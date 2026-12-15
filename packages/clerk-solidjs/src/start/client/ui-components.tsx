@@ -1,6 +1,7 @@
 import type { RoutingOptions } from '@clerk/shared/types';
 import { useResolvedPath } from '@solidjs/router';
-import { Accessor, JSX, mergeProps, untrack } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { Accessor, merge, untrack } from 'solid-js';
 import {
   OrganizationList as BaseOrganizationList,
   OrganizationProfile as BaseOrganizationProfile,
@@ -46,7 +47,7 @@ const withRoutingProps = <P extends RoutingOptions>(
       );
     }
   });
-  return mergeProps(props, {
+  return merge(props, {
     get routing() {
       return props.routing ?? 'path';
     },

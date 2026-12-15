@@ -1,6 +1,6 @@
 import { getEnvVariable as getSharedEnvVariable } from '@clerk/shared/getEnvVariable';
 import { isTruthy } from '@clerk/shared/underscore';
-import { getRequestEvent } from 'solid-js/web';
+import { getRequestEvent } from '@solidjs/web';
 
 type WithRuntime = { runtime?: Record<string, any> };
 

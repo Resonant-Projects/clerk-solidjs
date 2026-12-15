@@ -41,7 +41,7 @@ export const commonEnvs = (context?: Record<string, any>) => {
       get('CLERK_API_URL') ||
       apiUrlFromPublishableKey(publicEnvs.publishableKey),
 
-    // The same name the SolidStart ClerkProvider reports in the browser.
+    // The same name the start-mode ClerkProvider reports in the browser.
     SDK_METADATA: {
       name: `${PACKAGE_NAME}/start`,
       version: PACKAGE_VERSION,

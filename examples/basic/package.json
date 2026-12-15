@@ -18,7 +18,7 @@
     "vite": "^8.4.2"
   },
   "dependencies": {
-    "@resonant-projects/clerk-solidjs": "workspace:*",
+    "@resonant-projects/clerk-solidjs": "4.9.1",
     "@solid-primitives/resize-observer": "^2.2.2",
     "@solidjs/router": "^1.0.3",
     "@solidjs/start": "^2.2.5",

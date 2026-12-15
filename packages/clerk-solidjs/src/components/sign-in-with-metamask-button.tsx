@@ -1,4 +1,4 @@
-import { splitProps } from 'solid-js';
+import { omit } from 'solid-js';
 import type { SignInWithMetamaskButtonProps, WithClerkProp } from '../types';
 import { ClerkButton } from '../utils';
 import { withClerk } from './with-clerk';
@@ -9,15 +9,18 @@ import { withClerk } from './with-clerk';
  */
 export const SignInWithMetamaskButton = withClerk(
   (props: WithClerkProp<SignInWithMetamaskButtonProps>) => {
-    const [local, clerkProps, rest] = splitProps(
+    const rest = omit(
       props,
-      ['children', 'onClick'],
-      ['clerk', 'redirectUrl', 'mode']
+      'children',
+      'onClick',
+      'clerk',
+      'redirectUrl',
+      'mode'
     );
 
     const authenticate = () =>
-      clerkProps.clerk().authenticateWithMetamask({
-        redirectUrl: clerkProps.redirectUrl || undefined
+      props.clerk().authenticateWithMetamask({
+        redirectUrl: props.redirectUrl || undefined
       });
 
     return (
@@ -25,10 +28,10 @@ export const SignInWithMetamaskButton = withClerk(
         name="SignInWithMetamaskButton"
         defaultText="Sign in with Metamask"
         attributes={rest}
-        onClick={local.onClick}
+        onClick={props.onClick}
         action={authenticate}
       >
-        {local.children}
+        {props.children}
       </ClerkButton>
     );
   },

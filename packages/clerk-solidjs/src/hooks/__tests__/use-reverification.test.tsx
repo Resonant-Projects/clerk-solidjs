@@ -1,9 +1,9 @@
 import { reverificationError } from '@clerk/shared/authorization-errors';
 import { ClerkAPIResponseError } from '@clerk/shared/error';
-import { cleanup, render } from '@solidjs/testing-library';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { UseReverificationOptions } from '../..';
 import { ClerkProvider, useReverification } from '../..';
+import { cleanup, render } from '../../__tests__/helpers/dom';
 import {
   createFakeClerkJS,
   TEST_PUBLISHABLE_KEY

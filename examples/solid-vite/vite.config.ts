@@ -1,5 +1,5 @@
 import { defineConfig } from "vite";
-import solid from "vite-plugin-solid";
+import solid from "@solidjs/vite-plugin";
 
 // No server rendering: the app is static files, and Clerk runs only in the browser.
 export default defineConfig({

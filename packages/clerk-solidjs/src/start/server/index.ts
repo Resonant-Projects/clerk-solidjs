@@ -6,6 +6,7 @@ export type { ClerkMiddleware } from './middleware';
 export type {
   ClerkMiddlewareOptions,
   ClerkMiddlewareOptionsCallback,
+  ClerkRequestEvent,
   ContentSecurityPolicyDirective,
   ContentSecurityPolicyOptions,
   FrontendApiProxyOptions,

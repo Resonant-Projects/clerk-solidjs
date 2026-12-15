@@ -71,11 +71,12 @@ export const recordTelemetryOnce = (
   event: () => TelemetryEventRaw
 ) => {
   let recorded = false;
-  createEffect(() => {
-    if (recorded) return;
-    const telemetry = clerk().telemetry;
-    if (!telemetry) return;
-    recorded = true;
-    telemetry.record(untrack(event));
-  });
+  createEffect(
+    () => clerk().telemetry,
+    (telemetry) => {
+      if (recorded || !telemetry) return;
+      recorded = true;
+      telemetry.record(untrack(event));
+    }
+  );
 };

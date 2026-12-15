@@ -2,7 +2,7 @@ export {
   /**
    * The main Clerk context provider. You must wrap your application in a `ClerkProvider` to enable Clerk features.
    *
-   * If using SolidStart, import from `@resonant-projects/clerk-solidjs/start` instead.
+   * In Vite start mode, import from `@resonant-projects/clerk-solidjs/start` instead.
    *
    * @example
    * ```tsx

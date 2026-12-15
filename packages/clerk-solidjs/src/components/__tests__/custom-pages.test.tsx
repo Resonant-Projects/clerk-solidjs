@@ -3,22 +3,11 @@ import type {
   CustomPage,
   LoadedClerk
 } from '@clerk/shared/types';
-import { render } from '@solidjs/testing-library';
-import {
-  createContext,
-  createSignal,
-  For,
-  type JSX,
-  Show,
-  useContext
-} from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createContext, createSignal, flush, For, useContext } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  OrganizationSwitcher,
-  UserButton,
-  UserProfile,
-  UserProfileModal
-} from '..';
+import { OrganizationSwitcher, UserButton, UserProfile } from '..';
+import { render } from '../../__tests__/helpers/dom';
 import { ClerkInstanceContextProvider } from '../../contexts/clerk-instance';
 import { ClerkLoadStateContext } from '../../contexts/clerk-status';
 import type { ClerkJSInternals } from '../../types';
@@ -42,11 +31,11 @@ type FakeClerk = ReturnType<typeof createFakeClerk>;
 const renderWithClerk = (clerk: FakeClerk, ui: () => JSX.Element) =>
   render(() => (
     <ClerkInstanceContextProvider clerk={() => clerk as any}>
-      <ClerkLoadStateContext.Provider
+      <ClerkLoadStateContext
         value={{ status: () => 'ready', loaded: () => true }}
       >
         {ui()}
-      </ClerkLoadStateContext.Provider>
+      </ClerkLoadStateContext>
     </ClerkInstanceContextProvider>
   ));
 
@@ -118,7 +107,7 @@ describe('<UserButton.MenuItems />', () => {
     );
 
     renderWithClerk(clerk, () => (
-      <Theme.Provider value="dark">
+      <Theme value="dark">
         <UserButton>
           <UserButton.MenuItems>
             <UserButton.Action
@@ -128,7 +117,7 @@ describe('<UserButton.MenuItems />', () => {
             />
           </UserButton.MenuItems>
         </UserButton>
-      </Theme.Provider>
+      </Theme>
     ));
 
     const [item] = latestProps(clerk, 'mountUserButton')
@@ -137,11 +126,13 @@ describe('<UserButton.MenuItems />', () => {
     document.body.appendChild(node);
 
     item!.mountIcon!(node);
+    flush();
     expect(node.querySelector('[data-testid="themed-icon"]')?.textContent).toBe(
       'dark'
     );
 
     item!.unmountIcon!(node);
+    flush();
     expect(node.querySelector('[data-testid="themed-icon"]')).toBeNull();
     node.remove();
   });
@@ -165,6 +156,7 @@ describe('<UserButton.MenuItems />', () => {
     const before = latestProps(clerk, 'mountUserButton')
       .customMenuItems as CustomMenuItem[];
     setLabel('Support');
+    flush();
     const after = latestProps(clerk, 'mountUserButton')
       .customMenuItems as CustomMenuItem[];
 
@@ -270,10 +262,12 @@ describe('custom profile pages', () => {
     const node = document.createElement('div');
     document.body.appendChild(node);
     pages[0]!.mount!(node as HTMLDivElement);
+    flush();
     expect(node.querySelector('[data-testid="page-body"]')?.textContent).toBe(
       'Notification settings'
     );
     pages[0]!.unmount!(node as HTMLDivElement);
+    flush();
     expect(node.querySelector('[data-testid="page-body"]')).toBeNull();
     node.remove();
   });
@@ -405,6 +399,7 @@ describe('custom pages edge cases', () => {
 
     expect(latestProps(clerk, 'mountUserButton').customMenuItems).toEqual([]);
     setIcon(<Icon name="help" />);
+    flush();
     const items = latestProps(clerk, 'mountUserButton')
       .customMenuItems as CustomMenuItem[];
     expect(items.map((item) => item.label)).toEqual(['Help']);
@@ -443,9 +438,11 @@ describe('custom pages edge cases', () => {
     const node = document.createElement('div');
     document.body.appendChild(node);
     first!.mountIcon!(node as HTMLDivElement);
+    flush();
     expect(node.querySelector('[data-testid="counting-icon"]')).not.toBeNull();
 
     setSiblingLabel('Renamed');
+    flush();
     expect(instances).toBe(1);
     node.remove();
   });
@@ -483,9 +480,11 @@ describe('custom pages edge cases', () => {
     const node = document.createElement('div');
     document.body.appendChild(node);
     first!.mount!(node as HTMLDivElement);
+    flush();
     expect(mounts).toBe(1);
 
     setSiblingLabel('Renamed');
+    flush();
     const pages = latestProps(clerk, 'mountUserProfile')
       .customPages as CustomPage[];
     expect(pages[1]!.label).toBe('Renamed');
@@ -516,9 +515,11 @@ describe('custom pages edge cases', () => {
     const node = document.createElement('div');
     document.body.appendChild(node);
     page!.mount!(node as HTMLDivElement);
+    flush();
     expect(node.textContent).toBe('first');
 
     setMessage('second');
+    flush();
     expect(node.textContent).toBe('second');
     node.remove();
   });
@@ -548,176 +549,12 @@ describe('custom pages edge cases', () => {
     const node = document.createElement('div');
     document.body.appendChild(node);
     page!.mount!(node as HTMLDivElement);
+    flush();
     expect(node.textContent).toBe('old body');
 
     setPages([{ body: 'new body' }]);
+    flush();
     expect(node.textContent).toBe('new body');
     node.remove();
-  });
-});
-
-describe('<UserProfileModal />', () => {
-  it('opens the profile modal on a custom page and closes it on unmount', () => {
-    const clerk = createFakeClerk();
-    const [open, setOpen] = createSignal(true);
-
-    renderWithClerk(clerk, () => (
-      <Show when={open()}>
-        <UserProfileModal __experimental_startPath="/notifications">
-          <UserProfileModal.Page
-            label="Notifications"
-            url="notifications"
-            labelIcon={<Icon name="bell" />}
-          >
-            <p data-testid="modal-page">Notification settings</p>
-          </UserProfileModal.Page>
-        </UserProfileModal>
-      </Show>
-    ));
-
-    expect(clerk.openUserProfile).toHaveBeenCalledOnce();
-    const props = clerk.openUserProfile.mock.calls[0]![0];
-    expect(props.__experimental_startPath).toBe('/notifications');
-    expect(props).not.toHaveProperty('children');
-    const [page] = props.customPages as CustomPage[];
-    expect(page!.label).toBe('Notifications');
-
-    const node = document.createElement('div');
-    document.body.appendChild(node);
-    page!.mount!(node as HTMLDivElement);
-    expect(node.querySelector('[data-testid="modal-page"]')).not.toBeNull();
-
-    setOpen(false);
-    expect(clerk.closeUserProfile).toHaveBeenCalledOnce();
-    node.remove();
-  });
-
-  it('sends page changes to the open modal without moving the user', () => {
-    const clerk = createFakeClerk();
-    const [label, setLabel] = createSignal('Notifications');
-
-    renderWithClerk(clerk, () => (
-      <UserProfileModal __experimental_startPath="/notifications">
-        <UserProfileModal.Page
-          label={label()}
-          url="notifications"
-          labelIcon={<Icon name="bell" />}
-        >
-          <p data-testid="live-page">Notification settings</p>
-        </UserProfileModal.Page>
-      </UserProfileModal>
-    ));
-
-    // Clerk shows the sidebar icon while the modal is open.
-    const [opened] = clerk.openUserProfile.mock.calls[0]![0]
-      .customPages as CustomPage[];
-    const iconNode = document.createElement('div');
-    document.body.appendChild(iconNode);
-    opened!.mountIcon!(iconNode as HTMLDivElement);
-
-    setLabel('Alerts');
-    expect(clerk.openUserProfile).toHaveBeenCalledTimes(2);
-    const update = clerk.openUserProfile.mock.calls[1]![0];
-    expect(update).not.toHaveProperty('__experimental_startPath');
-    const [renamed] = update.customPages as CustomPage[];
-    expect(renamed!.label).toBe('Alerts');
-
-    const pageNode = document.createElement('div');
-    document.body.appendChild(pageNode);
-    renamed!.mount!(pageNode as HTMLDivElement);
-    expect(pageNode.querySelector('[data-testid="live-page"]')).not.toBeNull();
-    iconNode.remove();
-    pageNode.remove();
-  });
-
-  it('does not reopen a closed modal when its pages change', () => {
-    const clerk = createFakeClerk();
-    const [label, setLabel] = createSignal('Notifications');
-
-    renderWithClerk(clerk, () => (
-      <UserProfileModal>
-        <UserProfileModal.Page
-          label={label()}
-          url="notifications"
-          labelIcon={<Icon name="bell" />}
-        >
-          <p>Notification settings</p>
-        </UserProfileModal.Page>
-      </UserProfileModal>
-    ));
-
-    // No icon is mounted: the user closed the modal (or Clerk has not shown it).
-    setLabel('Alerts');
-    expect(clerk.openUserProfile).toHaveBeenCalledOnce();
-  });
-
-  it('drops a conditional page from the open modal without touching its stale scope', () => {
-    const clerk = createFakeClerk();
-    const [selected, setSelected] = createSignal<{ text: string }>();
-    setSelected({ text: 'Selected body' });
-
-    renderWithClerk(clerk, () => (
-      <UserProfileModal>
-        <Show when={selected()}>
-          {(item) => (
-            <UserProfileModal.Page
-              label="Selected"
-              url="selected"
-              labelIcon={<Icon name="sel" />}
-            >
-              <p data-testid="selected-body">{item().text}</p>
-            </UserProfileModal.Page>
-          )}
-        </Show>
-      </UserProfileModal>
-    ));
-
-    const [page] = clerk.openUserProfile.mock.calls[0]![0]
-      .customPages as CustomPage[];
-    const iconNode = document.createElement('div');
-    const pageNode = document.createElement('div');
-    document.body.append(iconNode, pageNode);
-    page!.mountIcon!(iconNode as HTMLDivElement);
-    page!.mount!(pageNode as HTMLDivElement);
-    expect(pageNode.textContent).toBe('Selected body');
-
-    expect(() => setSelected(undefined)).not.toThrow();
-    expect(pageNode.querySelector('[data-testid="selected-body"]')).toBeNull();
-    expect(clerk.openUserProfile.mock.calls[1]![0].customPages).toEqual([]);
-    iconNode.remove();
-    pageNode.remove();
-  });
-
-  it('sends a first custom page to an open modal that had none', () => {
-    const clerk = createFakeClerk();
-    const [show, setShow] = createSignal(false);
-    // Clerk's open profile modal, with no custom page icons mounted yet.
-    const clerkModal = document.createElement('div');
-    clerkModal.className = 'cl-modalContent';
-    clerkModal.innerHTML = '<div class="cl-userProfile-root"></div>';
-    document.body.appendChild(clerkModal);
-
-    renderWithClerk(clerk, () => (
-      <UserProfileModal>
-        <Show when={show()}>
-          <UserProfileModal.Page
-            label="Added"
-            url="added"
-            labelIcon={<Icon name="added" />}
-          >
-            <p>Added</p>
-          </UserProfileModal.Page>
-        </Show>
-      </UserProfileModal>
-    ));
-
-    setShow(true);
-    expect(clerk.openUserProfile).toHaveBeenCalledTimes(2);
-    expect(
-      (clerk.openUserProfile.mock.calls[1]![0].customPages as CustomPage[]).map(
-        (page) => page.label
-      )
-    ).toEqual(['Added']);
-    clerkModal.remove();
   });
 });

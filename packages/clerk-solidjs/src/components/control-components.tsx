@@ -4,14 +4,14 @@ import type {
   PendingSessionOptions,
   ShowWhenCondition
 } from '@clerk/shared/types';
+import type { JSX } from '@solidjs/web';
 import {
   createMemo,
-  JSX,
   Match,
-  onMount,
+  omit,
+  onSettled,
   ParentProps,
   Show as SolidShow,
-  splitProps,
   Switch
 } from 'solid-js';
 import { useClerkLoadState } from '../contexts/clerk-status';
@@ -126,12 +126,12 @@ export const ClerkShow = Show;
 
 export const RedirectToSignIn = withClerk(
   (props: WithClerkProp<RedirectToSignInProps>) => {
-    const [local, redirectToSignInProps] = splitProps(props, ['clerk']);
+    const redirectToSignInProps = omit(props, 'clerk');
 
     // Runs once, like @clerk/react; changing a prop later does not redirect
-    // again. onMount does not track what it reads.
-    onMount(() => {
-      const clerk = local.clerk();
+    // again. onSettled does not track what it reads.
+    onSettled(() => {
+      const clerk = props.clerk();
       const hasSignedInSessions =
         (clerk.client?.signedInSessions?.length ?? 0) > 0;
       if (clerk.session === null && hasSignedInSessions) {
@@ -148,9 +148,9 @@ export const RedirectToSignIn = withClerk(
 
 export const RedirectToSignUp = withClerk(
   (props: WithClerkProp<RedirectToSignUpProps>) => {
-    const [local, redirectToSignUpProps] = splitProps(props, ['clerk']);
-    onMount(() => {
-      void local.clerk().redirectToSignUp({ ...redirectToSignUpProps });
+    const redirectToSignUpProps = omit(props, 'clerk');
+    onSettled(() => {
+      void props.clerk().redirectToSignUp({ ...redirectToSignUpProps });
     });
 
     return null;
@@ -164,9 +164,9 @@ export const RedirectToSignUp = withClerk(
  */
 export const RedirectToTasks = withClerk(
   (props: WithClerkProp<RedirectToTasksProps>) => {
-    const [local, redirectToTasksProps] = splitProps(props, ['clerk']);
-    onMount(() => {
-      void local.clerk().redirectToTasks({ ...redirectToTasksProps });
+    const redirectToTasksProps = omit(props, 'clerk');
+    onSettled(() => {
+      void props.clerk().redirectToTasks({ ...redirectToTasksProps });
     });
 
     return null;
@@ -178,7 +178,7 @@ export const RedirectToTasks = withClerk(
  * @deprecated Use `useClerk()().redirectToUserProfile()`.
  */
 export const RedirectToUserProfile = withClerk((props) => {
-  onMount(() => {
+  onSettled(() => {
     deprecated(
       'RedirectToUserProfile',
       'Use the `redirectToUserProfile()` method instead.'
@@ -193,7 +193,7 @@ export const RedirectToUserProfile = withClerk((props) => {
  * @deprecated Use `useClerk()().redirectToOrganizationProfile()`.
  */
 export const RedirectToOrganizationProfile = withClerk((props) => {
-  onMount(() => {
+  onSettled(() => {
     deprecated(
       'RedirectToOrganizationProfile',
       'Use the `redirectToOrganizationProfile()` method instead.'
@@ -208,7 +208,7 @@ export const RedirectToOrganizationProfile = withClerk((props) => {
  * @deprecated Use `useClerk()().redirectToCreateOrganization()`.
  */
 export const RedirectToCreateOrganization = withClerk((props) => {
-  onMount(() => {
+  onSettled(() => {
     deprecated(
       'RedirectToCreateOrganization',
       'Use the `redirectToCreateOrganization()` method instead.'
@@ -221,11 +221,11 @@ export const RedirectToCreateOrganization = withClerk((props) => {
 
 export const AuthenticateWithRedirectCallback = withClerk(
   (props: WithClerkProp<HandleOAuthCallbackParams>) => {
-    const [local, handleRedirectCallbackParams] = splitProps(props, ['clerk']);
-    onMount(() => {
+    const handleRedirectCallbackParams = omit(props, 'clerk');
+    onSettled(() => {
       // handleRedirectCallback rejects when clerk-js does; nothing here can
       // act on it, so keep it from surfacing as an unhandled rejection.
-      local
+      props
         .clerk()
         .handleRedirectCallback({ ...handleRedirectCallbackParams })
         .catch(() => {});

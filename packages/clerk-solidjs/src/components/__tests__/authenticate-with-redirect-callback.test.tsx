@@ -1,5 +1,5 @@
-import { cleanup, render } from '@solidjs/testing-library';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render } from '../../__tests__/helpers/dom';
 
 import { AuthenticateWithRedirectCallback, ClerkProvider } from '../..';
 import {

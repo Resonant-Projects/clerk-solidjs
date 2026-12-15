@@ -7,8 +7,6 @@ import { clerkFrontendApiProxy, matchProxyPath } from '@clerk/backend/proxy';
 import { parsePublishableKey } from '@clerk/shared/keys';
 import { handleNetlifyCacheInDevInstance } from '@clerk/shared/netlifyCacheHandler';
 import { patchRequest } from '@clerk/shared/patchRequest';
-import type { RequestMiddleware } from '@solidjs/start/middleware';
-import { getRequestEvent } from 'solid-js/web';
 
 import { errorThrower } from '../../errors/error-thrower';
 import { createAuthenticate } from './auth';
@@ -26,27 +24,16 @@ import { isPoppyDiscoveryPath, poppyDiscoveryResponse } from './poppy';
 import type {
   ClerkMiddlewareOptions,
   ClerkMiddlewareOptionsCallback,
+  ClerkRequestEvent,
   SessionAuthObjectWithRedirect
 } from './types';
 import { getResponseClerkState } from './utils';
 
-type FetchEvent = Parameters<RequestMiddleware>[0];
-
-/** The parts of an h3 v2 event this middleware uses. */
-type H3EventLike = {
-  context?: Record<string, unknown>;
-  res?: { headers?: Headers; errHeaders?: Headers };
-};
-
-/**
- * A SolidStart middleware that works in both of SolidStart 2's forms: as an
- * h3 `(event, next)` middleware in `createMiddleware([...])`, and in the
- * deprecated `createMiddleware({ onRequest: [...] })` form.
- */
-export interface ClerkMiddleware {
-  (event: FetchEvent): Promise<Response | void>;
-  (event: H3EventLike, next: () => unknown): Promise<unknown>;
-}
+/** Clerk middleware for the Solid 2 Vite plugin's start mode. */
+export type ClerkMiddleware = (
+  event: ClerkRequestEvent,
+  next: () => Promise<Response>
+) => Promise<Response>;
 
 /** Headers that replace the route's own instead of adding a second copy. */
 const REPLACED_HEADERS = new Set([
@@ -100,42 +87,22 @@ const appendHeaders = (target: Headers, headers: Headers) => {
 };
 
 /**
- * Stages headers for the response h3 builds once the route has run. h3 adds
- * `event.res.headers` to a body and to a Response below 400, and `errHeaders`
- * to an error, a not-found and a Response from 400 up. It uses one or the
- * other, never both, so headers staged on both are added once.
- */
-const stageHeaders = (res: H3EventLike['res'], headers: Headers) => {
-  if (res?.headers) appendHeaders(res.headers, headers);
-  if (res?.errHeaders) appendHeaders(res.errHeaders, headers);
-};
-
-/**
- * h3 sets the headers staged on `event.res` over a returned Response's own,
- * so a policy the route staged there would replace Clerk's. Replace it there
- * too.
- */
-const replaceStagedPolicy = (res: H3EventLike['res'], headers: Headers) => {
-  for (const key of REPLACED_HEADERS) {
-    const value = headers.get(key);
-    if (value === null) continue;
-    if (res?.headers?.has(key)) setReplacedHeader(res.headers, key, value);
-    if (res?.errHeaders?.has(key)) {
-      setReplacedHeader(res.errHeaders, key, value);
-    }
-  }
-};
-
-/**
  * A copy of the Response with the headers added. Never the route's own
  * object: a Response a route reuses across requests must not keep one
  * visitor's session cookies, and some Responses have immutable headers.
- * Properties set on the Response itself, such as the `crossws` hooks h3's
- * WebSocket handler attaches, carry over. Only string keys: Node 22's
+ * Properties set on the Response itself carry over. Only string keys: Node 22's
  * Response keeps its state and headers under enumerable symbol keys.
  */
-const withHeaders = (response: Response, headers: Headers): Response => {
+const withHeaders = (
+  response: Response,
+  headers: Headers,
+  staged: Headers
+): Response => {
   const merged = new Headers(response.headers);
+  const stagedEndpoints = staged.get(REPORTING_ENDPOINTS);
+  if (stagedEndpoints && !merged.has(REPORTING_ENDPOINTS)) {
+    merged.set(REPORTING_ENDPOINTS, stagedEndpoints);
+  }
   appendHeaders(merged, headers);
   const copy = new Response(response.body, {
     status: response.status,
@@ -168,14 +135,9 @@ const withHeaders = (response: Response, headers: Headers): Response => {
  *
  * @example
  * // src/middleware.ts
- * import { createMiddleware } from '@solidjs/start/middleware';
  * import { clerkMiddleware } from '@resonant-projects/clerk-solidjs/start/server';
  *
- * export default createMiddleware([clerkMiddleware()]);
- *
- * @example
- * // The deprecated object form still works.
- * export default createMiddleware({ onRequest: [clerkMiddleware()] });
+ * export default clerkMiddleware();
  */
 export const clerkMiddleware = (
   options?: ClerkMiddlewareOptions | ClerkMiddlewareOptionsCallback
@@ -186,7 +148,7 @@ export const clerkMiddleware = (
    * request), or the headers to add to the route's.
    */
   const authenticate = async (
-    event: FetchEvent
+    event: ClerkRequestEvent
   ): Promise<{ response: Response } | { headers: Headers }> => {
     const clerkRequest = createClerkRequest(patchRequest(event.request));
     const resolvedOptions =
@@ -327,7 +289,10 @@ export const clerkMiddleware = (
           contentSecurityPolicy
         );
         csp.headers.forEach(([key, value]) => headers.set(key, value));
-        if (csp.nonce) locals.clerkNonce = csp.nonce;
+        if (csp.nonce) {
+          locals.clerkNonce = csp.nonce;
+          event.nonce = csp.nonce;
+        }
         logger.debug('Clerk generated CSP', () => ({ headers: csp.headers }));
       }
       return { headers };
@@ -336,50 +301,22 @@ export const clerkMiddleware = (
     }
   };
 
-  async function middleware(
-    event: FetchEvent | H3EventLike,
-    next?: () => unknown
-  ): Promise<unknown> {
-    if (typeof next !== 'function') {
-      // createMiddleware({ onRequest }) passes the FetchEvent alone.
-      const fetchEvent = event as FetchEvent;
-      const result = await authenticate(fetchEvent);
-      if ('response' in result) return result.response;
-      // SolidStart's FetchEvent.response is h3's event.res.
-      stageHeaders(fetchEvent.response, result.headers);
-      return;
-    }
-
-    // An h3 v2 middleware: SolidStart provides the FetchEvent while it runs.
-    const h3Event = event as H3EventLike;
-    const fetchEvent =
-      getRequestEvent() ??
-      (h3Event.context?.solidFetchEvent as FetchEvent | undefined);
-    if (!fetchEvent) {
-      return errorThrower.throw(
-        'clerkMiddleware() needs SolidStart: register it with createMiddleware() from @solidjs/start/middleware.'
-      );
-    }
-    const result = await authenticate(fetchEvent);
+  return async (event, next) => {
+    const result = await authenticate(event);
     if ('response' in result) return result.response;
 
-    const res = h3Event.res ?? fetchEvent.response;
-    let response: unknown;
     try {
-      response = await next();
+      return withHeaders(await next(), result.headers, event.response.headers);
     } catch (error) {
-      stageHeaders(res, result.headers);
+      if (error instanceof Response) {
+        return withHeaders(error, result.headers, event.response.headers);
+      }
+      // Start mode turns an application failure into a response outside
+      // the middleware chain.
+      if (!event.response.committed) {
+        appendHeaders(event.response.headers, result.headers);
+      }
       throw error;
     }
-    // A Response gets them itself, so h3 adds nothing twice. Anything else
-    // (a body, an error, nothing, h3's not-found) becomes a response later.
-    if (response instanceof Response) {
-      replaceStagedPolicy(res, result.headers);
-      return withHeaders(response, result.headers);
-    }
-    stageHeaders(res, result.headers);
-    return response;
-  }
-
-  return middleware as ClerkMiddleware;
+  };
 };

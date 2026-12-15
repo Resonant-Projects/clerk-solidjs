@@ -44,9 +44,8 @@ export type ContentSecurityPolicyDirective =
 export interface ContentSecurityPolicyOptions {
   /**
    * Uses a per-request nonce and `'strict-dynamic'` in `script-src` instead
-   * of allowing any `http:` and `https:` script. Pass the nonce to
-   * SolidStart's `createHandler`, which adds it to its scripts:
-   * `createHandler(() => <StartServer … />, (event) => ({ nonce: event.locals.clerkNonce }))`.
+   * of allowing any `http:` and `https:` script. The middleware sets
+   * `event.nonce` so the Vite plugin can apply it to the rendered document.
    */
   strict?: boolean;
   /** Directives to merge with Clerk's. `'none'` replaces a directive's sources. */

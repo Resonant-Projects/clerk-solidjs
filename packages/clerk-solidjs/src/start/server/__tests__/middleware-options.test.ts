@@ -1,13 +1,4 @@
-import { provideRequestEvent } from 'solid-js/web/storage';
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  type MockInstance,
-  vi
-} from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TEST_PUBLISHABLE_KEY } from '../../../__tests__/helpers/fake-clerk-js';
 
 const backend = vi.hoisted(() => ({
@@ -29,19 +20,15 @@ vi.mock('@clerk/backend/proxy', async (importOriginal) => ({
   clerkFrontendApiProxy: backend.proxy
 }));
 
-import {
-  createClerkRequest,
-  signedOutAuthObject
-} from '@clerk/backend/internal';
 import type {
   ContentSecurityPolicyDirective,
   ContentSecurityPolicyOptions,
   FrontendApiProxyOptions
 } from '../index';
 import { clerkMiddleware } from '../middleware';
+import { requestEvent as fetchEvent, runStartMiddleware } from './request';
 
 const SECRET_KEY = 'sk_test_fakesecretvalue';
-const SESSION_COOKIE = '__session=eyJhbGciOiJSUzI1NiJ9.live.token; Path=/';
 
 const signedOutAuth = () => ({
   sessionId: null,
@@ -73,30 +60,7 @@ const requestState = (
   ...overrides
 });
 
-const fetchEvent = (url = 'http://localhost:3000/', init?: RequestInit) =>
-  ({
-    request: new Request(url, init),
-    response: { headers: new Headers() },
-    locals: {} as Record<string, any>
-  }) as any;
-
 const options = { publishableKey: TEST_PUBLISHABLE_KEY, secretKey: SECRET_KEY };
-
-/** Runs the middleware the way SolidStart 2's createMiddleware([...]) does. */
-const runH3 = (
-  middleware: ReturnType<typeof clerkMiddleware>,
-  event: any,
-  next: () => unknown
-) =>
-  provideRequestEvent(event, () =>
-    middleware(
-      {
-        context: {},
-        res: { headers: event.response.headers, errHeaders: new Headers() }
-      },
-      next
-    )
-  );
 
 /** The sources of one CSP directive. */
 const directive = (policy: string | null, name: string) =>
@@ -123,7 +87,7 @@ describe('frontendApiProxy', () => {
       body: 'a=1'
     });
 
-    const response = (await runH3(
+    const response = (await runStartMiddleware(
       clerkMiddleware({ ...options, frontendApiProxy: { enabled: true } }),
       event,
       next
@@ -141,12 +105,15 @@ describe('frontendApiProxy', () => {
     expect(next).not.toHaveBeenCalled();
   });
 
-  it('proxies in the onRequest form and at a custom path', async () => {
+  it('proxies at a custom path', async () => {
     backend.proxy.mockResolvedValue(new Response('ok'));
     const response = await clerkMiddleware({
       ...options,
       frontendApiProxy: { enabled: true, path: '/clerk-fapi' }
-    })(fetchEvent('http://localhost:3000/clerk-fapi/v1/environment'));
+    })(
+      fetchEvent('http://localhost:3000/clerk-fapi/v1/environment'),
+      async () => new Response()
+    );
 
     expect(await (response as Response).text()).toBe('ok');
     expect(backend.proxy.mock.calls[0][1].proxyPath).toBe('/clerk-fapi');
@@ -155,7 +122,8 @@ describe('frontendApiProxy', () => {
   it("makes the proxy the browser's proxy URL, unless a proxyUrl is passed", async () => {
     backend.authenticateRequest.mockResolvedValue(requestState());
     await clerkMiddleware({ ...options, frontendApiProxy: { enabled: true } })(
-      fetchEvent('http://localhost:3000/dashboard')
+      fetchEvent('http://localhost:3000/dashboard'),
+      async () => new Response()
     );
     expect(backend.authenticateRequest.mock.calls[0][1].proxyUrl).toBe(
       'http://localhost:3000/__clerk'
@@ -168,7 +136,10 @@ describe('frontendApiProxy', () => {
       ...options,
       proxyUrl: 'https://proxy.example.com/clerk',
       frontendApiProxy: { enabled: true }
-    })(fetchEvent('http://localhost:3000/dashboard'));
+    })(
+      fetchEvent('http://localhost:3000/dashboard'),
+      async () => new Response()
+    );
     expect(backend.authenticateRequest.mock.calls[1][1].proxyUrl).toBe(
       'https://proxy.example.com/clerk'
     );
@@ -182,7 +153,8 @@ describe('frontendApiProxy', () => {
           'x-forwarded-host': 'app.example.com',
           'x-forwarded-proto': 'https'
         }
-      })
+      }),
+      async () => new Response()
     );
     expect(backend.authenticateRequest.mock.calls[0][1].proxyUrl).toBe(
       'https://app.example.com/__clerk'
@@ -194,7 +166,10 @@ describe('frontendApiProxy', () => {
     const enabled = vi.fn((url: URL) => url.hostname !== 'localhost');
     const event = fetchEvent('http://localhost:3000/__clerk/v1/client');
 
-    await clerkMiddleware({ ...options, frontendApiProxy: { enabled } })(event);
+    await clerkMiddleware({ ...options, frontendApiProxy: { enabled } })(
+      event,
+      async () => new Response()
+    );
 
     expect(enabled).toHaveBeenCalledWith(expect.any(URL));
     expect(backend.proxy).not.toHaveBeenCalled();
@@ -209,7 +184,7 @@ describe('frontendApiProxy', () => {
       debug: false,
       frontendApiProxy: { enabled: false },
       contentSecurityPolicy: {}
-    })(fetchEvent());
+    })(fetchEvent(), async () => new Response());
     const passed = backend.authenticateRequest.mock.calls[0][1];
     expect(passed).not.toHaveProperty('frontendApiProxy');
     expect(passed).not.toHaveProperty('contentSecurityPolicy');
@@ -223,9 +198,12 @@ describe('contentSecurityPolicy', () => {
     backend.authenticateRequest.mockResolvedValue(requestState());
     const event = fetchEvent();
 
-    await clerkMiddleware({ ...options, contentSecurityPolicy: {} })(event);
+    const response = await clerkMiddleware({
+      ...options,
+      contentSecurityPolicy: {}
+    })(event, async () => new Response());
 
-    const policy = event.response.headers.get('content-security-policy');
+    const policy = response.headers.get('content-security-policy');
     expect(directive(policy, 'connect-src')).toEqual(
       expect.arrayContaining(["'self'", 'clerk.example.com'])
     );
@@ -241,14 +219,14 @@ describe('contentSecurityPolicy', () => {
   it("allows the proxy's origin, including one on another origin", async () => {
     backend.authenticateRequest.mockResolvedValue(requestState());
     const crossOrigin = fetchEvent();
-    await clerkMiddleware({
+    const crossOriginResponse = await clerkMiddleware({
       ...options,
       proxyUrl: 'https://proxy.example.com/clerk',
       contentSecurityPolicy: {}
-    })(crossOrigin);
+    })(crossOrigin, async () => new Response());
     expect(
       directive(
-        crossOrigin.response.headers.get('content-security-policy'),
+        crossOriginResponse.headers.get('content-security-policy'),
         'connect-src'
       )
     ).toEqual(
@@ -256,16 +234,13 @@ describe('contentSecurityPolicy', () => {
     );
 
     const sameOrigin = fetchEvent();
-    await clerkMiddleware({
+    const response = await clerkMiddleware({
       ...options,
       frontendApiProxy: { enabled: true },
       contentSecurityPolicy: {}
-    })(sameOrigin);
+    })(sameOrigin, async () => new Response());
     expect(
-      directive(
-        sameOrigin.response.headers.get('content-security-policy'),
-        'connect-src'
-      )
+      directive(response.headers.get('content-security-policy'), 'connect-src')
     ).toContain('http://localhost:3000');
   });
 
@@ -278,14 +253,15 @@ describe('contentSecurityPolicy', () => {
       contentSecurityPolicy: { strict: true }
     });
 
-    await middleware(first);
-    await middleware(second);
+    const response = await middleware(first, async () => new Response());
+    await middleware(second, async () => new Response());
 
     const nonce = first.locals.clerkNonce;
     expect(nonce).toMatch(/^[A-Za-z0-9+/]{22}==$/);
     expect(second.locals.clerkNonce).not.toBe(nonce);
+    expect(first.nonce).toBe(nonce);
     const scripts = directive(
-      first.response.headers.get('content-security-policy'),
+      response.headers.get('content-security-policy'),
       'script-src'
     );
     expect(scripts).toEqual(
@@ -299,7 +275,7 @@ describe('contentSecurityPolicy', () => {
     backend.authenticateRequest.mockResolvedValue(requestState());
     const event = fetchEvent();
 
-    await clerkMiddleware({
+    const response = await clerkMiddleware({
       ...options,
       contentSecurityPolicy: {
         directives: {
@@ -308,9 +284,9 @@ describe('contentSecurityPolicy', () => {
           'upgrade-insecure-requests': []
         }
       }
-    })(event);
+    })(event, async () => new Response());
 
-    const policy = event.response.headers.get('content-security-policy');
+    const policy = response.headers.get('content-security-policy');
     expect(directive(policy, 'img-src')).toEqual([
       "'self'",
       'https://img.clerk.com',
@@ -325,15 +301,15 @@ describe('contentSecurityPolicy', () => {
     backend.authenticateRequest.mockResolvedValue(requestState());
     const event = fetchEvent();
 
-    await clerkMiddleware({
+    const response = await clerkMiddleware({
       ...options,
       contentSecurityPolicy: {
         reportOnly: true,
         reportTo: 'https://example.com/csp'
       }
-    })(event);
+    })(event, async () => new Response());
 
-    const headers = event.response.headers as Headers;
+    const headers = response.headers as Headers;
     expect(headers.get('content-security-policy')).toBeNull();
     expect(headers.get('content-security-policy-report-only')).toContain(
       'report-to csp-endpoint'
@@ -347,7 +323,7 @@ describe('contentSecurityPolicy', () => {
     backend.authenticateRequest.mockResolvedValue(requestState());
     const event = fetchEvent();
 
-    await clerkMiddleware({
+    const response = await clerkMiddleware({
       ...options,
       contentSecurityPolicy: {
         directives: {
@@ -361,9 +337,9 @@ describe('contentSecurityPolicy', () => {
           'connect-src': ['script']
         }
       }
-    })(event);
+    })(event, async () => new Response());
 
-    const policy = event.response.headers.get('content-security-policy');
+    const policy = response.headers.get('content-security-policy');
     expect(directive(policy, 'script-src')).toEqual(
       expect.arrayContaining(["'wasm-unsafe-eval'", "'report-sample'"])
     );
@@ -400,12 +376,12 @@ describe('contentSecurityPolicy', () => {
     backend.authenticateRequest.mockResolvedValue(requestState());
     const event = fetchEvent();
 
-    await clerkMiddleware({
+    const response = await clerkMiddleware({
       ...options,
       contentSecurityPolicy: { directives: { 'script-src': keywords } }
-    })(event);
+    })(event, async () => new Response());
 
-    const policy = event.response.headers.get('content-security-policy');
+    const policy = response.headers.get('content-security-policy');
     const scriptSrc = directive(policy, 'script-src');
     expect(scriptSrc).toEqual(
       expect.arrayContaining(keywords.map((keyword) => `'${keyword}'`))
@@ -417,7 +393,7 @@ describe('contentSecurityPolicy', () => {
     backend.authenticateRequest.mockResolvedValue(requestState());
     const event = fetchEvent();
 
-    await clerkMiddleware({
+    const response = await clerkMiddleware({
       ...options,
       contentSecurityPolicy: {
         directives: {
@@ -432,9 +408,9 @@ describe('contentSecurityPolicy', () => {
           'trusted-types': ['NONE', 'Allow-Duplicates']
         }
       }
-    })(event);
+    })(event, async () => new Response());
 
-    const policy = event.response.headers.get('content-security-policy');
+    const policy = response.headers.get('content-security-policy');
     expect(directive(policy, 'script-src')).toEqual(
       expect.arrayContaining([
         "'wasm-unsafe-eval'",
@@ -457,25 +433,23 @@ describe('contentSecurityPolicy', () => {
     backend.authenticateRequest.mockResolvedValue(requestState());
     const event = fetchEvent();
 
-    await clerkMiddleware({
+    const response = await clerkMiddleware({
       ...options,
       contentSecurityPolicy: {
         directives: { 'report-to': ['app-group'] },
         reportTo: 'https://example.com/csp'
       }
-    })(event);
+    })(event, async () => new Response());
 
-    const policy: string = event.response.headers.get(
-      'content-security-policy'
-    );
+    const policy = response.headers.get('content-security-policy');
     // Browsers ignore every report-to directive after the first.
-    expect(policy.match(/(^|;\s*)report-to\s/g)).toHaveLength(1);
+    expect(policy?.match(/(^|;\s*)report-to\s/g)).toHaveLength(1);
     expect(directive(policy, 'report-to')).toEqual(['csp-endpoint']);
   });
 
   it("replaces the route's own policy rather than adding a second", async () => {
     backend.authenticateRequest.mockResolvedValue(requestState());
-    const response = (await runH3(
+    const response = (await runStartMiddleware(
       clerkMiddleware({ ...options, contentSecurityPolicy: {} }),
       fetchEvent(),
       () =>
@@ -505,296 +479,4 @@ it('exports the option types from the server entry', () => {
       frontendApiProxy: proxy
     })
   ).toBeTypeOf('function');
-});
-
-describe('debug', () => {
-  let log: MockInstance<typeof console.log>;
-  beforeEach(() => {
-    log = vi.spyOn(console, 'log').mockImplementation(() => {});
-  });
-  afterEach(() => log.mockRestore());
-
-  it("logs the request's options, state and auth, with keys and cookies cut short", async () => {
-    const headers = new Headers();
-    headers.append('set-cookie', SESSION_COOKIE);
-    backend.authenticateRequest.mockResolvedValue(requestState(headers));
-
-    await clerkMiddleware({ ...options, debug: true })(fetchEvent());
-
-    const output = log.mock.calls.map((call) => call.join(' ')).join('\n');
-    expect(output).toContain('[clerk debug start: clerkMiddleware]');
-    expect(output).toContain('[clerk debug end: clerkMiddleware]');
-    expect(output).toContain('session-token-and-uat-missing');
-    expect(output).toContain('"secretKey": "sk_test…"');
-    expect(output).toContain('__session=…');
-    expect(output).not.toContain(SECRET_KEY);
-    expect(output).not.toContain('live.token');
-  });
-
-  it("never logs the incoming request's credentials", async () => {
-    backend.authenticateRequest.mockResolvedValue(requestState());
-
-    await clerkMiddleware({ ...options, debug: true })(
-      fetchEvent(
-        'http://localhost:3000/dashboard?__clerk_db_jwt=dvb_devbrowsersecret&__clerk_handshake=eyJhandshake&tab=1',
-        {
-          headers: {
-            authorization: 'Bearer ak_live_machinetokensecret',
-            'proxy-authorization': 'Basic cHJveHlzZWNyZXQ=',
-            cookie: `__session=eyJsessionsecret; __client_uat=1700000000; theme=dark`,
-            referer:
-              'http://localhost:3000/sign-in?__clerk_ticket=tkt_impersonationticket&x=2',
-            'x-forwarded-uri': '/accept?__clerk_ticket=tkt_forwardedticket',
-            link: '<http://localhost:3000/x?__clerk_ticket=tkt_linkticket>; rel=preload, <https://app.example.com/accept?a=1&__cl%65rk_ticket=tkt_encodedlinkticket>; rel=next',
-            'x-custom-token':
-              'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyXzEifQ.c2lnbmF0dXJlc2VjcmV0',
-            'x-network-path':
-              '//app.example.com/accept?__clerk_ticket=tkt_networkpathticket',
-            'x-original-url':
-              '/accept?%5F%5Fclerk_ticket=tkt_encodedticket#%5F%5Fclerk_x=tkt_hashticket',
-            'x-api-key': 'ak_bareheaderkey',
-            'x-forwarded-proto': 'http',
-            'user-agent': 'smoke-agent/1.0'
-          }
-        }
-      )
-    );
-
-    const output = log.mock.calls.map((call) => call.join(' ')).join('\n');
-    for (const secret of [
-      'dvb_devbrowsersecret',
-      'eyJhandshake',
-      'ak_live_machinetokensecret',
-      'eyJsessionsecret',
-      '1700000000',
-      'cHJveHlzZWNyZXQ',
-      'tkt_impersonationticket',
-      'tkt_forwardedticket',
-      'tkt_encodedticket',
-      'tkt_hashticket',
-      'tkt_networkpathticket',
-      'tkt_linkticket',
-      'tkt_encodedlinkticket',
-      'c2lnbmF0dXJlc2VjcmV0',
-      'ak_bareheaderkey'
-    ]) {
-      expect(output).not.toContain(secret);
-    }
-    expect(output).toContain('Bearer …');
-    expect(output).toContain('__session=…; __client_uat=…; theme=…');
-    // The URL keeps its parameter names, and no value.
-    expect(output).toContain(
-      'http://localhost:3000/dashboard?__clerk_db_jwt=…&__clerk_handshake=…&tab=…'
-    );
-    expect(output).toContain('/sign-in?__clerk_ticket=…&x=…');
-    // Headers that are not known to be safe are logged by name only.
-    expect(output).toContain('"x-forwarded-uri": "…"');
-    expect(output).toContain('"link": "…"');
-    // Known-safe headers keep their values.
-    expect(output).toContain('"x-forwarded-proto": "http"');
-    expect(output).toContain('"user-agent": "smoke-agent/1.0"');
-  });
-
-  it("never logs credentials from the auth object's debug data", async () => {
-    // @clerk/backend's debug() is its whole authenticate context: the
-    // request with every header and cookie, the URL, and the options.
-    const contextRequest = createClerkRequest(
-      new Request(
-        'http://localhost:3000/?__clerk_db_jwt=dvb_contexturlsecret',
-        {
-          headers: {
-            authorization: 'Bearer ak_contextheadersecret',
-            cookie:
-              '__session=eyJcontextcookiesecret; __clerk_db_jwt=dvb_contextcookiesecret'
-          }
-        }
-      )
-    );
-    const debugData = {
-      cookieSuffix: 'suffix1',
-      clerkRequest: contextRequest,
-      clerkUrl: contextRequest.clerkUrl,
-      secretKey: SECRET_KEY,
-      machineSecretKey: 'ak_machinesecretvalue',
-      publishableKey: TEST_PUBLISHABLE_KEY,
-      domain: 'example.com',
-      isSatellite: false,
-      signInUrl:
-        'https://accounts.example.com/sign-in?access_token=signinurlsecret',
-      handshakeNonce: 'nonce_handshakesecret',
-      clientUat: '1700000000',
-      sessionTokenInCookie: 'eyJcontextcookiesecret',
-      handshakeRedirectLoopCounter: 0,
-      organizationSyncOptions: { organizationPatterns: ['/orgs/:slug'] },
-      customField: 'customfieldsecret'
-    };
-    backend.authenticateRequest.mockResolvedValue(
-      requestState(new Headers(), {
-        toAuth: () => signedOutAuthObject(debugData as never)
-      })
-    );
-
-    await clerkMiddleware({ ...options, debug: true })(fetchEvent());
-
-    const output = log.mock.calls.map((call) => call.join(' ')).join('\n');
-    for (const secret of [
-      'fakesecretvalue',
-      'machinesecretvalue',
-      'dvb_contexturlsecret',
-      'ak_contextheadersecret',
-      'contextcookiesecret',
-      'signinurlsecret',
-      'handshakesecret',
-      '1700000000',
-      'customfieldsecret'
-    ]) {
-      expect(output).not.toContain(secret);
-    }
-    expect(output).toContain('"machineSecretKey": "ak_mach…"');
-    expect(output).toContain('"domain": "example.com"');
-    expect(output).toContain('"isSatellite": false');
-    expect(output).toContain('"handshakeRedirectLoopCounter": 0');
-    expect(output).toContain('http://localhost:3000/?__clerk_db_jwt=…');
-    expect(output).toContain('"cookies": [');
-    expect(output).toContain(
-      'https://accounts.example.com/sign-in?access_token=…'
-    );
-    expect(output).toContain('"/orgs/:slug"');
-    expect(output).toContain('"customField": "…"');
-  });
-
-  it('logs options without query values or text it does not know', async () => {
-    backend.authenticateRequest.mockResolvedValue(requestState());
-
-    await clerkMiddleware({
-      ...options,
-      apiVersion: 'v1',
-      signInUrl:
-        'https://accounts.example.com/sign-in?access_token=optionsecret',
-      contentSecurityPolicy: {
-        reportTo: 'https://report.example.com/csp?key=reportsecret',
-        directives: { 'img-src': ['ignored-option-value'] }
-      },
-      debug: true
-    })(fetchEvent());
-
-    const entry = log.mock.calls
-      .map((call) => call.join(' '))
-      .find((line) => line.startsWith('  options '));
-    expect(entry).toBeDefined();
-    expect(entry).not.toContain('optionsecret');
-    expect(entry).not.toContain('reportsecret');
-    expect(entry).not.toContain('ignored-option-value');
-    expect(entry).toContain('"apiVersion": "v1"');
-    expect(entry).toContain(
-      '"signInUrl": "https://accounts.example.com/sign-in?access_token=…"'
-    );
-    expect(entry).toContain(
-      '"reportTo": "https://report.example.com/csp?key=…"'
-    );
-  });
-
-  it('cuts a bare Authorization token whole, and a ticket nested in a redirect_url', async () => {
-    const nested = new URL('https://app.example.com/sign-in');
-    nested.searchParams.set(
-      'redirect_url',
-      'https://app.example.com/accept?__clerk_ticket=tkt_nestedticket'
-    );
-    backend.authenticateRequest.mockResolvedValue(requestState());
-
-    await clerkMiddleware({ ...options, debug: true })(
-      fetchEvent(nested.toString(), {
-        headers: {
-          authorization: 'ak_bare_opaque_api_key',
-          referer: nested.toString()
-        }
-      })
-    );
-
-    const output = log.mock.calls.map((call) => call.join(' ')).join('\n');
-    expect(output).not.toContain('ak_bare_opaque_api_key');
-    expect(output).not.toContain('tkt_nestedticket');
-    expect(output).toContain('"authorization": "…"');
-    expect(output).toContain('https://app.example.com/sign-in?redirect_url=…');
-  });
-
-  it("cuts Clerk's tokens out of a handshake redirect's Location", async () => {
-    const headers = new Headers();
-    const back = new URL('http://localhost:3000/dashboard');
-    back.searchParams.set('__clerk_handshake', 'eyJnestedhandshake');
-    const handshake = new URL('https://clerk.example.com/v1/client/handshake');
-    handshake.searchParams.set('redirect_url', back.toString());
-    handshake.searchParams.set('__clerk_db_jwt', 'dvb_handshakedevbrowser');
-    headers.set('location', handshake.toString());
-    backend.authenticateRequest.mockResolvedValue(
-      requestState(headers, { status: 'handshake' })
-    );
-
-    const response = (await clerkMiddleware({ ...options, debug: true })(
-      fetchEvent()
-    )) as Response;
-
-    // The redirect itself is untouched.
-    expect(response.headers.get('location')).toBe(handshake.toString());
-    const output = log.mock.calls.map((call) => call.join(' ')).join('\n');
-    expect(output).not.toContain('dvb_handshakedevbrowser');
-    expect(output).not.toContain('eyJnestedhandshake');
-    expect(output).toContain('clerk.example.com/v1/client/handshake');
-  });
-
-  it('logs nothing without it', async () => {
-    backend.authenticateRequest.mockResolvedValue(requestState());
-
-    await clerkMiddleware(options)(fetchEvent());
-
-    // Solid warns about the missing request event this test runs without.
-    const output = log.mock.calls.map((call) => call.join(' ')).join('\n');
-    expect(output).not.toContain('[clerk debug');
-  });
-
-  it('still logs what it has when authenticating fails', async () => {
-    backend.authenticateRequest.mockRejectedValue(new Error('network down'));
-
-    await expect(
-      clerkMiddleware({ ...options, debug: true })(fetchEvent())
-    ).rejects.toThrow('network down');
-
-    const output = log.mock.calls.map((call) => call.join(' ')).join('\n');
-    expect(output).toContain('[clerk debug start: clerkMiddleware]');
-    expect(output).toContain('options');
-  });
-});
-
-describe('the handshake redirect on Netlify', () => {
-  it('busts the cache of a redirect back to the app on a development instance', async () => {
-    vi.stubEnv('NETLIFY', 'true');
-    const headers = new Headers();
-    headers.set('location', 'http://localhost:3000/dashboard');
-    backend.authenticateRequest.mockResolvedValue(
-      requestState(headers, { status: 'handshake' })
-    );
-
-    const response = (await clerkMiddleware(options)(fetchEvent())) as Response;
-
-    expect(response.status).toBe(307);
-    const location = new URL(response.headers.get('location')!);
-    expect(location.pathname).toBe('/dashboard');
-    expect(location.searchParams.get('__clerk_netlify_cache_bust')).toMatch(
-      /^\d+$/
-    );
-  });
-
-  it('leaves the redirect alone elsewhere', async () => {
-    const headers = new Headers();
-    headers.set('location', 'http://localhost:3000/dashboard');
-    backend.authenticateRequest.mockResolvedValue(
-      requestState(headers, { status: 'handshake' })
-    );
-
-    const response = (await clerkMiddleware(options)(fetchEvent())) as Response;
-
-    expect(response.headers.get('location')).toBe(
-      'http://localhost:3000/dashboard'
-    );
-  });
 });

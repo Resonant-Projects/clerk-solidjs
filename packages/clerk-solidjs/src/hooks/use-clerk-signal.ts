@@ -4,7 +4,7 @@ import type {
   SignUpSignalValue,
   WaitlistSignalValue
 } from '@clerk/shared/types';
-import { createEffect, createSignal, on, onCleanup, untrack } from 'solid-js';
+import { createEffect, createSignal, untrack } from 'solid-js';
 import { useClerkLoadState } from '../contexts/clerk-status';
 import { useIsomorphicClerkContext } from '../contexts/isomorphic-clerk';
 import { StateProxy } from '../state-proxy';
@@ -77,21 +77,22 @@ const useClerkSignal = <K extends keyof SignalValues>(
   const read = () =>
     instance.__internal_state[signalKeys[name]]() as SignalValues[K];
 
-  const [value, setValue] = createSignal(read(), { equals: false });
-
-  createEffect(
-    on(loaded, (isLoaded) => {
-      // Swap the stand-in for clerk-js's value once it has loaded.
-      setValue(() => read());
-      if (!isLoaded) return;
-      const state = instance.__internal_state;
-      const dispose = state.__internal_effect(() => {
-        const next = state[signalKeys[name]]() as SignalValues[K];
-        setValue(() => next);
-      });
-      onCleanup(dispose);
-    })
+  const [value, setValue] = createSignal<SignalValues[keyof SignalValues]>(
+    read(),
+    { equals: false }
   );
+
+  createEffect(loaded, (isLoaded) => {
+    // Swap the stand-in for clerk-js's value once it has loaded.
+    setValue(() => read());
+    if (!isLoaded) return;
+    const state = instance.__internal_state;
+    const dispose = state.__internal_effect(() => {
+      const next = state[signalKeys[name]]() as SignalValues[K];
+      setValue(() => next);
+    });
+    return dispose;
+  });
 
   // clerk-js has no sign-in or sign-up until the client creates one. Like
   // @clerk/react's stand-in, use the client's then.
