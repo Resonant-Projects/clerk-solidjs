@@ -1,8 +1,9 @@
 import type { ClerkClient } from '@clerk/backend';
+import type { ClerkMiddlewareOptions } from './types';
 
 /**
  * Poppy (Personal Agent Protocol) discovery, ported from `clerkMiddleware()`
- * in @clerk/nextjs 7.10.0. Clerk marks `poppy` a preview while the protocol
+ * in @clerk/nextjs. Clerk marks `poppy` a preview while the protocol
  * is a draft, so this follows Next.js and may change with it.
  */
 
@@ -21,7 +22,7 @@ type PoppyMetadata = {
 
 /**
  * Serves a discovery document from the Backend API's Poppy artifact.
- * `/.well-known/poppy.json` is the artifact as it is;
+ * `/.well-known/poppy.json` includes any APIs configured by the app.
  * `/.well-known/oauth-protected-resource` is the OAuth protected resource
  * metadata built from it. Only GET is allowed, and an artifact the Backend
  * API fails to return rejects rather than serving a made-up document.
@@ -29,17 +30,25 @@ type PoppyMetadata = {
 export const poppyDiscoveryResponse = async (
   request: Request,
   url: URL,
-  client: Pick<ClerkClient, 'artifacts'>
+  client: Pick<ClerkClient, 'artifacts'>,
+  poppy: NonNullable<ClerkMiddlewareOptions['poppy']>
 ): Promise<Response> => {
   if (request.method !== 'GET') {
     return new Response(null, { status: 405, headers: { Allow: 'GET' } });
   }
-  const metadata = await client.artifacts.getPoppyJson();
+  const metadata = (await client.artifacts.getPoppyJson()) as PoppyMetadata;
   const headers = { 'Cache-Control': 'no-store' };
   if (url.pathname === POPPY_JSON_PATH) {
+    if (typeof poppy === 'object' && poppy.apis?.length) {
+      const apis = new Map(poppy.apis.map((api) => [api.url, api]));
+      return Response.json(
+        { ...metadata, apis: [...apis.values()] },
+        { headers }
+      );
+    }
     return Response.json(metadata, { headers });
   }
-  const { organization, auth } = metadata as PoppyMetadata;
+  const { organization, auth } = metadata;
   return Response.json(
     {
       resource: `https://${organization.domain}`,

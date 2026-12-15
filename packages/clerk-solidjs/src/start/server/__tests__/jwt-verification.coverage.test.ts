@@ -64,7 +64,22 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('@clerk/backend 3.36.x: jwtKey no-JWKS-fallback behavior', () => {
+describe('jwtKey no-JWKS-fallback behavior', () => {
+  it('accepts the second key during signing key rotation', async () => {
+    const token = signJwt(
+      { alg: 'RS256', typ: 'JWT', kid: 'kid_2', cat: SESSION_TOKEN_CATEGORY },
+      sessionClaims(),
+      otherRsa.privateKey,
+      'RSA-SHA256'
+    );
+    const keys = [primaryRsa.publicKey, otherRsa.publicKey];
+    for (const jwtKey of [keys, keys.join(',')]) {
+      await expect(verifyToken(token, { jwtKey })).resolves.toMatchObject({
+        sub: 'user_123'
+      });
+    }
+  });
+
   it('verifies a matching RS256 token networklessly without calling fetch', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
     const token = signJwt(

@@ -1,5 +1,15 @@
 # clerk-solidjs
 
+## 4.10.0
+
+### Minor Changes
+
+- SolidStart apps can now list APIs in `/.well-known/poppy.json`. Pass `poppy: { apis: [...] }` to `clerkMiddleware()` with a `type`, `url` and `description` for each API. For duplicate URLs, the last entry wins. Use `poppy: true` to serve Clerk's document unchanged.
+
+  With `@clerk/backend` 3.39.0, `verifyToken()` and `clerkMiddleware()` accept multiple public keys during signing key rotation. Pass an array to `jwtKey` or a comma-separated list to `CLERK_JWT_KEY`. Upgrade every service that reads the setting before adding a second key. Earlier versions can fail verification with a list.
+
+  Clerk also accepts `organizationId` for experimental OAuth token exchange and rejects malformed `aud` claims when you configure an audience. This release updates `@clerk/shared` to 4.53.3 and refreshes the examples and development tools. The Solid and SolidStart peer ranges stay the same.
+
 ## 4.9.1
 
 ### Patch Changes
