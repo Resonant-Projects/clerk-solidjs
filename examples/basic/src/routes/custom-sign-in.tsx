@@ -26,7 +26,7 @@ export default function CustomSignIn() {
 
   return (
     <form
-      onSubmit={submit}
+      onSubmit={(event) => void submit(event)}
       class="flex flex-col w-screen h-screen items-center justify-center gap-2"
     >
       <h1 class="text-3xl font-bold mb-5 font-mono">Custom sign-in</h1>
