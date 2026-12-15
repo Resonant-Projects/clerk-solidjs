@@ -22,7 +22,8 @@ import type {
   TasksRedirectOptions,
   Without
 } from '@clerk/shared/types';
-import { Accessor, JSX, JSXElement } from 'solid-js';
+import type { JSX, JSX as WebJSX } from '@solidjs/web';
+import { Accessor } from 'solid-js';
 import type { Appearance, Theme } from './vendor/clerk-ui-appearance';
 
 declare global {
@@ -190,7 +191,7 @@ type PageProps<T extends string> =
   | {
       label: string;
       url: string;
-      labelIcon: JSXElement;
+      labelIcon: WebJSX.Element;
     }
   | {
       label: T;
@@ -205,7 +206,7 @@ export type UserProfilePageProps = PageProps<
 export type UserProfileLinkProps = {
   url: string;
   label: string;
-  labelIcon: JSXElement;
+  labelIcon: WebJSX.Element;
 };
 
 export type OrganizationProfilePageProps = PageProps<
@@ -216,7 +217,7 @@ export type OrganizationProfileLinkProps = UserProfileLinkProps;
 type ButtonActionProps<T extends string> =
   | {
       label: string;
-      labelIcon: JSXElement;
+      labelIcon: WebJSX.Element;
       onClick: () => void;
       open?: never;
     }
@@ -228,7 +229,7 @@ type ButtonActionProps<T extends string> =
     }
   | {
       label: string;
-      labelIcon: JSXElement;
+      labelIcon: WebJSX.Element;
       onClick?: never;
       open: string;
     };
@@ -240,7 +241,7 @@ export type UserButtonActionProps = ButtonActionProps<
 export type UserButtonLinkProps = {
   href: string;
   label: string;
-  labelIcon: JSXElement;
+  labelIcon: WebJSX.Element;
 };
 
 export type ValueOrSetter<T = unknown> = (size: T | ((_size: T) => T)) => void;

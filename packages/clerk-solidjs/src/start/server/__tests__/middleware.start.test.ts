@@ -1,6 +1,4 @@
-import { defineHandler, H3, HTTPError, redirect, type H3Event } from 'h3';
-import { getRequestEvent } from 'solid-js/web';
-import { provideRequestEvent } from 'solid-js/web/storage';
+import { createSSRResponse, getRequestEvent } from '@solidjs/web';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TEST_PUBLISHABLE_KEY } from '../../../__tests__/helpers/fake-clerk-js';
 
@@ -14,43 +12,8 @@ vi.mock('@clerk/backend', async (importOriginal) => ({
 }));
 
 import { clerkMiddleware } from '../middleware';
-
-// How @solidjs/start 2.0.6 runs middleware (server/handler.js and
-// server/fetchEvent.js): each one is decorated with the request's FetchEvent,
-// and the route handler and middleware are mounted on an H3 app with
-// `app.use()`. The deprecated `{ onRequest }` form wraps each function.
-type Middleware = (event: H3Event, next: () => unknown) => unknown;
-
-const getFetchEvent = (event: H3Event) =>
-  ((event.context as Record<string, any>).solidFetchEvent ||= {
-    request: event.req,
-    response: event.res,
-    locals: {},
-    nativeEvent: event
-  });
-
-const decorate =
-  (fn: Middleware): Middleware =>
-  (event, next) =>
-    provideRequestEvent(getFetchEvent(event), () => fn(event, next));
-
-const decorateHandler = (fn: () => unknown) => (event: H3Event) =>
-  provideRequestEvent(getFetchEvent(event), fn);
-
-const onRequest =
-  (fn: (fetchEvent: any) => unknown): Middleware =>
-  async (event) => {
-    const response = await fn(getFetchEvent(event));
-    if (response) return response;
-  };
-
-const solidStartApp = (middleware: Middleware, route: () => unknown) =>
-  new H3().use(
-    defineHandler({
-      middleware: [decorate(middleware)],
-      handler: decorateHandler(route)
-    })
-  );
+import type { ClerkRequestEvent } from '../types';
+import { startHandler } from './request';
 
 const clerkHeaders = () => {
   const headers = new Headers();
@@ -93,33 +56,45 @@ afterEach(() => {
   backend.authenticateRequest.mockReset();
 });
 
-const outcomes: [string, () => unknown, number][] = [
+const outcomes: [string, () => Response | Promise<Response>, number][] = [
   ['a Response', () => new Response('ok'), 200],
   ['a 4xx Response', () => new Response('no', { status: 403 }), 403],
-  ['an h3 redirect', () => redirect('/elsewhere'), 302],
-  ['a body that is not a Response', () => ({ ok: true }), 200],
   [
-    'a thrown error',
+    'a redirect',
+    () => Response.redirect('http://localhost:3000/elsewhere', 302),
+    302
+  ],
+  [
+    'a rendered document',
+    () => createSSRResponse('<html></html>', getRequestEvent()),
+    200
+  ],
+  [
+    'a thrown response',
     () => {
-      throw new HTTPError({ status: 401 });
+      // eslint-disable-next-line @typescript-eslint/only-throw-error -- Solid accepts a thrown Response.
+      throw new Response(null, { status: 401 });
     },
     401
   ],
-  ['a returned error', () => new HTTPError({ status: 409 }), 409],
-  ['nothing, which h3 answers with a 404', () => undefined, 404]
+  ['an error response', () => new Response(null, { status: 409 }), 409],
+  ['a not-found response', () => new Response(null, { status: 404 }), 404],
+  [
+    'an unexpected error',
+    () => {
+      throw new Error('route failed');
+    },
+    500
+  ]
 ];
 
-describe.each([
-  ['as an h3 middleware', () => clerkMiddleware(options)],
-  ['in the onRequest form', () => onRequest(clerkMiddleware(options))]
-])('clerkMiddleware %s, on a real h3 app', (_, middleware) => {
+describe('clerkMiddleware in the start-mode request pipeline', () => {
   it.each(outcomes)(
     'adds Clerk headers exactly once to %s',
     async (_name, route, status) => {
       backend.authenticateRequest.mockResolvedValue(signedOut());
-      const app = solidStartApp(middleware() as Middleware, route);
-
-      const response = await app.fetch(
+      const handle = startHandler(clerkMiddleware(options), route);
+      const response = await handle(
         new Request('http://localhost:3000/api/thing')
       );
 
@@ -133,31 +108,35 @@ describe.each([
   );
 });
 
-describe("clerkMiddleware's Content-Security-Policy, on a real h3 app", () => {
+describe("clerkMiddleware's Content-Security-Policy", () => {
   const ROUTE_POLICY = "default-src 'none'";
-  // The route stages its own policy the way an app would, on event.res.
-  const stagesPolicy = (result: () => unknown) => (): unknown => {
-    (
-      getRequestEvent()!.response as unknown as { headers: Headers }
-    ).headers.set('content-security-policy', ROUTE_POLICY);
+  // The route stages its own policy the way an app would, on event.response.
+  const stagesPolicy = (result: () => Response | Promise<Response>) => () => {
+    (getRequestEvent() as ClerkRequestEvent).response.headers.set(
+      'content-security-policy',
+      ROUTE_POLICY
+    );
     return result();
   };
 
   it.each([
     ['a Response', () => new Response('page')],
     ['a 4xx Response', () => new Response('no', { status: 403 })],
-    ['a body that is not a Response', () => ({ ok: true })]
+    [
+      'a rendered document',
+      () => createSSRResponse('<html></html>', getRequestEvent())
+    ]
   ])('replaces a policy the route staged, for %s', async (_name, result) => {
     backend.authenticateRequest.mockResolvedValue(signedOut());
-    const app = solidStartApp(
+    const handle = startHandler(
       clerkMiddleware({
         ...options,
         contentSecurityPolicy: { strict: true }
-      }) as Middleware,
+      }),
       stagesPolicy(result)
     );
 
-    const response = await app.fetch(new Request('http://localhost:3000/page'));
+    const response = await handle(new Request('http://localhost:3000/page'));
 
     const policy = response.headers.get('content-security-policy');
     expect(policy).not.toBe(ROUTE_POLICY);
@@ -167,7 +146,11 @@ describe("clerkMiddleware's Content-Security-Policy, on a real h3 app", () => {
 
   it.each([
     ['staged', 'a Response', () => new Response('page')],
-    ['staged', 'a body that is not a Response', () => ({ ok: true })],
+    [
+      'staged',
+      'a rendered document',
+      () => createSSRResponse('<html></html>', getRequestEvent())
+    ],
     [
       'on its Response',
       'a Response',
@@ -183,28 +166,24 @@ describe("clerkMiddleware's Content-Security-Policy, on a real h3 app", () => {
     "keeps the route's other reporting groups, %s, for %s",
     async (where, _name, result) => {
       backend.authenticateRequest.mockResolvedValue(signedOut());
-      const route = (): unknown => {
+      const route = () => {
         if (where === 'staged') {
-          (
-            getRequestEvent()!.response as unknown as { headers: Headers }
-          ).headers.set(
+          (getRequestEvent() as ClerkRequestEvent).response.headers.set(
             'reporting-endpoints',
             'nel="https://nel.example.com/report", csp-endpoint="https://old.example.com/csp"'
           );
         }
         return result();
       };
-      const app = solidStartApp(
+      const handle = startHandler(
         clerkMiddleware({
           ...options,
           contentSecurityPolicy: { reportTo: 'https://report.example.com/csp' }
-        }) as Middleware,
+        }),
         route
       );
 
-      const response = await app.fetch(
-        new Request('http://localhost:3000/page')
-      );
+      const response = await handle(new Request('http://localhost:3000/page'));
 
       expect(response.headers.get('reporting-endpoints')).toBe(
         'nel="https://nel.example.com/report", csp-endpoint="https://report.example.com/csp"'

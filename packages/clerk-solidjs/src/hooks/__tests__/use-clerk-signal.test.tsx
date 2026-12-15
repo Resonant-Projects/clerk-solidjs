@@ -3,10 +3,11 @@ import type {
   SignUpSignalValue,
   WaitlistSignalValue
 } from '@clerk/shared/types';
-import { cleanup, render, screen } from '@solidjs/testing-library';
 import { expectTypeOf } from 'expect-type';
+import { flush } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ClerkProvider, useSignIn, useSignUp, useWaitlist } from '../..';
+import { cleanup, render, screen } from '../../__tests__/helpers/dom';
 import {
   createFakeClerkJS,
   createFakeState,
@@ -95,12 +96,14 @@ describe('useSignIn', () => {
         global: null
       }
     });
+    flush();
     expect(text('fetch')).toBe('fetching');
     expect(text('error')).toBe('Nope');
 
     // clerk-js updates the resource in place and emits it again.
     await future.password({ password: 'secret' });
     signals.set('signIn', { fetchStatus: 'idle' });
+    flush();
     expect(text('status')).toBe('complete');
   });
 
@@ -283,6 +286,7 @@ describe('useSignUp', () => {
       signUp: { status: 'complete' },
       fetchStatus: 'fetching'
     });
+    flush();
     expect(text('sign-up')).toBe('complete fetching');
   });
 });

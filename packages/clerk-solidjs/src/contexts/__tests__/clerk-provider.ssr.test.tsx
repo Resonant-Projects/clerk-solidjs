@@ -1,4 +1,4 @@
-import { renderToString } from 'solid-js/web';
+import { renderToString } from '@solidjs/web';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ClerkProvider } from '../..';
 import { TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';

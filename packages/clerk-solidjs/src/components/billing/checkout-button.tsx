@@ -1,5 +1,5 @@
 import type { __experimental_CheckoutButtonProps } from '@clerk/shared/types';
-import { splitProps } from 'solid-js';
+import { omit } from 'solid-js';
 import type { ButtonAttributes, WithClerkProp } from '../../types';
 import { ClerkButton } from '../../utils';
 import { withClerk } from '../with-clerk';
@@ -14,33 +14,32 @@ export type CheckoutButtonProps = ButtonAttributes &
  */
 export const CheckoutButton = withClerk(
   (props: WithClerkProp<CheckoutButtonProps>) => {
-    const [local, clerkProps, rest] = splitProps(
+    const rest = omit(
       props,
-      ['children', 'onClick'],
-      [
-        'clerk',
-        'planId',
-        'planPeriod',
-        'seatsQuantity',
-        'priceId',
-        'for',
-        'onSubscriptionComplete',
-        'newSubscriptionRedirectUrl',
-        'checkoutProps'
-      ]
+      'children',
+      'onClick',
+      'clerk',
+      'planId',
+      'planPeriod',
+      'seatsQuantity',
+      'priceId',
+      'for',
+      'onSubscriptionComplete',
+      'newSubscriptionRedirectUrl',
+      'checkoutProps'
     );
-    const guarded = useBillingGuards('CheckoutButton', () => clerkProps.for);
+    const guarded = useBillingGuards('CheckoutButton', () => props.for);
 
     const open = () =>
-      clerkProps.clerk().__internal_openCheckout({
-        planId: clerkProps.planId,
-        planPeriod: clerkProps.planPeriod,
-        seatsQuantity: clerkProps.seatsQuantity,
-        priceId: clerkProps.priceId,
-        for: clerkProps.for,
-        onSubscriptionComplete: clerkProps.onSubscriptionComplete,
-        newSubscriptionRedirectUrl: clerkProps.newSubscriptionRedirectUrl,
-        ...clerkProps.checkoutProps
+      props.clerk().__internal_openCheckout({
+        planId: props.planId,
+        planPeriod: props.planPeriod,
+        seatsQuantity: props.seatsQuantity,
+        priceId: props.priceId,
+        for: props.for,
+        onSubscriptionComplete: props.onSubscriptionComplete,
+        newSubscriptionRedirectUrl: props.newSubscriptionRedirectUrl,
+        ...props.checkoutProps
       });
 
     return (
@@ -50,10 +49,10 @@ export const CheckoutButton = withClerk(
             name="CheckoutButton"
             defaultText="Checkout"
             attributes={rest}
-            onClick={local.onClick}
+            onClick={props.onClick}
             action={open}
           >
-            {local.children}
+            {props.children}
           </ClerkButton>
         )}
       </>

@@ -1,5 +1,5 @@
-import { cleanup, render, screen, waitFor } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
+import { cleanup, render, screen, waitFor } from '../../__tests__/helpers/dom';
 
 import {
   afterAll,

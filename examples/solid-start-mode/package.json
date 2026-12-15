@@ -1,0 +1,24 @@
+{
+  "name": "clerk-solidjs-start-mode-example",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "clean": "rimraf dist",
+    "dev": "vite",
+    "build": "vite build",
+    "start": "vite preview",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@resonant-projects/clerk-solidjs": "workspace:*",
+    "@solidjs/router": "^2.0.0",
+    "@solidjs/web": "^2.0.5",
+    "filesystem-routing": "^0.5.0",
+    "solid-js": "^2.0.5"
+  },
+  "devDependencies": {
+    "@solidjs/vite-plugin": "^3.0.1",
+    "typescript": "^6.0.3",
+    "vite": "^8.4.2"
+  }
+}

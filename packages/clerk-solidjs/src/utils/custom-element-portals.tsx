@@ -1,6 +1,6 @@
-import { createComputed, createMemo, For, type JSX, Show } from 'solid-js';
-import { createStore } from 'solid-js/store';
-import { isServer, Portal } from 'solid-js/web';
+import type { JSX } from '@solidjs/web';
+import { isServer, Portal } from '@solidjs/web';
+import { createEffect, createMemo, createStore, For, Show } from 'solid-js';
 
 /**
  * A piece of app JSX that Clerk asks us to render into a node it owns:
@@ -62,14 +62,18 @@ export const createCustomElementPortals = () => {
       const pair: CustomElementHandlers = {
         mount: (node) => {
           mountedBy.set(id, pair);
-          setNodes(id, node);
+          setNodes((draft) => {
+            draft[id] = node;
+          });
         },
         // A forgotten pair's unmount can arrive after a new pair for the
         // same id (the item came back) mounted; it leaves that node alone.
         unmount: () => {
           if (mountedBy.get(id) !== pair) return;
           mountedBy.delete(id);
-          setNodes(id, undefined);
+          setNodes((draft) => {
+            delete draft[id];
+          });
         }
       };
       entry = pair;
@@ -92,8 +96,7 @@ export const createCustomElementPortals = () => {
     // so the map does not grow with every change. A node stays until Clerk
     // unmounts it, through the handler it already holds: it is how a modal
     // that is still open is told apart from a closed one.
-    createComputed(() => {
-      const current = renderers();
+    createEffect(renderers, (current) => {
       for (const id of [...handlers.keys()]) {
         if (!current.has(id)) handlers.delete(id);
       }

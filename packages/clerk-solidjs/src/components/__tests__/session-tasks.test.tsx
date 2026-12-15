@@ -1,4 +1,3 @@
-import { cleanup, render } from '@solidjs/testing-library';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ClerkProvider,
@@ -7,6 +6,7 @@ import {
   TaskResetPassword,
   TaskSetupMFA
 } from '../..';
+import { cleanup, render } from '../../__tests__/helpers/dom';
 import {
   createFakeClerkJS,
   TEST_PUBLISHABLE_KEY

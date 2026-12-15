@@ -1,11 +1,14 @@
-import { Router } from '@solidjs/router';
-import { renderToString } from 'solid-js/web';
-import { provideRequestEvent } from 'solid-js/web/storage';
+import { createRouter, memoryHistory } from '@solidjs/router';
+import { HydrationScript, renderToString } from '@solidjs/web';
+import { provideRequestEvent } from '@solidjs/web/storage';
 import { describe, expect, it, vi } from 'vitest';
 import { ClerkProvider } from '..';
 import { TEST_PUBLISHABLE_KEY } from '../../../__tests__/helpers/fake-clerk-js';
 import { Show } from '../../../components';
 import { signedInInitState } from './fixtures';
+import { readHydratedClerkState } from './ssr-fixture';
+
+const Router = createRouter({ history: memoryHistory(), routes: [] });
 
 const renderPage = (locals: Record<string, unknown>, nonce?: string) =>
   provideRequestEvent(
@@ -16,30 +19,34 @@ const renderPage = (locals: Record<string, unknown>, nonce?: string) =>
       nonce
     } as any,
     () =>
-      renderToString(() => (
-        <html>
-          <head />
-          <body>
-            <Router
-              url="/"
-              root={() => (
-                <ClerkProvider>
-                  <Show when="signed-in">
-                    <p>signed-in</p>
-                  </Show>
-                  <Show when="signed-out">
-                    <p>signed-out</p>
-                  </Show>
-                </ClerkProvider>
-              )}
-            />
-          </body>
-        </html>
-      ))
+      renderToString(
+        () => (
+          <html>
+            <head>
+              <HydrationScript />
+            </head>
+            <body>
+              <Router>
+                {() => (
+                  <ClerkProvider>
+                    <Show when="signed-in">
+                      <p>signed-in</p>
+                    </Show>
+                    <Show when="signed-out">
+                      <p>signed-out</p>
+                    </Show>
+                  </ClerkProvider>
+                )}
+              </Router>
+            </body>
+          </html>
+        ),
+        { nonce: nonce }
+      )
   );
 
 describe('SolidStart ClerkProvider on the server', () => {
-  it('renders from the request state and hands it to the browser in <head>', () => {
+  it('renders from the request state and hands it to the browser through the hydration registry', () => {
     const html = renderPage(
       { clerkInitialState: signedInInitState() },
       'nonce-123'
@@ -48,10 +55,11 @@ describe('SolidStart ClerkProvider on the server', () => {
     expect(html).toContain('signed-in');
     expect(html).not.toContain('signed-out');
 
-    const head = html.slice(0, html.indexOf('</head>'));
-    expect(head).toContain('<script nonce="nonce-123">');
-    expect(head).toContain('window.__clerk_init_state = ');
-    expect(head).toContain('"userId":"user_1"');
+    const { state, scripts } = readHydratedClerkState(html);
+    expect(scripts).toContain('<script nonce="nonce-123">');
+    expect(state.__internal_clerk_state.__clerk_ssr_state.userId).toBe(
+      'user_1'
+    );
   });
 
   it('escapes the state so a value cannot close the script element', () => {
@@ -61,9 +69,10 @@ describe('SolidStart ClerkProvider on the server', () => {
       })
     });
 
-    const head = html.slice(0, html.indexOf('</head>'));
-    expect(head).not.toContain('</script><script>alert(1)');
-    expect(head).toContain('\\u003c\\u002fscript\\u003e');
+    expect(html).not.toContain('</script><script>alert(1)');
+    expect(
+      readHydratedClerkState(html).state.__internal_clerk_state.__signInUrl
+    ).toBe('/sign-in</script><script>alert(1)</script>');
   });
 
   it('renders no state script when the middleware did not run', () => {
@@ -72,6 +81,8 @@ describe('SolidStart ClerkProvider on the server', () => {
     const html = renderPage({});
     vi.unstubAllEnvs();
 
-    expect(html).not.toContain('__clerk_init_state');
+    expect(html).not.toContain(
+      '@resonant-projects/clerk-solidjs:initial-state'
+    );
   });
 });

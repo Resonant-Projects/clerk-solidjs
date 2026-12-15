@@ -1,5 +1,3 @@
-import { defineHandler, H3, type H3Event } from 'h3';
-import { provideRequestEvent } from 'solid-js/web/storage';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { TEST_PUBLISHABLE_KEY } from '../../../__tests__/helpers/fake-clerk-js';
 
@@ -16,7 +14,8 @@ vi.mock('@clerk/backend', async (importOriginal) => ({
   })
 }));
 
-import { clerkMiddleware, type ClerkMiddleware } from '../middleware';
+import { clerkMiddleware } from '../middleware';
+import { requestEvent as fetchEvent, startHandler } from './request';
 
 // Ported from the `Poppy middleware` tests of @clerk/nextjs 7.10.0.
 
@@ -74,13 +73,6 @@ const options = {
   secretKey: 'sk_test_fake'
 };
 
-const fetchEvent = (url: string, init?: RequestInit) =>
-  ({
-    request: new Request(url, init),
-    response: { headers: new Headers() },
-    locals: {} as Record<string, any>
-  }) as any;
-
 const DISCOVERY_PATHS = [
   '/.well-known/poppy.json',
   '/.well-known/oauth-protected-resource'
@@ -90,28 +82,6 @@ afterEach(() => {
   backend.authenticateRequest.mockReset();
   backend.getPoppyJson.mockReset();
 });
-
-/** The middleware on an H3 app, run as @solidjs/start 2 runs it. */
-const h3App = (middleware: ClerkMiddleware, route: () => unknown) => {
-  const solidFetchEvent = (event: H3Event) =>
-    ((event.context as Record<string, any>).solidFetchEvent ||= {
-      request: event.req,
-      response: event.res,
-      locals: {},
-      nativeEvent: event
-    });
-  return new H3().use(
-    defineHandler({
-      middleware: [
-        (event, next) =>
-          provideRequestEvent(solidFetchEvent(event), () =>
-            middleware(event, next)
-          ) as Promise<unknown>
-      ],
-      handler: route
-    })
-  );
-};
 
 describe('Poppy API discovery', () => {
   const api = {
@@ -130,7 +100,8 @@ describe('Poppy API discovery', () => {
     backend.getPoppyJson.mockResolvedValue(metadata);
     const middleware = clerkMiddleware(() => ({ ...options, poppy: { apis } }));
     const response = await middleware(
-      fetchEvent('https://company.example/.well-known/poppy.json')
+      fetchEvent('https://company.example/.well-known/poppy.json'),
+      async () => new Response()
     );
     expect(await response!.json()).toEqual({ ...metadata, apis: [api, spec] });
     expect(metadata).not.toHaveProperty('apis');
@@ -140,7 +111,10 @@ describe('Poppy API discovery', () => {
   it('keeps the protected resource document unchanged', async () => {
     backend.getPoppyJson.mockResolvedValue(metadata);
     const response = await clerkMiddleware({ ...options, poppy: { apis } })(
-      fetchEvent('https://company.example/.well-known/oauth-protected-resource')
+      fetchEvent(
+        'https://company.example/.well-known/oauth-protected-resource'
+      ),
+      async () => new Response()
     );
     expect(await response!.json()).toEqual(protectedResource);
   });
@@ -148,7 +122,8 @@ describe('Poppy API discovery', () => {
   it('passes only the enabled flag to authentication', async () => {
     backend.authenticateRequest.mockResolvedValue(signedOut());
     await clerkMiddleware({ ...options, poppy: { apis } })(
-      fetchEvent('https://company.example/app')
+      fetchEvent('https://company.example/app'),
+      async () => new Response()
     );
     expect(backend.authenticateRequest).toHaveBeenCalledWith(
       expect.anything(),
@@ -169,7 +144,8 @@ describe('clerkMiddleware({ poppy: true })', () => {
       backend.getPoppyJson.mockResolvedValue(metadata);
 
       const response = await clerkMiddleware({ ...options, poppy: true })(
-        fetchEvent(url)
+        fetchEvent(url),
+        async () => new Response()
       );
 
       expect(response).toBeInstanceOf(Response);
@@ -192,7 +168,8 @@ describe('clerkMiddleware({ poppy: true })', () => {
     'rejects discovery $method $path without fetching the artifact',
     async ({ path, method }) => {
       const response = await clerkMiddleware({ ...options, poppy: true })(
-        fetchEvent(`https://company.example${path}`, { method })
+        fetchEvent(`https://company.example${path}`, { method }),
+        async () => new Response()
       );
 
       expect(response!.status).toBe(405);
@@ -208,10 +185,11 @@ describe('clerkMiddleware({ poppy: true })', () => {
       backend.authenticateRequest.mockResolvedValue(signedOut());
 
       const response = await clerkMiddleware(options)(
-        fetchEvent(`https://company.example${path}`)
+        fetchEvent(`https://company.example${path}`),
+        async () => new Response()
       );
 
-      expect(response).toBeUndefined();
+      expect(response.status).toBe(200);
       expect(backend.getPoppyJson).not.toHaveBeenCalled();
       expect(backend.authenticateRequest).toHaveBeenCalledOnce();
     }
@@ -221,9 +199,12 @@ describe('clerkMiddleware({ poppy: true })', () => {
     backend.authenticateRequest.mockResolvedValue(signedOut());
     const event = fetchEvent('https://company.example/.well-known/other');
 
-    const response = await clerkMiddleware({ ...options, poppy: true })(event);
+    const response = await clerkMiddleware({ ...options, poppy: true })(
+      event,
+      async () => new Response()
+    );
 
-    expect(response).toBeUndefined();
+    expect(response.status).toBe(200);
     expect(event.locals.auth).toMatchObject({ isAuthenticated: false });
     expect(backend.getPoppyJson).not.toHaveBeenCalled();
   });
@@ -237,7 +218,8 @@ describe('clerkMiddleware({ poppy: true })', () => {
           'x-forwarded-host': 'company.example',
           'x-forwarded-proto': 'https'
         }
-      })
+      }),
+      async () => new Response()
     );
 
     expect(await response!.json()).toEqual(metadata);
@@ -248,7 +230,10 @@ describe('clerkMiddleware({ poppy: true })', () => {
     backend.getPoppyJson.mockResolvedValue(metadata);
 
     const response = await clerkMiddleware(() => ({ ...options, poppy: true }))(
-      fetchEvent('https://company.example/.well-known/oauth-protected-resource')
+      fetchEvent(
+        'https://company.example/.well-known/oauth-protected-resource'
+      ),
+      async () => new Response()
     );
 
     expect(await response!.json()).toEqual(protectedResource);
@@ -262,21 +247,22 @@ describe('clerkMiddleware({ poppy: true })', () => {
 
       await expect(
         clerkMiddleware({ ...options, poppy: true })(
-          fetchEvent(`https://company.example${path}`)
+          fetchEvent(`https://company.example${path}`),
+          async () => new Response()
         )
       ).rejects.toBe(failure);
       expect(backend.authenticateRequest).not.toHaveBeenCalled();
     }
   );
 
-  it('returns discovery from the h3 form without running the route', async () => {
+  it('returns discovery from start mode without running the route', async () => {
     backend.getPoppyJson.mockResolvedValue(metadata);
-    const route = vi.fn(() => 'route');
+    const route = vi.fn(() => new Response('route'));
 
-    const response = await h3App(
+    const response = await startHandler(
       clerkMiddleware({ ...options, poppy: true }),
       route
-    ).request('https://company.example/.well-known/poppy.json');
+    )(new Request('https://company.example/.well-known/poppy.json'));
 
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual(metadata);
@@ -322,7 +308,8 @@ describe('Poppy discovery with a bad publishable key', () => {
     async ({ path, publishableKey, error }) => {
       await expect(
         clerkMiddleware(badOptions(publishableKey))(
-          fetchEvent(`https://company.example${path}`)
+          fetchEvent(`https://company.example${path}`),
+          async () => new Response()
         )
       ).rejects.toThrow(error);
       expect(backend.getPoppyJson).not.toHaveBeenCalled();
@@ -331,14 +318,14 @@ describe('Poppy discovery with a bad publishable key', () => {
   );
 
   it.each(cases)(
-    'fails $path with a $name key in the h3 form, without serving it',
+    'fails $path with a $name key in start mode, without serving it',
     async ({ path, publishableKey }) => {
-      const route = vi.fn(() => 'route');
+      const route = vi.fn(() => new Response('route'));
 
-      const response = await h3App(
+      const response = await startHandler(
         clerkMiddleware(badOptions(publishableKey)),
         route
-      ).request(`https://company.example${path}`);
+      )(new Request(`https://company.example${path}`));
 
       expect(response.status).toBe(500);
       expect(response.headers.get('cache-control')).not.toBe('no-store');
@@ -352,7 +339,8 @@ describe('Poppy discovery with a bad publishable key', () => {
       clerkMiddleware(badOptions('pk_test_garbage'))(
         fetchEvent('https://company.example/.well-known/poppy.json', {
           method: 'POST'
-        })
+        }),
+        async () => new Response()
       )
     ).rejects.toThrow(/not valid/);
   });
@@ -360,7 +348,8 @@ describe('Poppy discovery with a bad publishable key', () => {
   it('throws for a bad key from per-request options', async () => {
     await expect(
       clerkMiddleware(() => badOptions(undefined))(
-        fetchEvent('https://company.example/.well-known/poppy.json')
+        fetchEvent('https://company.example/.well-known/poppy.json'),
+        async () => new Response()
       )
     ).rejects.toThrow(/missing/);
     expect(backend.getPoppyJson).not.toHaveBeenCalled();

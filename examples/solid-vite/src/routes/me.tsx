@@ -1,4 +1,3 @@
-import { A } from "@solidjs/router";
 import { OrganizationSwitcher, Show, useAuth } from "@resonant-projects/clerk-solidjs";
 
 // The browser's view of the session; examples/basic's /me reads the same
@@ -21,7 +20,7 @@ export default function Me() {
         </dl>
         <OrganizationSwitcher fallback={<span>Loading organizations...</span>} />
       </Show>
-      <A href="/">Back</A>
+      <a href="/">Back</a>
     </main>
   );
 }

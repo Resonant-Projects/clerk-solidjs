@@ -1,5 +1,5 @@
+import solid from '@solidjs/vite-plugin';
 import { createRequire } from 'module';
-import solid from 'vite-plugin-solid';
 import { defineConfig } from 'vitest/config';
 
 const require = createRequire(import.meta.url);

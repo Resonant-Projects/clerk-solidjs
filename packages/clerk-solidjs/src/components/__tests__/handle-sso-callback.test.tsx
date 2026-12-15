@@ -1,5 +1,5 @@
-import { cleanup } from '@solidjs/testing-library';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup } from '../../__tests__/helpers/dom';
 import {
   networkError,
   resource,

@@ -5,8 +5,8 @@ import type {
   SignedInSessionResource,
   UserResource
 } from '@clerk/shared/types';
-import { cleanup, render, screen } from '@solidjs/testing-library';
-import { createEffect, type JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createEffect, flush } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ClerkProvider,
@@ -16,6 +16,7 @@ import {
   useSessionList,
   useUser
 } from '../..';
+import { cleanup, render, screen } from '../../__tests__/helpers/dom';
 import {
   createFakeClerkJS,
   TEST_PUBLISHABLE_KEY
@@ -148,8 +149,7 @@ describe('useAuth', () => {
     let userIdRuns = 0;
     const Probe = () => {
       const auth = useAuth();
-      createEffect(() => {
-        auth.userId();
+      createEffect(auth.userId, () => {
         userIdRuns++;
       });
       return null;
@@ -161,7 +161,9 @@ describe('useAuth', () => {
 
     // A new organization object (as after a refresh) leaves userId alone.
     emit({ organization: { ...organization } as OrganizationResource });
+    flush();
     emit({ organization: { ...organization } as OrganizationResource });
+    flush();
 
     expect(userIdRuns).toBe(runsAfterLoad);
   });

@@ -1,6 +1,7 @@
-import { cleanup, render, screen } from '@solidjs/testing-library';
+import { flush } from 'solid-js';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ClerkProvider, useSignIn } from '../..';
+import { cleanup, render, screen } from '../../__tests__/helpers/dom';
 import {
   createFakeClerkJS,
   createFakeState,
@@ -64,5 +65,6 @@ it("useSignIn() reads clientTrustState as undefined before Clerk loads, then fol
   // clerk-js updates the resource in place and emits the signal again.
   future.trust();
   signals.set('signIn', { fetchStatus: 'idle' });
+  flush();
   expect(trust()).toBe('known');
 });

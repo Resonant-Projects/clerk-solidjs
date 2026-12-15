@@ -1,3 +1,34 @@
+# Migrating from v4 to v5
+
+Clerk SolidJS v5 requires `solid-js` and `@solidjs/web` v2. Use v4 for Solid 1
+and SolidStart. During the v5 prerelease, install v5 with the `next` npm tag.
+
+## Client apps
+
+Follow Solid's [Solid 1 migration guide](https://docs.solidjs.com/migration/from-solid-1/).
+Use `@solidjs/vite-plugin` v3, import DOM APIs from `@solidjs/web`, and set
+`jsxImportSource` to `@solidjs/web`. Keep importing Clerk's root provider and
+hooks from `@resonant-projects/clerk-solidjs`. Solid 2 applies signal updates
+in a microtask. Tests that read auth state or DOM immediately after a write
+can call Solid's `flush()` before asserting.
+
+## SolidStart apps
+
+Create a Solid 2 Vite project and follow the
+[SolidStart migration guide](https://docs.solidjs.com/migration/from-solid-start/).
+Configure start mode in Vite. Point `start.middleware` at a module that
+exports `clerkMiddleware()` or an array beginning with it. Start mode calls
+middleware with the Solid request event and `next()`.
+
+Keep imports from `/start` for the router-aware components and `/start/server`
+for `auth()`, Clerk middleware, and token verification. Install Solid Router
+v2 when using the `/start` UI entry. Move API routes to a web Request/Response
+dispatcher and keep authorization inside each protected API route and server
+function. The generated entries use Solid's hydration registry to carry Clerk
+state to the browser. For strict CSP, the middleware sets the render nonce on
+the request event. An authored server entry must forward the render nonce to
+Solid. See [Server integration](./SERVER.md) for working configuration.
+
 # Migrating from 3.x to 4.0
 
 4.0 finishes the move to Clerk Core 3. It matches `@clerk/react` 6: the

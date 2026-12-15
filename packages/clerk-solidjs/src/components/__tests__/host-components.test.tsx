@@ -1,4 +1,3 @@
-import { cleanup, render, screen } from '@solidjs/testing-library';
 import { createSignal } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import * as entry from '../..';
@@ -14,6 +13,7 @@ import {
   UserAvatar,
   UserButton
 } from '../..';
+import { cleanup, render, screen } from '../../__tests__/helpers/dom';
 import {
   createFakeClerkJS,
   TEST_PUBLISHABLE_KEY

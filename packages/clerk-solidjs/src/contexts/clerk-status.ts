@@ -8,7 +8,7 @@ export type ClerkLoadState = {
   loaded: Accessor<boolean>;
 };
 
-export const ClerkLoadStateContext = createContext<ClerkLoadState>();
+export const ClerkLoadStateContext = createContext<ClerkLoadState | null>(null);
 
 /** The provider's load state, as accessors. */
 export const useClerkLoadState = (): ClerkLoadState => {

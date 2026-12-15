@@ -1,3 +1,4 @@
+import { vi } from 'vitest';
 import { TEST_PUBLISHABLE_KEY } from '../../../__tests__/helpers/fake-clerk-js';
 import type { ClerkState } from '../types';
 
@@ -38,3 +39,8 @@ export const signedInInitState = (
       ...overrides
     }
   }) as unknown as ClerkState;
+
+export const seedClerkHydration = (state: ClerkState) =>
+  vi.stubGlobal('_$HY', {
+    r: { '@resonant-projects/clerk-solidjs:initial-state': state }
+  });

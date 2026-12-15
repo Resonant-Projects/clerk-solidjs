@@ -4,15 +4,16 @@ import type {
   SignUpResource,
   UserResource
 } from '@clerk/shared/types';
-import { cleanup, render, screen } from '@solidjs/testing-library';
+import type { JSX } from '@solidjs/web';
 import { expectTypeOf } from 'expect-type';
 import {
   type Accessor,
   createRoot,
   createSignal,
-  ErrorBoundary,
-  type JSX,
-  onCleanup
+  Errored,
+  flush,
+  onCleanup,
+  runWithOwner
 } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -33,6 +34,7 @@ import {
 import { IsomorphicClerk } from '../isomorphic-clerk';
 import type { ClerkJSInternals } from '../types';
 import { createCustomElementPortals } from '../utils/custom-element-portals';
+import { cleanup, render, screen } from './helpers/dom';
 import {
   createFakeClerkJS,
   TEST_PUBLISHABLE_KEY
@@ -62,9 +64,9 @@ describe('one ClerkProvider per tree', () => {
     const { clerkJS } = createFakeClerkJS();
     let caught: unknown;
     render(() => (
-      <ErrorBoundary
+      <Errored
         fallback={(error) => {
-          caught = error;
+          caught = error();
           return null;
         }}
       >
@@ -79,7 +81,7 @@ describe('one ClerkProvider per tree', () => {
             <p>inner</p>
           </ClerkProvider>
         </ClerkProvider>
-      </ErrorBoundary>
+      </Errored>
     ));
     expect(String(caught)).toContain('multiple <ClerkProvider> components');
   });
@@ -119,6 +121,7 @@ describe('one ClerkProvider per tree', () => {
     const first = island();
     island();
     first.unmount();
+    flush();
     // A root mounted after one of two unmounted joins the one still there.
     island();
 
@@ -204,6 +207,7 @@ describe('useEmailLink', () => {
     await link.startEmailLinkFlow({ emailAddressId: 'a', redirectUrl: '/v' });
 
     setCurrent(second.resource);
+    flush();
     expect(first.flows.cancelEmailLinkFlow).toHaveBeenCalledTimes(1);
     await link.startEmailLinkFlow({ emailAddressId: 'b', redirectUrl: '/v' });
     expect(second.flows.startEmailLinkFlow).toHaveBeenCalled();
@@ -227,11 +231,11 @@ const renderWithClerk = (
 ) =>
   render(() => (
     <ClerkInstanceContextProvider clerk={() => clerk as any}>
-      <ClerkLoadStateContext.Provider
+      <ClerkLoadStateContext
         value={{ status: () => 'ready', loaded: () => true }}
       >
         {ui()}
-      </ClerkLoadStateContext.Provider>
+      </ClerkLoadStateContext>
     </ClerkInstanceContextProvider>
   ));
 
@@ -267,6 +271,7 @@ describe('__experimental_asProvider and the Outlet', () => {
     });
 
     setShowName(false);
+    flush();
     const update = clerk.__internal_updateProps.mock.calls.at(-1)![0];
     expect(update.node).toBe(node);
     expect(update.props).toMatchObject({
@@ -390,26 +395,26 @@ describe('UserProfileModal', () => {
 
 describe('custom element portals', () => {
   it('forgets the handlers of an element that is gone', () => {
-    createRoot((dispose) => {
-      const portals = createCustomElementPortals();
-      const [ids, setIds] = createSignal(['a', 'b']);
-      const first = portals.handlersFor('b');
-      render(() => (
-        <portals.CustomElements
-          elements={ids().map((id) => ({ id, render: () => null }))}
-        />
-      ));
-      expect(portals.handlersFor('b')).toBe(first);
-      // Clerk shows b, then the app drops it and Clerk hides it, through
-      // the handler it already holds.
-      first.mount(document.createElement('div'));
-      expect(portals.hasMountedNode()).toBe(true);
-      setIds(['a']);
-      expect(portals.handlersFor('b')).not.toBe(first);
-      first.unmount();
-      expect(portals.hasMountedNode()).toBe(false);
-      dispose();
-    });
+    const portals = createCustomElementPortals();
+    const [ids, setIds] = createSignal(['a', 'b']);
+    const first = portals.handlersFor('b');
+    render(() => (
+      <portals.CustomElements
+        elements={ids().map((id) => ({ id, render: () => null }))}
+      />
+    ));
+    expect(portals.handlersFor('b')).toBe(first);
+    // Clerk shows b, then the app drops it and Clerk hides it, through
+    // the handler it already holds.
+    first.mount(document.createElement('div'));
+    flush();
+    expect(portals.hasMountedNode()).toBe(true);
+    setIds(['a']);
+    flush();
+    expect(portals.handlersFor('b')).not.toBe(first);
+    first.unmount();
+    flush();
+    expect(portals.hasMountedNode()).toBe(false);
   });
 
   it("leaves a re-added element's node alone when the old handler unmounts late", () => {
@@ -424,18 +429,24 @@ describe('custom element portals', () => {
     ));
     const first = portals.handlersFor('b');
     first.mount(document.createElement('div'));
+    flush();
     // The item leaves and comes back before Clerk unmounts the old one.
     setIds([]);
+    flush();
     setIds(['b']);
+    flush();
     const second = portals.handlersFor('b');
     expect(second).not.toBe(first);
     // Clerk's nodes are in the document.
     const node = document.body.appendChild(document.createElement('div'));
     second.mount(node);
+    flush();
     first.unmount();
+    flush();
     expect(portals.hasMountedNode()).toBe(true);
     expect(node.textContent).toContain('body b');
     second.unmount();
+    flush();
     expect(portals.hasMountedNode()).toBe(false);
     node.remove();
   });
@@ -490,6 +501,7 @@ describe('MultisessionAppSupport within one session', () => {
     await vi.waitFor(() => expect(clerkJS.loaded).toBe(true));
     expect(screen.getByTestId('message').textContent).toBe('first');
     setMessage('second');
+    flush();
     expect(screen.getByTestId('message').textContent).toBe('second');
   });
 });
@@ -519,7 +531,9 @@ describe('useDerivedAuth', () => {
       expect(auth().has({ plan: 'pro' })).toBe(true);
 
       // A pending session counts as signed out by default.
-      setObject({ ...object(), sessionStatus: 'pending' });
+      runWithOwner(null, () =>
+        flush(() => setObject({ ...object(), sessionStatus: 'pending' }))
+      );
       expect(auth().isSignedIn).toBe(false);
       dispose();
     });

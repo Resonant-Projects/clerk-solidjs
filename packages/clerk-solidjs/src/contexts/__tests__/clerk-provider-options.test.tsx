@@ -1,6 +1,6 @@
-import { cleanup, render } from '@solidjs/testing-library';
 import { expectTypeOf } from 'expect-type';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render } from '../../__tests__/helpers/dom';
 
 const deprecations = vi.hoisted(() => ({ deprecated: vi.fn() }));
 vi.mock('@clerk/shared/deprecated', () => deprecations);

@@ -1,6 +1,7 @@
-import { cleanup, render } from '@solidjs/testing-library';
-import { createSignal, type JSX } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createSignal } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, render } from '../../__tests__/helpers/dom';
 
 const deprecations = vi.hoisted(() => ({ deprecated: vi.fn() }));
 vi.mock('@clerk/shared/deprecated', () => deprecations);

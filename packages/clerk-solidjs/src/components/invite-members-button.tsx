@@ -1,4 +1,4 @@
-import { splitProps } from 'solid-js';
+import { omit } from 'solid-js';
 import { usePortalRoot } from '../contexts/portal';
 import type { InviteMembersButtonProps, WithClerkProp } from '../types';
 import { ClerkButton } from '../utils';
@@ -12,17 +12,13 @@ import { withClerk } from './with-clerk';
  */
 export const InviteMembersButton = withClerk(
   (props: WithClerkProp<InviteMembersButtonProps>) => {
-    const [local, clerkProps, rest] = splitProps(
-      props,
-      ['children', 'onClick'],
-      ['clerk', 'appearance']
-    );
+    const rest = omit(props, 'children', 'onClick', 'clerk', 'appearance');
     // Modals open in an UNSAFE_PortalProvider's container, if any.
     const getContainer = usePortalRoot();
 
     const open = () =>
-      clerkProps.clerk().openInviteMembers({
-        appearance: clerkProps.appearance,
+      props.clerk().openInviteMembers({
+        appearance: props.appearance,
         getContainer
       });
 
@@ -31,10 +27,10 @@ export const InviteMembersButton = withClerk(
         name="InviteMembersButton"
         defaultText="Invite members"
         attributes={rest}
-        onClick={local.onClick}
+        onClick={props.onClick}
         action={open}
       >
-        {local.children}
+        {props.children}
       </ClerkButton>
     );
   },

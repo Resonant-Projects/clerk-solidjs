@@ -1,4 +1,3 @@
-import { cleanup, render, screen } from '@solidjs/testing-library';
 import userEvent from '@testing-library/user-event';
 import {
   afterAll,
@@ -9,6 +8,7 @@ import {
   it,
   vi
 } from 'vitest';
+import { cleanup, render, screen } from '../../__tests__/helpers/dom';
 import { SignInButton } from '../sign-in-button';
 
 const mockRedirectToSignIn = vi.fn();

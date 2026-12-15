@@ -1,7 +1,7 @@
-import { Router } from '@solidjs/router';
-import type { JSX } from 'solid-js';
-import { renderToString } from 'solid-js/web';
-import { provideRequestEvent } from 'solid-js/web/storage';
+import { createRouter } from '@solidjs/router';
+import type { JSX } from '@solidjs/web';
+import { renderToString } from '@solidjs/web';
+import { provideRequestEvent } from '@solidjs/web/storage';
 import { describe, expect, it } from 'vitest';
 import {
   ClerkFailed,
@@ -17,6 +17,8 @@ import {
 import { ClerkProvider } from '../../start';
 import { signedInInitState } from '../../start/client/__tests__/fixtures';
 
+const Router = createRouter({ routes: [] });
+
 const renderOnServer = (ui: () => JSX.Element, locals = {}) =>
   provideRequestEvent(
     {
@@ -26,7 +28,7 @@ const renderOnServer = (ui: () => JSX.Element, locals = {}) =>
     } as any,
     () =>
       renderToString(() => (
-        <Router url="/" root={() => <ClerkProvider>{ui()}</ClerkProvider>} />
+        <Router>{() => <ClerkProvider>{ui()}</ClerkProvider>}</Router>
       ))
   );
 

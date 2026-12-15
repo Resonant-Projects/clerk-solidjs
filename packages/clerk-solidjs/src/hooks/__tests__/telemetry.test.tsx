@@ -1,5 +1,4 @@
 import type { ClerkStatus } from '@clerk/shared/types';
-import { cleanup, render } from '@solidjs/testing-library';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   ClerkProvider,
@@ -14,6 +13,7 @@ import {
   useUser,
   useWaitlist
 } from '../..';
+import { cleanup, render } from '../../__tests__/helpers/dom';
 import {
   createFakeClerkJS,
   createFakeState,

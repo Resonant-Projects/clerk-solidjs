@@ -41,7 +41,7 @@ export const test = base.extend<E2EFixtures>({
   },
 
   hasServer: async ({}, use, testInfo) => {
-    await use(testInfo.project.name === "basic");
+    await use(testInfo.project.name !== "solid-vite");
   },
 
   clerkClient: async ({}, use) => {

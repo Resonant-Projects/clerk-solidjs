@@ -15,8 +15,8 @@ export const useAttemptToEnableOrganizations = (
 ) => {
   const clerk = useIsomorphicClerkContext();
   let attempted = false;
-  createEffect(() => {
-    if (attempted || !enabled()) return;
+  createEffect(enabled, (isEnabled) => {
+    if (attempted || !isEnabled) return;
     attempted = true;
     untrack(clerk).__internal_attemptToEnableEnvironmentSetting?.({
       for: 'organizations',

@@ -1,5 +1,5 @@
 import type { __experimental_SubscriptionDetailsButtonProps } from '@clerk/shared/types';
-import { splitProps } from 'solid-js';
+import { omit } from 'solid-js';
 import type { ButtonAttributes, WithClerkProp } from '../../types';
 import { ClerkButton } from '../../utils';
 import { withClerk } from '../with-clerk';
@@ -15,21 +15,25 @@ export type SubscriptionDetailsButtonProps = ButtonAttributes &
  */
 export const SubscriptionDetailsButton = withClerk(
   (props: WithClerkProp<SubscriptionDetailsButtonProps>) => {
-    const [local, clerkProps, rest] = splitProps(
+    const rest = omit(
       props,
-      ['children', 'onClick'],
-      ['clerk', 'for', 'onSubscriptionCancel', 'subscriptionDetailsProps']
+      'children',
+      'onClick',
+      'clerk',
+      'for',
+      'onSubscriptionCancel',
+      'subscriptionDetailsProps'
     );
     const guarded = useBillingGuards(
       'SubscriptionDetailsButton',
-      () => clerkProps.for
+      () => props.for
     );
 
     const open = () =>
-      clerkProps.clerk().__internal_openSubscriptionDetails({
-        for: clerkProps.for,
-        onSubscriptionCancel: clerkProps.onSubscriptionCancel,
-        ...clerkProps.subscriptionDetailsProps
+      props.clerk().__internal_openSubscriptionDetails({
+        for: props.for,
+        onSubscriptionCancel: props.onSubscriptionCancel,
+        ...props.subscriptionDetailsProps
       });
 
     return (
@@ -39,10 +43,10 @@ export const SubscriptionDetailsButton = withClerk(
             name="SubscriptionDetailsButton"
             defaultText="Subscription details"
             attributes={rest}
-            onClick={local.onClick}
+            onClick={props.onClick}
             action={open}
           >
-            {local.children}
+            {props.children}
           </ClerkButton>
         )}
       </>

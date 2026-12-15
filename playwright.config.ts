@@ -19,8 +19,7 @@ const serverEnv = {
 };
 
 // Each app is built first (`pnpm run build`) and served as it would be
-// deployed. The same specs run against both; the SolidStart app also has a
-// server, so specs check its middleware, auth() and API routes as well.
+// deployed. Both server apps also exercise middleware, auth(), and API routes.
 const apps = {
   basic: {
     port: Number(process.env.PORT ?? 4173),
@@ -31,10 +30,15 @@ const apps = {
     command: (port: number) =>
       `pnpm -C examples/solid-vite exec vite preview --host 127.0.0.1 --port ${port} --strictPort`,
   },
+  "solid-start-mode": {
+    port: 4175,
+    command: (port: number) =>
+      `pnpm -C examples/solid-start-mode exec vite preview --host 127.0.0.1 --port ${port} --strictPort`,
+  },
 };
 type App = keyof typeof apps;
 // E2E_APPS=basic runs only the SolidStart app, as the version matrix does.
-const selected = (process.env.E2E_APPS ?? "basic,solid-vite")
+const selected = (process.env.E2E_APPS ?? "basic,solid-vite,solid-start-mode")
   .split(",")
   .filter((name): name is App => name in apps);
 

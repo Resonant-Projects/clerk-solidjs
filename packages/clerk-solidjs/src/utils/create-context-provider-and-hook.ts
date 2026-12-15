@@ -1,4 +1,5 @@
-import { createComponent, createContext, type JSX, useContext } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createComponent, createContext, useContext } from 'solid-js';
 
 /**
  * A context whose provider computes its value from its props, with a hook
@@ -9,12 +10,12 @@ export function createContextProviderAndHook<T, P extends object>(
   name: string,
   factoryFn: (props: P) => T
 ) {
-  const Context = createContext<T>();
+  const Context = createContext<T | null>(null);
 
   const ContextProvider = (
     props: P & { children?: JSX.Element }
   ): JSX.Element =>
-    createComponent(Context.Provider, {
+    createComponent(Context, {
       value: factoryFn(props),
       get children() {
         return props.children;
@@ -23,7 +24,7 @@ export function createContextProviderAndHook<T, P extends object>(
 
   const useContextOrThrow = () => {
     const ctx = useContext(Context);
-    if (ctx === undefined) {
+    if (ctx === null) {
       throw new Error(`${name} not found`);
     }
     return ctx;

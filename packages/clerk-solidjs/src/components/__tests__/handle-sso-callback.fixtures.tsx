@@ -1,6 +1,6 @@
-import { render } from '@solidjs/testing-library';
 import { onTestFinished, vi } from 'vitest';
 import { ClerkProvider, HandleSSOCallback } from '../..';
+import { render } from '../../__tests__/helpers/dom';
 import {
   createFakeClerkJS,
   createFakeState,

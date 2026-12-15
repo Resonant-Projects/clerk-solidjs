@@ -1,6 +1,5 @@
 import { reverificationError } from '@clerk/shared/authorization-errors';
-import { Router } from '@solidjs/router';
-import { cleanup, render, screen } from '@solidjs/testing-library';
+import { createRouter, memoryHistory } from '@solidjs/router';
 import { createSignal } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -11,17 +10,23 @@ import {
   Show,
   useReverification
 } from '../..';
+import { cleanup, render, screen } from '../../__tests__/helpers/dom';
 import {
   createFakeClerkJS,
   TEST_PUBLISHABLE_KEY
 } from '../../__tests__/helpers/fake-clerk-js';
 import * as errors from '../../errors';
 import { ClerkProvider as StartClerkProvider } from '../../start/client';
-import { signedInInitState } from '../../start/client/__tests__/fixtures';
+import {
+  seedClerkHydration,
+  signedInInitState
+} from '../../start/client/__tests__/fixtures';
+
+const Router = createRouter({ history: memoryHistory(), routes: [] });
 
 afterEach(() => {
   cleanup();
-  delete window.__clerk_init_state;
+  vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
 
@@ -224,7 +229,7 @@ describe('useReverification error handling edge cases', () => {
 });
 
 describe('SolidStart client hydration handoff edge cases', () => {
-  it('renders signed-out state synchronously from window.__clerk_init_state before clerk-js loads', () => {
+  it('renders signed-out state synchronously from the hydration registry before clerk-js loads', () => {
     const { clerkJS } = createFakeClerkJS();
     clerkJS.load.mockImplementation(() => new Promise<void>(() => {}));
 
@@ -235,11 +240,11 @@ describe('SolidStart client hydration handoff edge cases', () => {
       sessionId: null,
       sessionStatus: null
     } as any;
-    window.__clerk_init_state = signedOut;
+    seedClerkHydration(signedOut);
 
     render(() => (
-      <Router
-        root={() => (
+      <Router>
+        {() => (
           <StartClerkProvider Clerk={clerkJS as any}>
             <Show when="signed-in">
               <p>signed-in</p>
@@ -249,21 +254,21 @@ describe('SolidStart client hydration handoff edge cases', () => {
             </Show>
           </StartClerkProvider>
         )}
-      />
+      </Router>
     ));
 
     expect(screen.getByText('signed-out')).toBeTruthy();
     expect(screen.queryByText('signed-in')).toBeNull();
   });
 
-  it('falls back to VITE_CLERK_PUBLISHABLE_KEY when window.__clerk_init_state is absent and lets explicit props win', async () => {
+  it('falls back to VITE_CLERK_PUBLISHABLE_KEY when the hydration registry is absent and lets explicit props win', async () => {
     const { clerkJS } = createFakeClerkJS();
     vi.stubEnv('VITE_CLERK_PUBLISHABLE_KEY', TEST_PUBLISHABLE_KEY);
     vi.stubEnv('VITE_CLERK_TELEMETRY_DEBUG', 'true');
 
     render(() => (
-      <Router
-        root={() => (
+      <Router>
+        {() => (
           <StartClerkProvider
             Clerk={clerkJS as any}
             signInUrl="/custom-sign-in"
@@ -272,7 +277,7 @@ describe('SolidStart client hydration handoff edge cases', () => {
             <p>app</p>
           </StartClerkProvider>
         )}
-      />
+      </Router>
     ));
 
     await vi.waitFor(() => expect(clerkJS.load).toHaveBeenCalled());

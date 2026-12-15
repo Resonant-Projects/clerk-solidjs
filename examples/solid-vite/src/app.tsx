@@ -1,4 +1,4 @@
-import { Route, Router, useNavigate } from "@solidjs/router";
+import { createRouter, intentPreload, useNavigate } from "@solidjs/router";
 import { ClerkProvider } from "@resonant-projects/clerk-solidjs";
 import type { ParentProps } from "solid-js";
 import Home from "./routes/home";
@@ -24,15 +24,18 @@ function Root(props: ParentProps) {
   );
 }
 
+const Router = createRouter({
+  routes: [
+    { path: "/", component: Home },
+    { path: "/protected", component: Protected },
+    { path: "/me", component: Me },
+    { path: "/pricing", component: Pricing },
+    { path: "/sign-in/*rest", component: SignInPage },
+    { path: "/sign-up/*rest", component: SignUpPage },
+  ],
+  preloadLinks: intentPreload(),
+});
+
 export default function App() {
-  return (
-    <Router root={Root}>
-      <Route path="/" component={Home} />
-      <Route path="/protected" component={Protected} />
-      <Route path="/me" component={Me} />
-      <Route path="/pricing" component={Pricing} />
-      <Route path="/sign-in/*rest" component={SignInPage} />
-      <Route path="/sign-up/*rest" component={SignUpPage} />
-    </Router>
-  );
+  return <Router>{(props) => <Root>{props.children}</Root>}</Router>;
 }

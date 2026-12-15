@@ -4,9 +4,10 @@ import type {
   SignedInSessionResource,
   UserResource
 } from '@clerk/shared/types';
-import { cleanup, render, screen } from '@solidjs/testing-library';
-import { createSignal, type JSX, untrack } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createSignal, untrack } from 'solid-js';
 import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from '../../__tests__/helpers/dom';
 
 import * as entry from '../..';
 import { ClerkProvider, ClerkShow, Show } from '../..';

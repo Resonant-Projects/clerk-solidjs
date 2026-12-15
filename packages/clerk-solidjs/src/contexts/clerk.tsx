@@ -1,6 +1,7 @@
 import { getEnvVariable } from '@clerk/shared/getEnvVariable';
 import { isPublishableKey } from '@clerk/shared/keys';
-import { JSX, mergeProps, splitProps, untrack, useContext } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { merge, omit, untrack, useContext } from 'solid-js';
 import { errorThrower } from '../errors/error-thrower';
 import { multipleClerkProvidersError } from '../errors/messages';
 import type { ClerkProviderProps, IsomorphicClerkOptions, Ui } from '../types';
@@ -17,7 +18,7 @@ const publishableKeyFromEnv = () =>
 function ClerkProviderBase<TUi extends Ui = Ui>(
   props: ClerkProviderProps<TUi>
 ): JSX.Element {
-  const [local, rest] = splitProps(props, ['initialState', 'children']);
+  const rest = omit(props, 'initialState', 'children');
 
   // A prop of `undefined` falls back to the env; an empty string does not, so
   // a framework that passes `''` for an unset variable still gets the error.
@@ -40,7 +41,7 @@ function ClerkProviderBase<TUi extends Ui = Ui>(
     }
   });
 
-  const options = mergeProps(rest, {
+  const options = merge(rest, {
     get publishableKey() {
       return publishableKey();
     }
@@ -48,10 +49,10 @@ function ClerkProviderBase<TUi extends Ui = Ui>(
 
   return (
     <ClerkContextProvider
-      initialState={local.initialState}
+      initialState={props.initialState}
       isomorphicClerkOptions={options}
     >
-      {local.children}
+      {props.children}
     </ClerkContextProvider>
   );
 }

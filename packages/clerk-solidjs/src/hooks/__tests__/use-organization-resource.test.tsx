@@ -4,10 +4,10 @@ import type {
   SignedInSessionResource,
   UserResource
 } from '@clerk/shared/types';
-import { cleanup, render } from '@solidjs/testing-library';
 import { expectTypeOf } from 'expect-type';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ClerkProvider, useOrganization } from '../..';
+import { cleanup, render } from '../../__tests__/helpers/dom';
 import {
   createFakeClerkJS,
   TEST_PUBLISHABLE_KEY

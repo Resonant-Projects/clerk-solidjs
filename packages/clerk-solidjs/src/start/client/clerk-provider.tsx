@@ -1,57 +1,50 @@
-import { htmlSafeJson } from '@clerk/shared/htmlSafeJson';
-import { createMemo, JSX, splitProps } from 'solid-js';
-import { getRequestEvent, isServer, useAssets } from 'solid-js/web';
+import type { JSX } from '@solidjs/web';
+import {
+  getHydrationWriter,
+  getRequestEvent,
+  isServer,
+  takeHydrationValue
+} from '@solidjs/web';
+import { createMemo, omit } from 'solid-js';
 import { ClerkProvider as SolidClerkProvider } from '../../contexts/clerk';
 import type { ClerkState, SolidStartClerkProviderProps } from './types';
 import { useAwaitableNavigate } from './use-awaitable-navigate';
 import { mergeWithPublicEnvs, pickFromClerkInitState } from './utils';
 
-declare global {
-  interface Window {
-    __clerk_init_state?: ClerkState;
-  }
-}
+const CLERK_HYDRATION_KEY = '@resonant-projects/clerk-solidjs:initial-state';
 
-/** Identifies SolidStart apps to Clerk, as `@clerk/tanstack-react-start` does. */
 const SDK_METADATA = {
   name: `${PACKAGE_NAME}/start`,
   version: PACKAGE_VERSION,
   environment: process.env.NODE_ENV
 };
 
-/**
- * Reads the Clerk state `clerkMiddleware` resolved for this request. On the
- * server it comes from the request event; in the browser, from the script the
- * server rendered into `<head>`, so the first client render already knows
- * whether the user is signed in and hydrates without a mismatch.
- */
+/** Reads the request state for SSR and hydrates the same state in the browser. */
 const readClerkInitState = (): ClerkState | undefined => {
   if (isServer) {
-    return getRequestEvent()?.locals.clerkInitialState as
+    const state = getRequestEvent()?.locals.clerkInitialState as
       ClerkState | undefined;
+    if (state) {
+      // Clerk auth objects have methods. Keep the same JSON data sent by
+      // the v4 provider so Solid's serializer never receives a function.
+      getHydrationWriter()?.write(
+        CLERK_HYDRATION_KEY,
+        JSON.parse(JSON.stringify(state))
+      );
+    }
+    return state;
   }
-  return window.__clerk_init_state;
+  const entry = takeHydrationValue<ClerkState>(CLERK_HYDRATION_KEY);
+  return entry?.status === 'resolved' ? entry.value : undefined;
 };
 
 export function ClerkProvider(
   props: SolidStartClerkProviderProps
 ): JSX.Element {
-  const [local, providerProps] = splitProps(props, ['children']);
+  const providerProps = omit(props, 'children');
   const awaitableNavigate = useAwaitableNavigate();
 
   const clerkInitState = readClerkInitState();
-
-  if (isServer && clerkInitState) {
-    const nonce = (getRequestEvent() as { nonce?: string } | undefined)?.nonce;
-    useAssets(() => (
-      <script
-        nonce={nonce}
-        // Text children would be HTML-escaped, which corrupts script source.
-        // eslint-disable-next-line solid/no-innerhtml -- htmlSafeJson escapes the state for a script element.
-        innerHTML={`window.__clerk_init_state = ${htmlSafeJson(clerkInitState)};`}
-      />
-    ));
-  }
 
   const { clerkSsrState, ...initStateProps } = pickFromClerkInitState(
     clerkInitState?.__internal_clerk_state
@@ -85,7 +78,7 @@ export function ClerkProvider(
       }
       {...mergedProps()}
     >
-      {local.children}
+      {props.children}
     </SolidClerkProvider>
   );
 }

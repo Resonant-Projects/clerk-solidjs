@@ -6,18 +6,17 @@ import type {
   LoadedClerk,
   Resources
 } from '@clerk/shared/types';
+import type { JSX, JSX as WebJSX } from '@solidjs/web';
+import { isServer } from '@solidjs/web';
 import {
   Accessor,
   createEffect,
   createMemo,
   createSignal,
-  JSX,
-  JSXElement,
-  on,
   onCleanup,
+  onSettled,
   untrack
 } from 'solid-js';
-import { isServer } from 'solid-js/web';
 import { IsomorphicClerk } from '../isomorphic-clerk';
 import { clearAuthenticatedQueries } from '../query/clerk-query-client';
 import type { IsomorphicClerkOptions } from '../types';
@@ -32,7 +31,7 @@ import { UserContextProvider } from './user';
 type ClerkContextProvider = {
   isomorphicClerkOptions: IsomorphicClerkOptions;
   initialState: InitialState | undefined;
-  children: JSXElement;
+  children: WebJSX.Element;
 };
 
 export function ClerkContextProvider(props: ClerkContextProvider): JSX.Element {
@@ -48,10 +47,9 @@ export function ClerkContextProvider(props: ClerkContextProvider): JSX.Element {
     user: clerk().user,
     organization: clerk().organization
   });
-  createEffect(() => {
-    const fn = clerk().addListener((e) => setState({ ...e }));
-    onCleanup(fn);
-  });
+  onSettled(() =>
+    clerk().addListener((resources) => setState({ ...resources }))
+  );
 
   const derivedState = createMemo(() =>
     deriveState(clerkLoaded(), state(), props.initialState)
@@ -64,16 +62,14 @@ export function ClerkContextProvider(props: ClerkContextProvider): JSX.Element {
   // across `undefined`.
   let lastKnownUserId: string | null | undefined;
   createEffect(
-    on(
-      () => derivedState().userId,
-      (userId) => {
-        if (userId === undefined) return;
-        if (typeof lastKnownUserId === 'string' && userId === null) {
-          clearAuthenticatedQueries();
-        }
-        lastKnownUserId = userId;
+    () => derivedState().userId,
+    (userId) => {
+      if (userId === undefined) return;
+      if (typeof lastKnownUserId === 'string' && userId === null) {
+        clearAuthenticatedQueries();
       }
-    )
+      lastKnownUserId = userId;
+    }
   );
 
   // Reading `status()` makes anything that calls `useClerk()()` re-run when
@@ -95,7 +91,7 @@ export function ClerkContextProvider(props: ClerkContextProvider): JSX.Element {
     <IsomorphicClerkContextProvider
       clerk={clerkCtx as unknown as Accessor<LoadedClerk>}
     >
-      <ClerkLoadStateContext.Provider value={{ status, loaded: clerkLoaded }}>
+      <ClerkLoadStateContext value={{ status, loaded: clerkLoaded }}>
         <ClientContextProvider client={client}>
           <SessionContextProvider session={session}>
             <OrganizationContextProvider organization={organization}>
@@ -107,7 +103,7 @@ export function ClerkContextProvider(props: ClerkContextProvider): JSX.Element {
             </OrganizationContextProvider>
           </SessionContextProvider>
         </ClientContextProvider>
-      </ClerkLoadStateContext.Provider>
+      </ClerkLoadStateContext>
     </IsomorphicClerkContextProvider>
   );
 }
@@ -124,37 +120,33 @@ const useLoadedIsomorphicClerk = (
   const [status, setStatus] = createSignal<ClerkStatus>(instance.status);
   if (!isServer) {
     const onStatus = (next: ClerkStatus) => setStatus(next);
-    instance.on('status', onStatus, { notify: true });
-    onCleanup(() => instance.off('status', onStatus));
+    onSettled(() => {
+      instance.on('status', onStatus, { notify: true });
+      return () => instance.off('status', onStatus);
+    });
   }
   const loaded = createMemo(
     () => status() === 'ready' || status() === 'degraded'
   );
 
   createEffect(
-    on(
-      () => options().appearance,
-      (appearance) => {
-        void isomorphicClerk().__internal_updateProps({
-          appearance
-        });
-      }
-      // Not deferred: with a Clerk instance that has already loaded (passed
-      // in, or reused after a remount), load() never sends the initial value.
-    )
+    () => options().appearance,
+    (appearance) => {
+      void isomorphicClerk().__internal_updateProps({
+        appearance
+      });
+    }
   );
 
   createEffect(
-    on(
-      () => options().localization,
-      (localization) => {
-        void isomorphicClerk().__internal_updateProps({
-          options: {
-            localization
-          }
-        });
-      }
-    )
+    () => options().localization,
+    (localization) => {
+      void isomorphicClerk().__internal_updateProps({
+        options: {
+          localization
+        }
+      });
+    }
   );
 
   onCleanup(() => {

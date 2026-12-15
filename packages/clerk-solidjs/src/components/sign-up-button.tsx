@@ -1,5 +1,5 @@
 import type { SignUpProps } from '@clerk/shared/types';
-import { splitProps } from 'solid-js';
+import { omit } from 'solid-js';
 import { usePortalRoot } from '../contexts/portal';
 import type { SignUpButtonProps, WithClerkProp } from '../types';
 import { ClerkButton } from '../utils';
@@ -12,48 +12,49 @@ import { withClerk } from './with-clerk';
  */
 export const SignUpButton = withClerk(
   (props: WithClerkProp<SignUpButtonProps>) => {
-    const [local, clerkProps, rest] = splitProps(
-      props as WithClerkProp<SignUpButtonProps> & {
-        appearance?: SignUpProps['appearance'];
-      },
-      ['children', 'onClick'],
-      [
-        'clerk',
-        'mode',
-        'appearance',
-        'unsafeMetadata',
-        'fallbackRedirectUrl',
-        'forceRedirectUrl',
-        'signInFallbackRedirectUrl',
-        'signInForceRedirectUrl',
-        'initialValues',
-        'oauthFlow'
-      ]
+    const buttonProps = props as WithClerkProp<SignUpButtonProps> & {
+      appearance?: SignUpProps['appearance'];
+    };
+
+    const rest = omit(
+      buttonProps,
+      'children',
+      'onClick',
+      'clerk',
+      'mode',
+      'appearance',
+      'unsafeMetadata',
+      'fallbackRedirectUrl',
+      'forceRedirectUrl',
+      'signInFallbackRedirectUrl',
+      'signInForceRedirectUrl',
+      'initialValues',
+      'oauthFlow'
     );
     // Modals open in an UNSAFE_PortalProvider's container, if any.
     const getContainer = usePortalRoot();
 
     const signUp = () => {
       const opts: SignUpProps = {
-        fallbackRedirectUrl: clerkProps.fallbackRedirectUrl,
-        forceRedirectUrl: clerkProps.forceRedirectUrl,
-        signInFallbackRedirectUrl: clerkProps.signInFallbackRedirectUrl,
-        signInForceRedirectUrl: clerkProps.signInForceRedirectUrl,
-        initialValues: clerkProps.initialValues,
-        oauthFlow: clerkProps.oauthFlow
+        fallbackRedirectUrl: buttonProps.fallbackRedirectUrl,
+        forceRedirectUrl: buttonProps.forceRedirectUrl,
+        signInFallbackRedirectUrl: buttonProps.signInFallbackRedirectUrl,
+        signInForceRedirectUrl: buttonProps.signInForceRedirectUrl,
+        initialValues: buttonProps.initialValues,
+        oauthFlow: buttonProps.oauthFlow
       };
-      if (clerkProps.mode === 'modal') {
-        return clerkProps.clerk().openSignUp({
+      if (buttonProps.mode === 'modal') {
+        return buttonProps.clerk().openSignUp({
           ...opts,
-          appearance: clerkProps.appearance,
-          unsafeMetadata: clerkProps.unsafeMetadata,
+          appearance: buttonProps.appearance,
+          unsafeMetadata: buttonProps.unsafeMetadata,
           getContainer
         });
       }
-      return clerkProps.clerk().redirectToSignUp({
+      return buttonProps.clerk().redirectToSignUp({
         ...opts,
-        signUpFallbackRedirectUrl: clerkProps.fallbackRedirectUrl,
-        signUpForceRedirectUrl: clerkProps.forceRedirectUrl
+        signUpFallbackRedirectUrl: buttonProps.fallbackRedirectUrl,
+        signUpForceRedirectUrl: buttonProps.forceRedirectUrl
       });
     };
 
@@ -62,10 +63,10 @@ export const SignUpButton = withClerk(
         name="SignUpButton"
         defaultText="Sign up"
         attributes={rest}
-        onClick={local.onClick}
+        onClick={buttonProps.onClick}
         action={signUp}
       >
-        {local.children}
+        {buttonProps.children}
       </ClerkButton>
     );
   },

@@ -1,5 +1,6 @@
 import type { SetActiveNavigate } from '@clerk/shared/types';
-import { createEffect, JSX, on, untrack } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createEffect, untrack } from 'solid-js';
 import { useClerkLoadState } from '../contexts/clerk-status';
 import { useIsomorphicClerkContext } from '../contexts/isomorphic-clerk';
 import { useSignIn, useSignUp } from '../hooks/use-clerk-signal';
@@ -261,32 +262,30 @@ export function HandleSSOCallback(props: HandleSSOCallbackProps): JSX.Element {
     }
   };
 
-  createEffect(
-    on(loaded, (isLoaded) => {
-      if (!isLoaded || hasRun) return;
-      // Once, even if the page renders again while the session activates.
-      hasRun = true;
-      const intent = new URLSearchParams(window.location.search).get('intent');
-      const flow =
-        intent === 'signIn' || intent === 'signUp' ? intent : undefined;
-      // Anything else that throws, such as finalize() without a created
-      // session, also goes back to the step's flow to try again instead of
-      // leaving an unhandled rejection; so does a navigation that throws.
-      run(flow).catch((error: unknown) => {
-        const failed = step ?? flow ?? 'signIn';
-        // After a handoff, only the app's navigation callback can throw.
-        report(handedOff ? 'navigation' : 'unexpected', failed, error);
-        // An async navigation callback can reject instead of throwing.
-        const failedNavigation = (navigationError: unknown) =>
-          report('navigation', failed, navigationError);
-        try {
-          void Promise.resolve(retry(failed)).catch(failedNavigation);
-        } catch (navigationError) {
-          failedNavigation(navigationError);
-        }
-      });
-    })
-  );
+  createEffect(loaded, (isLoaded) => {
+    if (!isLoaded || hasRun) return;
+    // Once, even if the page renders again while the session activates.
+    hasRun = true;
+    const intent = new URLSearchParams(window.location.search).get('intent');
+    const flow =
+      intent === 'signIn' || intent === 'signUp' ? intent : undefined;
+    // Anything else that throws, such as finalize() without a created
+    // session, also goes back to the step's flow to try again instead of
+    // leaving an unhandled rejection; so does a navigation that throws.
+    run(flow).catch((error: unknown) => {
+      const failed = step ?? flow ?? 'signIn';
+      // After a handoff, only the app's navigation callback can throw.
+      report(handedOff ? 'navigation' : 'unexpected', failed, error);
+      // An async navigation callback can reject instead of throwing.
+      const failedNavigation = (navigationError: unknown) =>
+        report('navigation', failed, navigationError);
+      try {
+        void Promise.resolve(retry(failed)).catch(failedNavigation);
+      } catch (navigationError) {
+        failedNavigation(navigationError);
+      }
+    });
+  });
 
   return (
     <div>

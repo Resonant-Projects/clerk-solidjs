@@ -1,13 +1,14 @@
 import {
-  createMemoryHistory,
-  MemoryRouter,
-  Route,
+  createRouter,
+  memoryHistory,
+  type RouteDefinition,
   useLocation
 } from '@solidjs/router';
-import { cleanup, render, screen } from '@solidjs/testing-library';
-import { createResource, type JSX, Suspense } from 'solid-js';
+import type { JSX } from '@solidjs/web';
+import { createMemo, Loading } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SignIn, UserProfile } from '..';
+import { cleanup, render, screen } from '../../../__tests__/helpers/dom';
 import {
   createFakeClerkJS,
   TEST_PUBLISHABLE_KEY
@@ -32,19 +33,19 @@ describe('useAwaitableNavigate', () => {
       return <p>home</p>;
     };
     const Slow = () => {
-      const [data] = createResource(() => slowData);
+      const data = createMemo(() => slowData);
       return <p>{data()}</p>;
     };
 
-    const history = createMemoryHistory();
+    const Router = createRouter({
+      history: memoryHistory(),
+      routes: [
+        { path: '/', component: Home },
+        { path: '/slow', component: Slow }
+      ]
+    });
     render(() => (
-      <MemoryRouter
-        history={history}
-        root={(props) => <Suspense>{props.children}</Suspense>}
-      >
-        <Route path="/" component={Home} />
-        <Route path="/slow" component={Slow} />
-      </MemoryRouter>
+      <Router>{(props) => <Loading>{props.children}</Loading>}</Router>
     ));
     expect(screen.getByText('home')).toBeTruthy();
 
@@ -66,11 +67,11 @@ describe('useAwaitableNavigate', () => {
       navigate = useAwaitableNavigate();
       return <p>{useLocation().pathname}</p>;
     };
-    render(() => (
-      <MemoryRouter>
-        <Route path="/" component={Home} />
-      </MemoryRouter>
-    ));
+    const Router = createRouter({
+      history: memoryHistory(),
+      routes: [{ path: '/', component: Home }]
+    });
+    render(() => <Router />);
 
     await expect(navigate('/')).resolves.toBeUndefined();
   });
@@ -83,12 +84,13 @@ describe('SolidStart routing wrappers', () => {
       mountUserProfile: vi.fn(),
       unmountUserProfile: vi.fn()
     });
-    const history = createMemoryHistory();
-    history.set({ value: url });
+    const Router = createRouter({
+      history: memoryHistory(url),
+      routes: [{ path: route, component: ui }]
+    });
     render(() => (
-      <MemoryRouter
-        history={history}
-        root={(props) => (
+      <Router>
+        {(props) => (
           <RootClerkProvider
             publishableKey={TEST_PUBLISHABLE_KEY}
             Clerk={clerkJS as any}
@@ -96,9 +98,7 @@ describe('SolidStart routing wrappers', () => {
             {props.children}
           </RootClerkProvider>
         )}
-      >
-        <Route path={route} component={ui} />
-      </MemoryRouter>
+      </Router>
     ));
     return clerkJS;
   };
@@ -141,18 +141,17 @@ describe('SolidStart routing wrappers', () => {
   });
 
   /** Renders the routes, and returns the fake and a way to navigate. */
-  const renderRoutes = (url: string, routes: () => JSX.Element) => {
+  const renderRoutes = (url: string, routes: RouteDefinition[]) => {
     const { clerkJS } = createFakeClerkJS();
     Object.assign(clerkJS, {
       mountUserProfile: vi.fn(),
       unmountUserProfile: vi.fn()
     });
-    const history = createMemoryHistory();
-    history.set({ value: url });
+    const history = memoryHistory(url);
+    const Router = createRouter({ history, routes });
     render(() => (
-      <MemoryRouter
-        history={history}
-        root={(props) => (
+      <Router>
+        {(props) => (
           <RootClerkProvider
             publishableKey={TEST_PUBLISHABLE_KEY}
             Clerk={clerkJS as any}
@@ -160,9 +159,7 @@ describe('SolidStart routing wrappers', () => {
             {props.children}
           </RootClerkProvider>
         )}
-      >
-        {routes()}
-      </MemoryRouter>
+      </Router>
     ));
     return { clerkJS, go: (to: string) => history.set({ value: to }) };
   };
@@ -176,12 +173,9 @@ describe('SolidStart routing wrappers', () => {
   ];
 
   it("follow the route's parameters, which change without a remount", async () => {
-    const { clerkJS, go } = renderRoutes('/orgs/acme/profile/security', () => (
-      <Route
-        path="/orgs/:slug/profile/*rest"
-        component={() => <UserProfile />}
-      />
-    ));
+    const { clerkJS, go } = renderRoutes('/orgs/acme/profile/security', [
+      { path: '/orgs/:slug/profile/*rest', component: () => <UserProfile /> }
+    ]);
     await vi.waitFor(() =>
       expect((clerkJS as any).mountUserProfile).toHaveBeenCalled()
     );
@@ -203,11 +197,13 @@ describe('SolidStart routing wrappers', () => {
         {props.children}
       </>
     );
-    const { clerkJS } = renderRoutes('/account/security', () => (
-      <Route path="/account" component={Account}>
-        <Route path="/security" component={() => <p>security</p>} />
-      </Route>
-    ));
+    const { clerkJS } = renderRoutes('/account/security', [
+      {
+        path: '/account',
+        component: Account,
+        children: [{ path: '/security', component: () => <p>security</p> }]
+      }
+    ]);
 
     await vi.waitFor(() =>
       expect((clerkJS as any).mountUserProfile).toHaveBeenCalled()
@@ -218,12 +214,10 @@ describe('SolidStart routing wrappers', () => {
   });
 
   it('keep their path while the router moves on to another route', async () => {
-    const { clerkJS, go } = renderRoutes('/sign-in/factor-one', () => (
-      <>
-        <Route path="/sign-in/*rest" component={() => <SignIn />} />
-        <Route path="/elsewhere" component={() => <p>elsewhere</p>} />
-      </>
-    ));
+    const { clerkJS, go } = renderRoutes('/sign-in/factor-one', [
+      { path: '/sign-in/*rest', component: () => <SignIn /> },
+      { path: '/elsewhere', component: () => <p>elsewhere</p> }
+    ]);
     await vi.waitFor(() => expect(clerkJS.mountSignIn).toHaveBeenCalled());
 
     go('/elsewhere');
@@ -238,27 +232,29 @@ describe('SolidStart routing wrappers', () => {
       release = () => resolve('slow data');
     });
     const Slow = () => {
-      const [data] = createResource(() => slowData);
+      const data = createMemo(() => slowData);
       return <p>{data()}</p>;
     };
     const { clerkJS } = createFakeClerkJS();
-    const history = createMemoryHistory();
-    history.set({ value: '/sign-in/factor-one' });
+    const history = memoryHistory('/sign-in/factor-one');
+    const Router = createRouter({
+      history,
+      routes: [
+        { path: '/sign-in/*rest', component: () => <SignIn /> },
+        { path: '/slow', component: Slow }
+      ]
+    });
     render(() => (
-      <MemoryRouter
-        history={history}
-        root={(props) => (
+      <Router>
+        {(props) => (
           <RootClerkProvider
             publishableKey={TEST_PUBLISHABLE_KEY}
             Clerk={clerkJS as any}
           >
-            <Suspense>{props.children}</Suspense>
+            <Loading>{props.children}</Loading>
           </RootClerkProvider>
         )}
-      >
-        <Route path="/sign-in/*rest" component={() => <SignIn />} />
-        <Route path="/slow" component={Slow} />
-      </MemoryRouter>
+      </Router>
     ));
     await vi.waitFor(() => expect(clerkJS.mountSignIn).toHaveBeenCalled());
 
@@ -274,14 +270,18 @@ describe('SolidStart routing wrappers', () => {
     const Account = (props: { children?: JSX.Element }) => (
       <>{props.children}</>
     );
-    const { clerkJS, go } = renderRoutes('/account', () => (
-      <Route path="/account" component={Account}>
-        <Route
-          path={['/*rest', '/:slug/profile/*rest']}
-          component={() => <UserProfile />}
-        />
-      </Route>
-    ));
+    const { clerkJS, go } = renderRoutes('/account', [
+      {
+        path: '/account',
+        component: Account,
+        children: [
+          {
+            path: ['/*rest', '/:slug/profile/*rest'],
+            component: () => <UserProfile />
+          }
+        ]
+      }
+    ]);
     await vi.waitFor(() =>
       expect((clerkJS as any).mountUserProfile).toHaveBeenCalled()
     );

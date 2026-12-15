@@ -4,15 +4,13 @@ import type {
   CheckoutFlowResource,
   ForPayerType
 } from '@clerk/shared/types';
+import type { JSX } from '@solidjs/web';
 import {
   Accessor,
   createContext,
   createEffect,
   createMemo,
   createSignal,
-  JSX,
-  on,
-  onCleanup,
   Show,
   untrack,
   useContext
@@ -98,7 +96,9 @@ type PaymentElementContextValue = {
   setReady: (ready: boolean) => void;
 };
 
-const PaymentElementContext = createContext<PaymentElementContextValue>();
+const PaymentElementContext = createContext<PaymentElementContextValue | null>(
+  null
+);
 
 /**
  * The options in `next` that differ from `previous`, or `undefined` if none
@@ -244,17 +244,16 @@ export const PaymentElementProvider = (
   const stripe = () => stripeElements()?.stripe;
   const elements = () => stripeElements()?.elements;
   createEffect(
-    on(
-      () => props.stripeAppearance,
-      (variables) => untrack(elements)?.update({ appearance: { variables } }),
-      { defer: true }
-    )
+    () => props.stripeAppearance,
+    (variables) => {
+      untrack(elements)?.update({ appearance: { variables } });
+    },
+    { defer: true }
   );
 
   const [isReady, setReady] = createSignal(false);
-  createEffect(() => {
-    // A new form is not ready until Stripe says so.
-    elements();
+  // A new form is not ready until Stripe says so.
+  createEffect(elements, () => {
     setReady(false);
   });
 
@@ -269,7 +268,7 @@ export const PaymentElementProvider = (
   };
 
   return (
-    <PaymentElementContext.Provider
+    <PaymentElementContext
       value={{
         props,
         stripe,
@@ -281,7 +280,7 @@ export const PaymentElementProvider = (
       }}
     >
       {props.children}
-    </PaymentElementContext.Provider>
+    </PaymentElementContext>
   );
 };
 
@@ -329,30 +328,32 @@ export const PaymentElement = (props: {
   // One payment element per Elements. Later option changes go through
   // update(), as in Stripe's React binding: destroying the element would
   // discard what the user has typed.
-  createEffect(() => {
-    const elements = context.elements();
+  const [mounted, setMounted] =
+    createSignal<ReturnType<StripeElements['create']>>();
+  let current: Record<string, unknown>;
+  createEffect(context.elements, (elements) => {
     if (!elements || !node) return;
-    let current = untrack(options);
+    current = untrack(options);
     const element = elements.create('payment', current);
     element.on('ready', () => context.setReady(true));
     element.mount(node);
-    createEffect(
-      on(
-        options,
-        (next) => {
-          const updates = changedOptions(next, current);
-          current = next;
-          if (updates) element.update(updates);
-        },
-        { defer: true }
-      )
-    );
-    onCleanup(() => {
+    setMounted(element);
+    return () => {
+      setMounted(undefined);
       element.destroy();
       // A destroyed form is not ready, nor its replacement until Stripe says.
       context.setReady(false);
-    });
+    };
   });
+  createEffect(
+    () => [mounted(), options()] as const,
+    ([element, next]) => {
+      if (!element) return;
+      const updates = changedOptions(next, current);
+      current = next;
+      if (updates) element.update(updates);
+    }
+  );
 
   return (
     <>

@@ -1,4 +1,3 @@
-import type { RequestMiddleware } from '@solidjs/start/middleware';
 import { expectTypeOf } from 'expect-type';
 import { generateKeyPairSync, sign } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
@@ -7,6 +6,7 @@ import { verifyToken } from '../index';
 import { CLERK_LOCALS, clerkLocals } from '../locals';
 import { clerkMiddleware } from '../middleware';
 import type { SessionAuthObjectWithRedirect } from '../types';
+import { requestEvent } from './request';
 
 const { privateKey, publicKey } = generateKeyPairSync('rsa', {
   modulusLength: 2048
@@ -46,18 +46,14 @@ const sessionToken = (
 };
 
 const authenticate = async (token: string, verificationKey = jwtKey) => {
-  const event = {
-    request: new Request('https://app.example.com/api/me', {
-      headers: { authorization: `Bearer ${token}` }
-    }),
-    response: { headers: new Headers() },
-    locals: {}
-  } as Parameters<RequestMiddleware>[0];
+  const event = requestEvent('https://app.example.com/api/me', {
+    headers: { authorization: `Bearer ${token}` }
+  });
   await clerkMiddleware({
     publishableKey: TEST_PUBLISHABLE_KEY,
     secretKey: 'sk_test_fake',
     jwtKey: verificationKey
-  })(event);
+  })(event, async () => new Response());
   return event;
 };
 

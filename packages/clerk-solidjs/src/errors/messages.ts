@@ -64,4 +64,4 @@ export const authCalledOutsideRequest =
   'auth() was called outside a request. Call it on the server: inside a "use server" function or query, an API route, or middleware that runs after clerkMiddleware().';
 
 export const clerkMiddlewareNotConfigured =
-  'auth() needs clerkMiddleware(). Add it to your middleware, for example `export default createMiddleware([clerkMiddleware()])` in src/middleware.ts, and set `middleware: "./src/middleware.ts"` in your SolidStart config.';
+  'auth() needs clerkMiddleware(). Add it to your middleware, for example `export default clerkMiddleware()` in src/middleware.ts, and set `middleware: "./src/middleware.ts"` under the Vite plugin\'s start option.';

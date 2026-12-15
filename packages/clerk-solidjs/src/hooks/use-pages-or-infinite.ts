@@ -11,7 +11,6 @@ import {
   createEffect,
   createMemo,
   createSignal,
-  on,
   untrack
 } from 'solid-js';
 import { getClerkQueryClient } from '../query/clerk-query-client';
@@ -168,7 +167,6 @@ export function usePagesOrInfinite<Args, Data>(
         }
       ] as const;
     },
-    undefined,
     { equals: sameKey }
   );
 
@@ -183,7 +181,6 @@ export function usePagesOrInfinite<Args, Data>(
         untracked
       ] as const;
     },
-    undefined,
     { equals: sameKey }
   );
 
@@ -236,28 +233,26 @@ export function usePagesOrInfinite<Args, Data>(
   // Clear this list's cached pages when its owner signs out, as
   // @clerk/shared's useClearQueriesOnSignOut does.
   createEffect(
-    on(
-      () => params().config.isSignedIn === false,
-      (isSignedOut, wasSignedOut) => {
-        const { keys } = untrack(params);
-        if (!client || !keys.authenticated) return;
-        if (wasSignedOut === false && isSignedOut) {
-          const stableKeys: readonly string[] = withInfiniteKey(keys.stableKey);
-          client.removeQueries({
-            predicate: (query) => {
-              const [stableKey, authenticated] = query.queryKey;
-              return (
-                authenticated === true &&
-                typeof stableKey === 'string' &&
-                stableKeys.includes(stableKey)
-              );
-            }
-          });
-          setPaginatedPage(initialPage);
-          queueMicrotask(bumpCacheVersion);
-        }
+    () => params().config.isSignedIn === false,
+    (isSignedOut, wasSignedOut) => {
+      const { keys } = untrack(params);
+      if (!client || !keys.authenticated) return;
+      if (wasSignedOut === false && isSignedOut) {
+        const stableKeys: readonly string[] = withInfiniteKey(keys.stableKey);
+        client.removeQueries({
+          predicate: (query) => {
+            const [stableKey, authenticated] = query.queryKey;
+            return (
+              authenticated === true &&
+              typeof stableKey === 'string' &&
+              stableKeys.includes(stableKey)
+            );
+          }
+        });
+        setPaginatedPage(initialPage);
+        queueMicrotask(bumpCacheVersion);
       }
-    )
+    }
   );
 
   // Data, count and page come from one source so they always agree.

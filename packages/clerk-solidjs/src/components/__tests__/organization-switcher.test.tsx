@@ -1,5 +1,5 @@
+import type { ComponentProps } from '@solidjs/web';
 import { expectTypeOf } from 'expect-type';
-import { ComponentProps } from 'solid-js';
 import { describe, test } from 'vitest';
 import type { OrganizationSwitcher } from '..';
 

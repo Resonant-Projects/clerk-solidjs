@@ -2,17 +2,14 @@ import type {
   __experimental_CheckoutOptions,
   CheckoutSignalValue
 } from '@clerk/shared/types';
+import type { JSX } from '@solidjs/web';
 import {
   Accessor,
-  createComputed,
   createContext,
   createEffect,
   createMemo,
   createSignal,
-  JSX,
-  on,
-  onCleanup,
-  splitProps,
+  omit,
   untrack,
   useContext
 } from 'solid-js';
@@ -25,17 +22,19 @@ import { useUser } from '../use-user';
 
 export type UseCheckoutOptions = __experimental_CheckoutOptions;
 
-const CheckoutContext = createContext<Accessor<UseCheckoutOptions>>();
+const CheckoutContext = createContext<Accessor<UseCheckoutOptions> | null>(
+  null
+);
 
 /** Supplies `useCheckout()`'s options to the components inside it. */
 export const CheckoutProvider = (
   props: UseCheckoutOptions & { children?: JSX.Element }
 ): JSX.Element => {
-  const [local, options] = splitProps(props, ['children']);
+  const options = omit(props, 'children');
   return (
-    <CheckoutContext.Provider value={() => ({ ...options })}>
-      {local.children}
-    </CheckoutContext.Provider>
+    <CheckoutContext value={() => ({ ...options })}>
+      {props.children}
+    </CheckoutContext>
   );
 };
 
@@ -64,7 +63,7 @@ export const useCheckout = (
   const organization = useOrganizationContext();
 
   // Kept current, so a later sign-out or org switch reaches an ErrorBoundary.
-  createComputed(() => {
+  const guard = createMemo(() => {
     if (!isLoaded()) return;
     if (user() === null) {
       throw new Error(
@@ -97,6 +96,7 @@ export const useCheckout = (
   };
 
   const [value, setValue] = createSignal(read(), { equals: false });
+  createEffect(guard, () => {});
 
   // A new checkout when the options, the user or the organization change.
   const key = createMemo(() =>
@@ -104,15 +104,16 @@ export const useCheckout = (
   );
 
   createEffect(
-    on([loaded, key], ([isLoaded]) => {
+    () => [loaded(), key()] as const,
+    ([isLoaded]) => {
       setValue(() => read());
       if (!isLoaded) return;
       const dispose = instance.__internal_state.__internal_effect(() => {
         const next = read();
         setValue(() => next);
       });
-      onCleanup(dispose);
-    })
+      return dispose;
+    }
   );
 
   return {
@@ -121,6 +122,7 @@ export const useCheckout = (
     // eslint-disable-next-line solid/reactivity -- liveView reads lazily, in the reader's scope.
     errors: liveView(() => value().errors),
     get fetchStatus() {
+      guard();
       return value().fetchStatus;
     }
   };
