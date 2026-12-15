@@ -201,6 +201,18 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
     }
   }
 
+  /** The Clerk instance the app passed, or a new one from its constructor. */
+  #instantiate(clerk: NonNullable<ClerkProp>) {
+    return isConstructor<
+      BrowserClerkConstructor | HeadlessBrowserClerkConstructor
+    >(clerk)
+      ? new clerk(this.#publishableKey, {
+          proxyUrl: this.proxyUrl,
+          domain: this.domain
+        })
+      : clerk;
+  }
+
   /**
    * Loads the Clerk instance or constructor the app passed, in any runtime,
    * for `experimental: { runtimeEnvironment: 'headless' }`: no script, no UI
@@ -210,14 +222,7 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
   async #loadHeadlessClerk(): Promise<void> {
     try {
       // Inside the try: a constructor that throws is a failed load too.
-      const clerk = isConstructor<
-        BrowserClerkConstructor | HeadlessBrowserClerkConstructor
-      >(this.Clerk)
-        ? new this.Clerk(this.#publishableKey, {
-            proxyUrl: this.proxyUrl,
-            domain: this.domain
-          })
-        : this.Clerk;
+      const clerk = this.Clerk && this.#instantiate(this.Clerk);
 
       if (!clerk) {
         this.#eventBus.emit(clerkEvents.Status, 'error');
@@ -320,13 +325,11 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
       if (clerk.loaded) {
         return this.hydrateClerkJS(clerk);
       }
-      return;
     } catch (err) {
       this.#eventBus.emit(clerkEvents.Status, 'error');
       // loadClerkJS runs fire-and-forget from the constructor, so rethrowing
       // would only surface as an unhandled rejection. Log it like @clerk/react.
       console.error(err instanceof Error ? err.stack || err.message : err);
-      return;
     }
   }
 
@@ -347,14 +350,7 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
     }
 
     if (this.Clerk && !this.options.__internal_clerkJSUrl) {
-      globalThis.Clerk = isConstructor<
-        BrowserClerkConstructor | HeadlessBrowserClerkConstructor
-      >(this.Clerk)
-        ? new this.Clerk(this.#publishableKey, {
-            proxyUrl: this.proxyUrl,
-            domain: this.domain
-          })
-        : this.Clerk;
+      globalThis.Clerk = this.#instantiate(this.Clerk);
     }
 
     if (!globalThis.Clerk) {
