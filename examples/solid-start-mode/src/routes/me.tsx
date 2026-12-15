@@ -1,9 +1,8 @@
-import { ClerkShow, OrganizationSwitcher } from "@resonant-projects/clerk-solidjs";
+import { ClerkLoaded, ClerkShow, OrganizationSwitcher } from "@resonant-projects/clerk-solidjs";
 import { auth } from "@resonant-projects/clerk-solidjs/start/server";
-import { createMemo, Loading } from "solid-js";
+import { createMemo, createSignal, Loading } from "solid-js";
 
-async function getAuthState() {
-  "use server";
+function readAuthState() {
   const identity = auth();
   if (!identity.isAuthenticated) throw identity.redirectToSignIn();
   return {
@@ -14,8 +13,20 @@ async function getAuthState() {
   };
 }
 
+async function getAuthState() {
+  "use server";
+  return readAuthState();
+}
+
+async function refreshAuthState() {
+  "use server";
+  return readAuthState();
+}
+
 function Details() {
-  const identity = createMemo(() => getAuthState());
+  const snapshot = createMemo(() => getAuthState());
+  const [refreshed, setRefreshed] = createSignal<ReturnType<typeof readAuthState>>();
+  const identity = () => refreshed() ?? snapshot();
   return (
     <>
       <p>Welcome! Your ID is <span data-testid="userId">{identity().userId}</span>!</p>
@@ -27,6 +38,9 @@ function Details() {
         <dt>Organization slug</dt>
         <dd data-testid="orgSlug">{identity().orgSlug}</dd>
       </dl>
+      <ClerkLoaded>
+        <button onClick={async () => setRefreshed(await refreshAuthState())}>Refresh auth</button>
+      </ClerkLoaded>
       <OrganizationSwitcher fallback={<span>Loading organizations...</span>} />
     </>
   );

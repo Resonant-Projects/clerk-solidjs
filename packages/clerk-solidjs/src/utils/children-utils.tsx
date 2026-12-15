@@ -137,24 +137,28 @@ export const ClerkButton = (props: {
 
   if (!isServer) {
     delegateEvents(['click']);
-    createEffect(child, (element) => {
-      if (!(element instanceof Element)) return;
-      if (__DEV__) {
-        const ignored = Object.keys(props.attributes).filter(
-          (name) => name !== 'disabled'
-        );
-        if (ignored.length) {
-          console.warn(
-            `${PACKAGE_NAME}: <${props.name}> sets ${ignored.join(', ')} only on its default button. With your own element as the child, set them on that element.`
+    createEffect(
+      child,
+      (element) => {
+        if (!(element instanceof Element)) return;
+        if (__DEV__) {
+          const ignored = Object.keys(props.attributes).filter(
+            (name) => name !== 'disabled'
           );
+          if (ignored.length) {
+            console.warn(
+              `${PACKAGE_NAME}: <${props.name}> sets ${ignored.join(', ')} only on its default button. With your own element as the child, set them on that element.`
+            );
+          }
         }
-      }
-      return composeClickHandler(
-        element,
-        handleClick,
-        () => !!props.attributes.disabled
-      );
-    });
+        return composeClickHandler(
+          element,
+          handleClick,
+          () => !!props.attributes.disabled
+        );
+      },
+      { transparent: true }
+    );
   }
 
   return (

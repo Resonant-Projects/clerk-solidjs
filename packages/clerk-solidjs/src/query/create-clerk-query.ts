@@ -73,7 +73,7 @@ function createBaseQuery<TResult>(
       setResult(observer.getOptimisticResult(next));
       observer.setOptions(next);
     },
-    { defer: true }
+    { defer: true, transparent: true }
   );
 
   return result as unknown as Accessor<TResult>;

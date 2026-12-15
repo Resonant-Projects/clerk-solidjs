@@ -133,7 +133,8 @@ async function getProfile() {
   const { userId, redirectToSignIn } = auth();
   // A 307 to sign-in that comes back to this page afterwards.
   if (!userId) throw redirectToSignIn();
-  return clerkClient().users.getUser(userId);
+  const { firstName } = await clerkClient().users.getUser(userId);
+  return { firstName };
 }
 
 export default function Profile() {

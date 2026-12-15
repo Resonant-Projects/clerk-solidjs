@@ -13,7 +13,8 @@
   "devDependencies": {
     "typescript": "^6.0.3",
     "vite": "^8.4.2",
-    "@solidjs/vite-plugin": "^3.0.1"
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@types/node": "^26.6.12"
   },
   "dependencies": {
     "@resonant-projects/clerk-solidjs": "workspace:*",

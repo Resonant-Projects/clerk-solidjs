@@ -13,6 +13,13 @@ import { mergeWithPublicEnvs, pickFromClerkInitState } from './utils';
 
 const CLERK_HYDRATION_KEY = '@resonant-projects/clerk-solidjs:initial-state';
 
+type PublicOptions = Omit<
+  ReturnType<typeof pickFromClerkInitState>,
+  'clerkSsrState'
+>;
+
+let browserPublicOptions: PublicOptions | undefined;
+
 const SDK_METADATA = {
   name: `${PACKAGE_NAME}/start`,
   version: PACKAGE_VERSION,
@@ -49,7 +56,12 @@ export function ClerkProvider(
   const { clerkSsrState, ...initStateProps } = pickFromClerkInitState(
     clerkInitState?.__internal_clerk_state
   );
-  const envAndInitStateProps = mergeWithPublicEnvs(initStateProps);
+  // A provider can remount after Solid consumes the hydration entry.
+  // Keep the page's configuration without replaying its initial auth state.
+  if (!isServer && clerkInitState) browserPublicOptions = initStateProps;
+  const envAndInitStateProps = mergeWithPublicEnvs(
+    isServer ? initStateProps : (browserPublicOptions ?? initStateProps)
+  );
 
   const mergedProps = createMemo(() => ({
     ...envAndInitStateProps,

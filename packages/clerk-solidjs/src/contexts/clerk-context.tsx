@@ -6,8 +6,7 @@ import type {
   LoadedClerk,
   Resources
 } from '@clerk/shared/types';
-import type { JSX, JSX as WebJSX } from '@solidjs/web';
-import { isServer } from '@solidjs/web';
+import type { JSX } from '@solidjs/web';
 import {
   Accessor,
   createEffect,
@@ -31,7 +30,7 @@ import { UserContextProvider } from './user';
 type ClerkContextProvider = {
   isomorphicClerkOptions: IsomorphicClerkOptions;
   initialState: InitialState | undefined;
-  children: WebJSX.Element;
+  children: JSX.Element;
 };
 
 export function ClerkContextProvider(props: ClerkContextProvider): JSX.Element {
@@ -118,13 +117,13 @@ const useLoadedIsomorphicClerk = (
   // server never loads clerk-js, so it renders the `'loading'` state the
   // browser starts in.
   const [status, setStatus] = createSignal<ClerkStatus>(instance.status);
-  if (!isServer) {
+  // Solid reserves an owner slot for onSettled during SSR. Register it
+  // on both sides so the owners below it hydrate with the server's IDs.
+  onSettled(() => {
     const onStatus = (next: ClerkStatus) => setStatus(next);
-    onSettled(() => {
-      instance.on('status', onStatus, { notify: true });
-      return () => instance.off('status', onStatus);
-    });
-  }
+    instance.on('status', onStatus, { notify: true });
+    return () => instance.off('status', onStatus);
+  });
   const loaded = createMemo(
     () => status() === 'ready' || status() === 'degraded'
   );

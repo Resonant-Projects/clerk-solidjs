@@ -67,6 +67,16 @@ describe('SolidStart ClerkProvider in the browser', () => {
     expect(screen.queryByText('signed-out')).toBeNull();
   });
 
+  it('keeps the public key on remount without reusing the hydrated identity', () => {
+    seedClerkHydration(signedInInitState());
+    renderApp();
+    expect(screen.getByText('signed-in')).toBeTruthy();
+
+    cleanup();
+    renderApp();
+    expect(screen.queryByText('signed-in')).toBeNull();
+  });
+
   it('takes the publishable key from the server state', async () => {
     const { clerkJS } = createFakeClerkJS();
     seedClerkHydration(signedInInitState());

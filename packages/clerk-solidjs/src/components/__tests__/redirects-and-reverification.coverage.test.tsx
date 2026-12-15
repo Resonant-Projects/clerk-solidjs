@@ -229,6 +229,33 @@ describe('useReverification error handling edge cases', () => {
 });
 
 describe('SolidStart client hydration handoff edge cases', () => {
+  it('falls back to VITE_CLERK_PUBLISHABLE_KEY when the hydration registry is absent and lets explicit props win', async () => {
+    const { clerkJS } = createFakeClerkJS();
+    vi.stubEnv('VITE_CLERK_PUBLISHABLE_KEY', TEST_PUBLISHABLE_KEY);
+    vi.stubEnv('VITE_CLERK_TELEMETRY_DEBUG', 'true');
+
+    render(() => (
+      <Router>
+        {() => (
+          <StartClerkProvider
+            Clerk={clerkJS as any}
+            signInUrl="/custom-sign-in"
+            telemetry={false}
+          >
+            <p>app</p>
+          </StartClerkProvider>
+        )}
+      </Router>
+    ));
+
+    await vi.waitFor(() => expect(clerkJS.load).toHaveBeenCalled());
+    expect(clerkJS.load.mock.calls[0]![0]).toMatchObject({
+      publishableKey: TEST_PUBLISHABLE_KEY,
+      signInUrl: '/custom-sign-in',
+      telemetry: false
+    });
+  });
+
   it('renders signed-out state synchronously from the hydration registry before clerk-js loads', () => {
     const { clerkJS } = createFakeClerkJS();
     clerkJS.load.mockImplementation(() => new Promise<void>(() => {}));
@@ -259,32 +286,5 @@ describe('SolidStart client hydration handoff edge cases', () => {
 
     expect(screen.getByText('signed-out')).toBeTruthy();
     expect(screen.queryByText('signed-in')).toBeNull();
-  });
-
-  it('falls back to VITE_CLERK_PUBLISHABLE_KEY when the hydration registry is absent and lets explicit props win', async () => {
-    const { clerkJS } = createFakeClerkJS();
-    vi.stubEnv('VITE_CLERK_PUBLISHABLE_KEY', TEST_PUBLISHABLE_KEY);
-    vi.stubEnv('VITE_CLERK_TELEMETRY_DEBUG', 'true');
-
-    render(() => (
-      <Router>
-        {() => (
-          <StartClerkProvider
-            Clerk={clerkJS as any}
-            signInUrl="/custom-sign-in"
-            telemetry={false}
-          >
-            <p>app</p>
-          </StartClerkProvider>
-        )}
-      </Router>
-    ));
-
-    await vi.waitFor(() => expect(clerkJS.load).toHaveBeenCalled());
-    expect(clerkJS.load.mock.calls[0]![0]).toMatchObject({
-      publishableKey: TEST_PUBLISHABLE_KEY,
-      signInUrl: '/custom-sign-in',
-      telemetry: false
-    });
   });
 });
