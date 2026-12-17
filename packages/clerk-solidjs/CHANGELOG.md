@@ -1,5 +1,11 @@
 # clerk-solidjs
 
+## 5.0.0
+
+### Major Changes
+
+- 7310c3c: Support Solid 2 in the full SDK. Client integrations keep their existing Clerk hooks and components. Server integrations move from SolidStart to start mode in the Solid Vite plugin. See MIGRATION.md for the middleware, router, and hydration changes.
+
 ## 5.0.0-next.0
 
 ### Major Changes

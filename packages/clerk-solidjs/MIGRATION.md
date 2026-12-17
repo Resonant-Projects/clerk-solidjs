@@ -1,7 +1,8 @@
 # Migrating from v4 to v5
 
-Clerk SolidJS v5 requires `solid-js` and `@solidjs/web` v2. Use v4 for Solid 1
-and SolidStart. During the v5 prerelease, install v5 with the `next` npm tag.
+Clerk SolidJS v5 requires `solid-js` and `@solidjs/web` 2.0.5 or later in the 2.x series.
+For Solid 1 and SolidStart, stay on `@resonant-projects/clerk-solidjs@v4-latest`.
+The v4 line receives critical fixes and security updates for six months after v5 ships.
 
 ## Client apps
 

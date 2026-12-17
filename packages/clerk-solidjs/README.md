@@ -69,10 +69,10 @@ Use Clerk SolidJS v4 with Solid 1 or SolidStart. See [MIGRATION.md](./MIGRATION.
 ### Installation
 
 ```sh
-npm install @resonant-projects/clerk-solidjs@next solid-js@^2 @solidjs/web@^2
+npm install @resonant-projects/clerk-solidjs@^5 solid-js@^2 @solidjs/web@^2
 ```
 
-The v5 prerelease uses the npm `next` tag.
+For Solid 1 and SolidStart apps, install `@resonant-projects/clerk-solidjs@v4-latest`. The v4 line receives critical fixes and security updates for six months after v5 ships.
 
 ### Build
 
