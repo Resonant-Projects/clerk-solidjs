@@ -25,7 +25,7 @@ import { getClerkQueryClient } from './clerk-query-client';
  * Solid's counterpart to `@clerk/shared`'s `useBaseQuery`: a query-core
  * observer on the shared Clerk QueryClient, exposed as an accessor. Unlike
  * `@tanstack/solid-query` it never suspends, so reading a result inside
- * `<Suspense>` does not hide the page while a list refetches, matching
+ * `<Loading>` does not hide the page while a list refetches, matching
  * @clerk/react. On the server it fetches nothing and reports a pending result.
  */
 function createBaseQuery<TResult>(

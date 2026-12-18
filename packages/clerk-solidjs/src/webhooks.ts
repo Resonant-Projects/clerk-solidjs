@@ -3,13 +3,17 @@
  *
  * @example
  * // src/routes/api/webhooks.ts
- * import type { APIEvent } from '@solidjs/start/server';
+ * import type { APIHandler } from 'filesystem-routing/api';
  * import { verifyWebhook } from '@resonant-projects/clerk-solidjs/webhooks';
  *
- * export async function POST({ request }: APIEvent) {
- *   const event = await verifyWebhook(request);
- *   // event.type, event.data
- *   return new Response(null, { status: 204 });
- * }
+ * export const POST: APIHandler = async ({ request }) => {
+ *   try {
+ *     const event = await verifyWebhook(request);
+ *     // event.type, event.data
+ *     return new Response(null, { status: 204 });
+ *   } catch {
+ *     return new Response('Invalid webhook signature', { status: 400 });
+ *   }
+ * };
  */
 export * from '@clerk/backend/webhooks';

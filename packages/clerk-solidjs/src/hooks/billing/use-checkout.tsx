@@ -46,7 +46,7 @@ export const CheckoutProvider = (
  * The checkout follows the options, the user and the active organization.
  *
  * Render it for a signed-in user, and with `for: 'organization'` only with
- * an active organization; otherwise it throws to the nearest ErrorBoundary.
+ * an active organization; otherwise it throws to the nearest `<Errored>` boundary.
  */
 export const useCheckout = (
   options?: Accessor<UseCheckoutOptions>
@@ -62,7 +62,7 @@ export const useCheckout = (
   const { isLoaded, user } = useUser();
   const organization = useOrganizationContext();
 
-  // Kept current, so a later sign-out or org switch reaches an ErrorBoundary.
+  // Kept current, so a later sign-out or org switch reaches an `<Errored>` boundary.
   const guard = createMemo(() => {
     if (!isLoaded()) return;
     if (user() === null) {

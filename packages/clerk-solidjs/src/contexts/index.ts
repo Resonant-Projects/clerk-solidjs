@@ -8,14 +8,22 @@ export {
    * ```tsx
    * // App.tsx
    * import { ClerkProvider } from '@resonant-projects/clerk-solidjs';
+   * import { createRouter } from '@solidjs/router';
+   * import Home from './routes/home';
+   *
+   * const Router = createRouter({
+   *   routes: [{ path: '/', component: Home }]
+   * });
    *
    * const App = () => (
-   *   <Router root={(props) => (
-   *     <ClerkProvider publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY}>
-   *       <Suspense>{props.children}</Suspense>
-   *     </ClerkProvider>
-   *   )}>
-   *     <Route path="/" component={Home} />
+   *   <Router>
+   *     {(props) => (
+   *       <ClerkProvider
+   *         publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY}
+   *       >
+   *         {props.children}
+   *       </ClerkProvider>
+   *     )}
    *   </Router>
    * );
    * ```
