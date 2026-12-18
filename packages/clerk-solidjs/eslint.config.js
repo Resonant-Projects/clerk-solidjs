@@ -34,11 +34,19 @@ export default tseslint.config(
   pluginJs.configs.recommended,
   ...tseslint.configs.recommended,
   { files: ['**/*.{ts,tsx}'], ...solid },
-  // Solid 1.9 rules beyond the preset: SSR state, DOM attributes and
-  // dead signals; and the preset's warnings as errors.
+  // Rules beyond the preset: Solid 2 APIs, SSR state, DOM attributes and
+  // dead signals; and the preset's warnings as errors. `version: 2` gives the
+  // version-aware rules (reactivity, imports, event-handlers, jsx-no-undef,
+  // no-unknown-namespaces) Solid 2 semantics.
   {
     files: ['**/*.{ts,tsx}'],
+    settings: { solid: { version: 2 } },
     rules: {
+      'solid/removed-api': 'error',
+      'solid/no-single-arg-create-effect': 'error',
+      'solid/prefer-structured-class': 'error',
+      'solid/no-restated-default-options': 'error',
+      'solid/prefer-onSettled-for-side-effects': 'error',
       'solid/no-module-scope-reactive-primitive': 'error',
       'solid/no-accessor-as-prop': 'error',
       'solid/no-array-handlers': 'error',
