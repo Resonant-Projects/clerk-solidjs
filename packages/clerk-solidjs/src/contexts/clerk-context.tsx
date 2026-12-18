@@ -35,19 +35,19 @@ type ClerkContextProvider = {
 
 export function ClerkContextProvider(props: ClerkContextProvider): JSX.Element {
   const {
-    isomorphicClerk: clerk,
+    instance,
     status,
     loaded: clerkLoaded
   } = useLoadedIsomorphicClerk(() => props.isomorphicClerkOptions);
 
   const [state, setState] = createSignal<Resources>({
-    client: clerk().client as ClientResource,
-    session: clerk().session,
-    user: clerk().user,
-    organization: clerk().organization
+    client: instance.client as ClientResource,
+    session: instance.session,
+    user: instance.user,
+    organization: instance.organization
   });
   onSettled(() =>
-    clerk().addListener((resources) => setState({ ...resources }))
+    instance.addListener((resources) => setState({ ...resources }))
   );
 
   const derivedState = createMemo(() =>
@@ -75,7 +75,7 @@ export function ClerkContextProvider(props: ClerkContextProvider): JSX.Element {
   // Clerk loads or its status changes; the instance itself never changes.
   const clerkCtx = () => {
     status();
-    return clerk();
+    return instance;
   };
 
   // Not memoized: clerk-js updates resources such as its Client singleton in
@@ -111,7 +111,6 @@ const useLoadedIsomorphicClerk = (
   options: Accessor<IsomorphicClerkOptions>
 ) => {
   const instance = IsomorphicClerk.getOrCreateInstance(untrack(options));
-  const isomorphicClerk = () => instance;
 
   // clerk-js owns the status once it loads; IsomorphicClerk forwards it. The
   // server never loads clerk-js, so it renders the `'loading'` state the
@@ -131,7 +130,7 @@ const useLoadedIsomorphicClerk = (
   createEffect(
     () => options().appearance,
     (appearance) => {
-      void isomorphicClerk().__internal_updateProps({
+      void instance.__internal_updateProps({
         appearance
       });
     }
@@ -140,7 +139,7 @@ const useLoadedIsomorphicClerk = (
   createEffect(
     () => options().localization,
     (localization) => {
-      void isomorphicClerk().__internal_updateProps({
+      void instance.__internal_updateProps({
         options: {
           localization
         }
@@ -152,5 +151,5 @@ const useLoadedIsomorphicClerk = (
     IsomorphicClerk.releaseInstance(instance);
   });
 
-  return { isomorphicClerk, status, loaded };
+  return { instance, status, loaded };
 };

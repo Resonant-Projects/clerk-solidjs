@@ -43,16 +43,14 @@ export const useAuth = (
   const getToken: GetToken = createGetToken(isomorphicClerk);
   const signOut: SignOut = createSignOut(isomorphicClerk);
 
+  const resolvedOptions = () =>
+    typeof options === 'function' ? options() : options;
   const treatPendingAsSignedOut = () =>
-    (typeof options === 'function' ? options() : options)
-      ?.treatPendingAsSignedOut ?? true;
+    resolvedOptions()?.treatPendingAsSignedOut ?? true;
 
   recordTelemetryOnce(isomorphicClerk, () =>
     eventMethodCalled('useAuth', {
-      treatPendingAsSignedOut: (typeof options === 'function'
-        ? options()
-        : options
-      )?.treatPendingAsSignedOut
+      treatPendingAsSignedOut: resolvedOptions()?.treatPendingAsSignedOut
     })
   );
 
