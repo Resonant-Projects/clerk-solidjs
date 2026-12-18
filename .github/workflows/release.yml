@@ -8,7 +8,7 @@ name: Release
 
 on:
   push:
-    branches: [master]
+    branches: [4.x]
   workflow_dispatch:
 
 permissions: {}
@@ -20,11 +20,11 @@ concurrency:
 jobs:
   select-mode:
     name: Select mode
+    if: github.ref == 'refs/heads/4.x'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     outputs:
       mode: ${{ steps.select-mode.outputs.mode }}
-      publish-plan-artifact-id: ${{ steps.select-mode.outputs.publish-plan-artifact-id }}
     permissions:
       contents: read
     steps:
@@ -95,7 +95,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
-      pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}
+      pack-dir-artifact-id: ${{ steps.pack.outputs.artifact-id }}
     permissions:
       contents: read
     steps:
@@ -111,11 +111,18 @@ jobs:
         run: pnpm run prerelease
       - name: Build
         run: pnpm exec turbo build --filter=./packages/*
-      - name: Pack
+      - name: Pack for v4-latest
+        run: |
+          pnpm exec changeset pack --out-dir "$RUNNER_TEMP/packed"
+          node scripts/tag-v4-release.mjs "$RUNNER_TEMP/packed/publish-plan.json"
+      - name: Upload packed tarballs and publish plan
         id: pack
-        uses: changesets/action/pack@ae32849d5ba541f9ae29e40e22a623bc13562f51 # v2.1.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          publish-plan-artifact-id: ${{ needs.select-mode.outputs.publish-plan-artifact-id }}
+          name: changeset-pack-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/packed
+          if-no-files-found: error
+          retention-days: 30
 
   publish:
     name: Publish to npm
