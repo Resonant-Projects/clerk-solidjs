@@ -7,10 +7,30 @@ Releases run through [Changesets](https://github.com/changesets/changesets) and 
 [trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC), so no npm token is stored
 in GitHub. Every published version carries a provenance attestation.
 
+## Supported branches
+
+Use `master` for Solid 2 and npm's `latest` tag. Use `4.x` for Solid 1 and SolidStart
+with `v4-latest`. Each branch has its own lockfile, CI and Version Packages PR.
+Renovate checks both branches with a three-day minimum release age. Review Clerk
+updates against each branch's peer dependencies and test apps before merging.
+
+Through March 31, 2027, consider compatible Clerk APIs for v4. From April 1 through
+June 17, 2027, limit v4 to compatible dependency updates, critical fixes and security
+fixes. Review adoption and SolidStart support before ending maintenance.
+
+For shared fixes, merge to `master` first. Create a branch from `origin/4.x`,
+cherry-pick the fix with `git cherry-pick -x <commit>` and adapt it to Solid 1.
+Check the changeset against v4, then open a PR targeting `4.x`. Use a patch for
+fixes or compatible dependency refreshes and a minor for new public APIs.
+Keep Solid 2 migrations on `master`.
+
+After a v4 release, check `npm view @resonant-projects/clerk-solidjs dist-tags`.
+Expect `v4-latest` to point to the new v4 version and `latest` to remain on v5.
+
 ## Day-to-day releases
 
 1. Add a changeset to each pull request that changes published code: `pnpm changeset`.
-2. When changesets land on `master`, the `Version packages` job opens or updates a
+2. When changesets land on either supported branch, the `Version packages` job opens or updates a
    **Version Packages** pull request that bumps versions and writes the changelog.
 3. Merging that pull request runs the `Build & pack` job, which verifies, builds and packs the
    tarballs, and then the `Publish to npm` job, which publishes them, pushes the release tag and

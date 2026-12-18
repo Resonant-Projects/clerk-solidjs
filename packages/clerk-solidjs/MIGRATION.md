@@ -2,7 +2,7 @@
 
 Clerk SolidJS v5 requires `solid-js` and `@solidjs/web` 2.0.5 or later in the 2.x series.
 For Solid 1 and SolidStart, stay on `@resonant-projects/clerk-solidjs@v4-latest`.
-The v4 line receives critical fixes and security updates for six months after v5 ships.
+We maintain v4 on `4.x` through June 17, 2027 with compatible dependency updates, critical fixes and security fixes. We also consider compatible Clerk API additions through March 31, 2027.
 
 ## Client apps
 
