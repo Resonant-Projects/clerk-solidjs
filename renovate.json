@@ -1,12 +1,12 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", ":semanticCommitTypeAll(chore)"],
-  "baseBranchPatterns": ["master"],
+  "baseBranchPatterns": ["master", "4.x"],
   "timezone": "America/New_York",
   "schedule": ["before 6am on monday"],
   "minimumReleaseAge": "3 days",
   "rangeStrategy": "bump",
-  "dependencyDashboard": true,
+  "dependencyDashboard": { "enabled": true, "groupByBaseBranch": true },
   "prConcurrentLimit": 5,
   "lockFileMaintenance": {
     "enabled": true,
@@ -102,6 +102,25 @@
       ],
       "groupName": "playwright",
       "allowedVersions": "<1.66.0"
+    },
+    {
+      "description": "Keep the maintenance examples on Solid 1",
+      "matchBaseBranches": ["4.x"],
+      "matchPackageNames": ["solid-js"],
+      "allowedVersions": "<2"
+    },
+    {
+      "description": "Review Solid tooling migrations separately on the maintenance branch",
+      "matchBaseBranches": ["4.x"],
+      "matchPackageNames": [
+        "@solidjs/**",
+        "vite-plugin-solid",
+        "eslint-plugin-solid",
+        "tsup-preset-solid",
+        "@solid-primitives/**"
+      ],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ]
 }
