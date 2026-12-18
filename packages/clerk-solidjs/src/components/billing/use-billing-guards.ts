@@ -5,7 +5,7 @@ import { useAuth } from '../../hooks/use-auth';
 /**
  * @clerk/react's guards for the billing buttons, kept current: a signed-out
  * user, or `for="organization"` without an active organization, is an error
- * the nearest ErrorBoundary catches. While Clerk loads, neither is known, so
+ * the nearest `<Errored>` boundary catches. While Clerk loads, neither is known, so
  * neither throws. Read the returned accessor in the button's JSX.
  *
  * @internal
