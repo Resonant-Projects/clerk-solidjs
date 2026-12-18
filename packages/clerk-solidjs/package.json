@@ -416,7 +416,8 @@
   "files": [
     "./dist",
     "./start-env.d.ts",
-    "./MIGRATION.md"
+    "./MIGRATION.md",
+    "./USAGE.md"
   ],
   "scripts": {
     "build": "tsup",

@@ -3,11 +3,11 @@ name: CI
 on:
   push:
     branches:
-      - master
+      - 4.x
       - renovate/**
   pull_request:
     branches:
-      - master
+      - 4.x
 
 permissions:
   contents: read
@@ -159,13 +159,13 @@ jobs:
 
   smoke:
     name: Smoke example
-    # Runs with Clerk secrets only on master and on people's same-repository
+    # Runs with Clerk secrets only on 4.x and on people's same-repository
     # pull requests. Fork and Dependabot runs get no secrets, and dependency
     # update runs (Renovate, Dependabot) must not hand them to updated code.
     # ci-required accepts this job's skip only for those runs, and repeats
     # this condition to decide.
     if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/master') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/4.x') ||
       (github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 'dependabot[bot]' &&
@@ -215,7 +215,7 @@ jobs:
           NEEDS_JSON: ${{ toJson(needs) }}
           # The smoke job's condition: false when the run gets no secrets.
           HAS_SECRETS: >-
-            ${{ (github.event_name == 'push' && github.ref == 'refs/heads/master') ||
+            ${{ (github.event_name == 'push' && github.ref == 'refs/heads/4.x') ||
             (github.event_name == 'pull_request' &&
             github.event.pull_request.head.repo.full_name == github.repository &&
             github.event.pull_request.user.login != 'dependabot[bot]' &&

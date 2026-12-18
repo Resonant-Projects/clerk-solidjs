@@ -2,9 +2,9 @@ name: E2E
 
 on:
   push:
-    branches: [master]
+    branches: [4.x]
   pull_request:
-    branches: [master]
+    branches: [4.x]
 
 permissions:
   contents: read
@@ -33,11 +33,11 @@ jobs:
     # others run the SolidStart app on the oldest SolidStart and router the
     # package's peer ranges allow.
     name: Clerk Playwright E2E (${{ matrix.name }})
-    # Clerk secrets only for master and people's same-repository pull
+    # Clerk secrets only for 4.x and people's same-repository pull
     # requests: never forks, and never dependency updates (Renovate,
     # Dependabot), whose updated code must not see them.
     if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/master') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/4.x') ||
       (github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 'dependabot[bot]' &&
