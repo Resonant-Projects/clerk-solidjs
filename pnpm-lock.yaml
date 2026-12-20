@@ -170,11 +170,11 @@ importers:
         specifier: ^3.2.0
         version: 3.2.0
       '@clerk/backend':
-        specifier: ^3.39.0
-        version: 3.39.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^3.40.0
+        version: 3.40.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@clerk/testing':
-        specifier: ^2.3.19
-        version: 2.3.19(@playwright/test@1.65.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^2.3.21
+        version: 2.3.21(@playwright/test@1.65.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@playwright/test':
         specifier: ^1.65.2
         version: 1.65.2
@@ -253,11 +253,11 @@ importers:
   packages/clerk-solidjs:
     dependencies:
       '@clerk/backend':
-        specifier: ^3.39.0
-        version: 3.39.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^3.40.0
+        version: 3.40.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@clerk/shared':
-        specifier: ^4.53.3
-        version: 4.53.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^4.55.0
+        version: 4.55.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@solid-primitives/jsx-tokenizer':
         specifier: ^1.1.6
         version: 1.1.6(solid-js@1.9.21)
@@ -281,14 +281,14 @@ importers:
         specifier: ^0.18.6
         version: 0.18.6
       '@clerk/clerk-js':
-        specifier: ^6.50.4
-        version: 6.50.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
+        specifier: ^6.50.6
+        version: 6.50.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       '@clerk/localizations':
-        specifier: ^4.29.5
-        version: 4.29.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^4.30.0
+        version: 4.30.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@clerk/ui':
-        specifier: ^1.47.5
-        version: 1.47.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)
+        specifier: ^1.48.0
+        version: 1.48.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)
       '@eslint-community/eslint-plugin-eslint-comments':
         specifier: ^4.8.1
         version: 4.8.1(eslint@10.17.0(jiti@2.7.0)(supports-color@7.2.0))
@@ -609,20 +609,20 @@ packages:
     resolution: {integrity: sha512-dlT1m5e/0yUL0kRNcQn7yGLVThkgbB0Ga/1AmfDDC/8ik6AIiSf2QLQO2zPYvefsHP0aFgxO93cVLCCfDp7kzQ==}
     engines: {node: '>= 20.12.0'}
 
-  '@clerk/backend@3.39.0':
-    resolution: {integrity: sha512-lK8FIY7KqnE+i4QGQzGyDUPUg+Qy9/zvJ2X23L0D8zKG6OzkYmvJtFwaxA9qgIfEdlWulGCE92LrAYJ7GiFN5A==}
+  '@clerk/backend@3.40.0':
+    resolution: {integrity: sha512-DfQkRiZHenQ4iI7cNhslnH2yiz+enkM8waWsnZS0Gb0fZxW26Bla37uy1Mqeohk3N+jo6oXHk9tS7lqKwwfDFQ==}
     engines: {node: '>=20.9.0'}
 
-  '@clerk/clerk-js@6.50.4':
-    resolution: {integrity: sha512-/AvD0gnn3YqDYHigzUrZG5Ki8xXVullbqAE4npJEvc9OhRECh+f62XzLX870338llHwmA4ISi41yNi0/7M+MaA==}
+  '@clerk/clerk-js@6.50.6':
+    resolution: {integrity: sha512-SikQ66K/Nah8BGJYMnA3Qn3MmezNdnpqRxXCSd5+mesno4HdcJJx19sMBivwDssYHz83uv9h9XviUCcJ3Qs1lQ==}
     engines: {node: '>=20.9.0'}
 
-  '@clerk/localizations@4.29.5':
-    resolution: {integrity: sha512-9yuUptU4Az/WHNni+h8qMK1lRk2KBa3z1BH+wDFAWCT5C+fV8hsb4kiZ8kroKS8yAnKdfz7i0HeM2e63Zgg6rA==}
+  '@clerk/localizations@4.30.0':
+    resolution: {integrity: sha512-HuhylBWNOqcCqB0YC9D0Yl4VoxUaVRMlpu+murskpgLjTq80REAGtWTi7C7/XYP9GkgA/2w6/bkFJedhWtZykA==}
     engines: {node: '>=20.9.0'}
 
-  '@clerk/shared@4.53.3':
-    resolution: {integrity: sha512-L4g4gKD+PL2IqJX5Oh3ANRVo6MBQuWXT3PW2KJ9Qd5JWxGhRfBBy1v8X4byTTVTlpFsWhgbyQSz6Eg6u0Gcg5w==}
+  '@clerk/shared@4.55.0':
+    resolution: {integrity: sha512-cOh2FU5tMyU0eyDArcdfSWJDyvpYzL/JeXcQnarBTDzI1p6QGLcdTEN1l56imR8Hs6Af7JQ7DrAXwGizVIai0g==}
     engines: {node: '>=20.9.0'}
     peerDependencies:
       react: ^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0
@@ -633,8 +633,8 @@ packages:
       react-dom:
         optional: true
 
-  '@clerk/testing@2.3.19':
-    resolution: {integrity: sha512-hZsA+Om4Y3pUINPtOohaWuCqrlM+XMvmQV4oflFEIcuRFiKDIuka/oDWn4kbsPe9ve9bN1LqymW6KfdVVC4etw==}
+  '@clerk/testing@2.3.21':
+    resolution: {integrity: sha512-FLl+Kv4iOyE8Yu/sdzKE6o7mDe/r2J4BeTdrzEMNlvwwlCIxNrDarDkVB18kR0QQR6HlNvVnnLEvhj2la0THkQ==}
     engines: {node: '>=20.9.0'}
     peerDependencies:
       '@playwright/test': ^1
@@ -645,8 +645,8 @@ packages:
       cypress:
         optional: true
 
-  '@clerk/ui@1.47.5':
-    resolution: {integrity: sha512-x5CT1hAfiz+VQBcfxaLDAxVkpNvuBSKWmmXyV2kLiM5xRhOXhtIGDjGIjrdyR6OgV6lcynWGvPcgfEJNQwHP2Q==}
+  '@clerk/ui@1.48.0':
+    resolution: {integrity: sha512-44HP7NE/lAzwdkLFkbYwHQj6ofraStM+PmmvmeRQp10tD3X4vwxIC2c4EcL8Z2KfrCsxTBTjlWtFFHGuy5iqTQ==}
     engines: {node: '>=20.9.0'}
     peerDependencies:
       react: ^18.0.0 || ~19.0.3 || ~19.1.4 || ~19.2.3 || ~19.3.0-0
@@ -1788,9 +1788,6 @@ packages:
     resolution: {integrity: sha512-BCNiY0a1ZjdOHVqw7kyb7U72BwfMF3dfUuN+tQsLWky/J5JOI/r7abibglXfygrZhVO/3u3V+E25kkKTeMkXaQ==}
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
-
-  '@tanstack/query-core@5.108.6':
-    resolution: {integrity: sha512-HvF8gQzWHTd3rSQcY/0wa11qeeCXSd5AOiqzJGiE6tSnA81Y61/aEgt9j94FcBPscMNof+ViDnWPBCOOrxW2fw==}
 
   '@tanstack/query-core@5.108.7':
     resolution: {integrity: sha512-xtKF9iDnfshAv9PCytGLAjt7CmZASPhDLa+7CacrrvvAo4ZEMyIlYxM0hcXHsWjoMzbLuPlqcgungQibpaDsyA==}
@@ -4365,22 +4362,22 @@ snapshots:
       fast-wrap-ansi: 0.2.2
       sisteransi: 1.0.5
 
-  '@clerk/backend@3.39.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@clerk/backend@3.40.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@clerk/shared': 4.53.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@clerk/shared': 4.55.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       standardwebhooks: 1.1.1
     transitivePeerDependencies:
       - react
       - react-dom
 
-  '@clerk/clerk-js@6.50.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
+  '@clerk/clerk-js@6.50.6(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)':
     dependencies:
       '@base-org/account': 2.0.1(react@19.3.1)(typescript@6.0.3)
-      '@clerk/shared': 4.53.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@clerk/shared': 4.55.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@coinbase/wallet-sdk': 4.3.7(typescript@6.0.3)
       '@stripe/stripe-js': 5.6.0
       '@swc/helpers': 0.5.21
-      '@tanstack/query-core': 5.108.6
+      '@tanstack/query-core': 5.108.7
       '@wallet-standard/core': 1.1.1
       '@zxcvbn-ts/core': 3.0.4
       '@zxcvbn-ts/language-common': 3.0.4
@@ -4400,16 +4397,16 @@ snapshots:
       - utf-8-validate
       - zod
 
-  '@clerk/localizations@4.29.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@clerk/localizations@4.30.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@clerk/shared': 4.53.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@clerk/shared': 4.55.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
     transitivePeerDependencies:
       - react
       - react-dom
 
-  '@clerk/shared@4.53.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@clerk/shared@4.55.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@tanstack/query-core': 5.108.6
+      '@tanstack/query-core': 5.108.7
       dequal: 2.0.3
       glob-to-regexp: 0.4.1
       js-cookie: 3.0.8
@@ -4417,10 +4414,10 @@ snapshots:
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
 
-  '@clerk/testing@2.3.19(@playwright/test@1.65.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@clerk/testing@2.3.21(@playwright/test@1.65.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@clerk/backend': 3.39.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@clerk/shared': 4.53.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@clerk/backend': 3.40.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@clerk/shared': 4.55.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       dotenv: 17.2.2
     optionalDependencies:
       '@playwright/test': 1.65.2
@@ -4428,10 +4425,10 @@ snapshots:
       - react
       - react-dom
 
-  '@clerk/ui@1.47.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)':
+  '@clerk/ui@1.48.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)':
     dependencies:
-      '@clerk/localizations': 4.29.5(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@clerk/shared': 4.53.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@clerk/localizations': 4.30.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@clerk/shared': 4.55.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@emotion/cache': 11.11.0
       '@emotion/react': 11.11.1(react@19.3.1)(supports-color@7.2.0)
       '@floating-ui/react': 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -5291,8 +5288,6 @@ snapshots:
       '@tailwindcss/oxide': 4.3.5
       tailwindcss: 4.3.5
       vite: 8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(yaml@2.9.1)
-
-  '@tanstack/query-core@5.108.6': {}
 
   '@tanstack/query-core@5.108.7': {}
 
