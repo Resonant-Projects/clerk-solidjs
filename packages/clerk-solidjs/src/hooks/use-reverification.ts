@@ -9,6 +9,7 @@ import {
 } from '@clerk/shared/error';
 import { eventMethodCalled } from '@clerk/shared/telemetry';
 import type {
+  ReverificationPrefill,
   ReverificationResult,
   SessionVerificationLevel
 } from '@clerk/shared/types';
@@ -50,6 +51,8 @@ export type NeedsReverificationParameters = {
   /** Runs the fetcher again. */
   complete: () => void;
   level: SessionVerificationLevel | undefined;
+  /** What the `prefill` option returned for this call, if it is set. */
+  prefill?: ReverificationPrefill;
 };
 
 /**
@@ -68,12 +71,20 @@ export type NeedsReverificationResultParameters = Omit<
   complete: (result?: ReverificationResult) => void;
 };
 
-export type UseReverificationOptions = {
+export type UseReverificationOptions<Args extends any[] = any[]> = {
   /**
    * Called instead of opening Clerk's reverification modal, for apps that
    * render their own. Call `complete` or `cancel` when it is done.
    */
   onNeedsReverification?: (properties: NeedsReverificationParameters) => void;
+  /**
+   * Called with the call's arguments when reverification is needed. Clerk's
+   * modal reuses what it returns instead of asking for it: when the user
+   * resets a breached password to reverify, it saves
+   * `passwordReset.newPassword` instead of asking for a new one. If it
+   * throws, the call rejects with that error and no modal opens.
+   */
+  prefill?: (...args: Args) => ReverificationPrefill | undefined;
   /** Use `UseReverificationResultOptions` to set it. */
   passReverificationResult?: undefined;
 };
@@ -82,7 +93,7 @@ export type UseReverificationOptions = {
  * `useReverification()`'s options with `passReverificationResult`, kept apart
  * from `UseReverificationOptions` so that type stays as it was before the flag.
  */
-export type UseReverificationResultOptions = {
+export type UseReverificationResultOptions<Args extends any[] = any[]> = {
   /**
    * Called instead of opening Clerk's reverification modal, for apps that
    * render their own. Call `complete` or `cancel` when it is done.
@@ -90,6 +101,11 @@ export type UseReverificationResultOptions = {
   onNeedsReverification?: (
     properties: NeedsReverificationResultParameters
   ) => void;
+  /**
+   * Called with the returned function's arguments when reverification is
+   * needed; see `UseReverificationOptions`.
+   */
+  prefill?: (...args: Args) => ReverificationPrefill | undefined;
   /**
    * When `true`, the fetcher's first argument is a `ReverificationResult`
    * (`undefined` on the first call), and the returned function takes the
@@ -107,7 +123,15 @@ export type UseReverificationResultOptions = {
    *     reverification?.passwordReset
    *       ? currentUser.reload()
    *       : currentUser.updatePassword(params),
-   *   { passReverificationResult: true }
+   *   {
+   *     passReverificationResult: true,
+   *     prefill: (_currentUser, params) => ({
+   *       passwordReset: {
+   *         newPassword: params.newPassword,
+   *         signOutOfOtherSessions: Boolean(params.signOutOfOtherSessions)
+   *       }
+   *     })
+   *   }
    * );
    *
    * await updatePassword(user()!, { newPassword, signOutOfOtherSessions: true });
@@ -151,13 +175,13 @@ export function useReverification<
       reverification: ReverificationResult | undefined,
       ...args: any[]
     ) => Promise<any> | undefined),
-  options: UseReverificationResultOptions
+  options: UseReverificationResultOptions<ParametersAfterResult<Fetcher>>
 ): UseReverificationResult<Fetcher, ParametersAfterResult<Fetcher>>;
 export function useReverification<
   Fetcher extends (...args: any[]) => Promise<any> | undefined
 >(
   fetcher: Fetcher,
-  options?: UseReverificationOptions
+  options?: UseReverificationOptions<Parameters<Fetcher>>
 ): UseReverificationResult<Fetcher>;
 // Overloads rather than @clerk/shared's conditional `Options` generic, so an
 // explicit `useReverification<Fetcher>(...)` still drops the leading result.
@@ -176,7 +200,8 @@ export function useReverification(
   recordTelemetryOnce(clerk, () =>
     eventMethodCalled('useReverification', {
       onNeedsReverification: Boolean(options?.onNeedsReverification),
-      passReverificationResult: Boolean(options?.passReverificationResult)
+      passReverificationResult: Boolean(options?.passReverificationResult),
+      prefill: Boolean(options?.prefill)
     })
   );
 
@@ -215,14 +240,22 @@ export function useReverification(
       const complete = (reverificationResult?: ReverificationResult) =>
         resolve(passResult ? reverificationResult : undefined);
 
+      const prefill = options?.prefill?.(...args);
       if (options?.onNeedsReverification === undefined) {
+        const reset = prefill?.passwordReset;
         untrack(clerk).__internal_openReverification({
           level,
           afterVerification: complete,
-          afterVerificationCancelled: cancel
+          afterVerificationCancelled: cancel,
+          ...(reset && {
+            resetPassword: {
+              password: reset.newPassword,
+              signOutOfOtherSessions: reset.signOutOfOtherSessions
+            }
+          })
         });
       } else {
-        options.onNeedsReverification({ cancel, complete, level });
+        options.onNeedsReverification({ cancel, complete, level, prefill });
       }
 
       result = await resolveResult(callFetcher(await verified, args));

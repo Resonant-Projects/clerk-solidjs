@@ -84,6 +84,10 @@ export default function SSOCallback() {
 again, such as one to a server function that returns `reverificationError()`.
 It opens Clerk's reverification modal, then runs the call again once the user
 has verified. Pass `onNeedsReverification` to show your own prompt instead.
+For a password change, `prefill` gets the call's arguments and can return
+`{ passwordReset: { newPassword, signOutOfOtherSessions } }`. A user who
+resets a breached password to verify then isn't asked for the new password
+again.
 
 ```tsx
 const { user } = useUser();
