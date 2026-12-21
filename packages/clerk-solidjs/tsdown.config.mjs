@@ -52,6 +52,8 @@ export default defineConfig((config) =>
         outputOptions: {
           chunkFileNames: `chunk/[hash]${jsx ? '.jsx' : '.js'}`
         },
+        // For jsx=true variants, tsconfig.json sets `compilerOptions.jsx: "preserve"`,
+        // so Rolldown emits preserved JSX without the Solid compiler transform.
         plugins: jsx
           ? []
           : [

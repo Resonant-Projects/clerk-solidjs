@@ -1,6 +1,9 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript"],
+  "categories": {
+    "correctness": "error"
+  },
   "jsPlugins": [
     "eslint-plugin-solid",
     {
