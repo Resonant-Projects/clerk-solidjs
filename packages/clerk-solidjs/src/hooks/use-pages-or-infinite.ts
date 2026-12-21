@@ -1,23 +1,9 @@
 import type { ClerkAPIResponseError } from '@clerk/shared/error';
 import type { ClerkPaginatedResponse } from '@clerk/shared/types';
-import {
-  hashKey,
-  type InfiniteData,
-  type Query,
-  type QueryClient
-} from '@tanstack/query-core';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  untrack
-} from 'solid-js';
+import { hashKey, type InfiniteData, type Query, type QueryClient } from '@tanstack/query-core';
+import { type Accessor, createEffect, createMemo, createSignal, untrack } from 'solid-js';
 import { getClerkQueryClient } from '../query/clerk-query-client';
-import {
-  createClerkInfiniteQuery,
-  createClerkQuery
-} from '../query/create-clerk-query';
+import { createClerkInfiniteQuery, createClerkQuery } from '../query/create-clerk-query';
 import { type CacheKeys, withInfiniteKey } from '../query/keys';
 import type {
   CacheSetter,
@@ -48,8 +34,7 @@ export function createSafeValues<T extends PagesOrInfiniteOptions>(
       merged[key] =
         current === true
           ? fallback
-          : ((current as Record<string, unknown> | undefined)?.[key] ??
-            fallback);
+          : ((current as Record<string, unknown> | undefined)?.[key] ?? fallback);
     }
     return { ...merged, initialPage, pageSize } as T;
   });
@@ -58,26 +43,17 @@ export function createSafeValues<T extends PagesOrInfiniteOptions>(
 const calculateOffsetCount = (initialPage: number, pageSize: number) =>
   (initialPage - 1) * pageSize;
 
-const calculatePageCount = (
-  totalCount: number,
-  offsetCount: number,
-  pageSize: number
-) => Math.ceil((totalCount - offsetCount) / pageSize);
+const calculatePageCount = (totalCount: number, offsetCount: number, pageSize: number) =>
+  Math.ceil((totalCount - offsetCount) / pageSize);
 
 // `currentPage` is absolute, so the current page ends at item
 // `currentPage * pageSize` whatever `initialPage` was. (@clerk/shared also
 // subtracts the offset here, which hides the next page when initialPage > 1.)
-const calculateHasNextPage = (
-  totalCount: number,
-  currentPage: number,
-  pageSize: number
-) => totalCount > currentPage * pageSize;
+const calculateHasNextPage = (totalCount: number, currentPage: number, pageSize: number) =>
+  totalCount > currentPage * pageSize;
 
-const calculateHasPreviousPage = (
-  currentPage: number,
-  pageSize: number,
-  offsetCount: number
-) => (currentPage - 1) * pageSize > offsetCount;
+const calculateHasPreviousPage = (currentPage: number, pageSize: number, offsetCount: number) =>
+  (currentPage - 1) * pageSize > offsetCount;
 
 /**
  * keepPreviousData, limited to the same owner. The observer keeps the last
@@ -98,14 +74,12 @@ export const keepPreviousDataOf =
     }
     const [, previousAuthenticated, previousTracked] = previousQuery.queryKey;
     const [, authenticated, tracked] = key;
-    return hashKey([previousAuthenticated, previousTracked]) ===
-      hashKey([authenticated, tracked])
+    return hashKey([previousAuthenticated, previousTracked]) === hashKey([authenticated, tracked])
       ? previousData
       : undefined;
   };
 
-const sameKey = (a: readonly unknown[], b: readonly unknown[]) =>
-  hashKey(a) === hashKey(b);
+const sameKey = (a: readonly unknown[], b: readonly unknown[]) => hashKey(a) === hashKey(b);
 
 type PagesOrInfiniteParams<Args, Data> = {
   fetcher: ((args: Args) => Promise<ClerkPaginatedResponse<Data>>) | undefined;
@@ -151,8 +125,7 @@ export function usePagesOrInfinite<Args, Data>(
 
   const pagesQueryKey = createMemo(
     () => {
-      const [stablePrefix, authenticated, tracked, untracked] =
-        params().keys.queryKey;
+      const [stablePrefix, authenticated, tracked, untracked] = params().keys.queryKey;
       return [
         stablePrefix,
         authenticated,
@@ -172,14 +145,8 @@ export function usePagesOrInfinite<Args, Data>(
 
   const infiniteQueryKey = createMemo(
     () => {
-      const [stablePrefix, authenticated, tracked, untracked] =
-        params().keys.queryKey;
-      return [
-        `${stablePrefix}-inf`,
-        authenticated,
-        tracked,
-        untracked
-      ] as const;
+      const [stablePrefix, authenticated, tracked, untracked] = params().keys.queryKey;
+      return [`${stablePrefix}-inf`, authenticated, tracked, untracked] as const;
     },
     { equals: sameKey }
   );
@@ -197,10 +164,7 @@ export function usePagesOrInfinite<Args, Data>(
       staleTime: 60_000,
       enabled: queriesEnabled() && !triggerInfinite(),
       placeholderData: params().config.keepPreviousData
-        ? keepPreviousDataOf<ClerkPaginatedResponse<Data>>(
-            client,
-            pagesQueryKey()
-          )
+        ? keepPreviousDataOf<ClerkPaginatedResponse<Data>>(client, pagesQueryKey())
         : undefined
     };
   });
@@ -264,9 +228,7 @@ export function usePagesOrInfinite<Args, Data>(
     const infinite = infiniteQuery();
     if (triggerInfinite()) {
       const cached =
-        client?.getQueryData<InfiniteData<ClerkPaginatedResponse<Data>>>(
-          infiniteQueryKey()
-        );
+        client?.getQueryData<InfiniteData<ClerkPaginatedResponse<Data>>>(infiniteQueryKey());
       const pages = queriesEnabled()
         ? (infinite.data?.pages ?? cached?.pages ?? [])
         : (cached?.pages ?? []);
@@ -280,13 +242,11 @@ export function usePagesOrInfinite<Args, Data>(
 
     // A disabled list's query result is stale, so read only the cache.
     const pageData = queriesEnabled()
-      ? (single.data ??
-        client?.getQueryData<ClerkPaginatedResponse<Data>>(pagesQueryKey()))
+      ? (single.data ?? client?.getQueryData<ClerkPaginatedResponse<Data>>(pagesQueryKey()))
       : client?.getQueryData<ClerkPaginatedResponse<Data>>(pagesQueryKey());
     return {
       data: Array.isArray(pageData?.data) ? pageData.data : [],
-      count:
-        typeof pageData?.total_count === 'number' ? pageData.total_count : 0,
+      count: typeof pageData?.total_count === 'number' ? pageData.total_count : 0,
       page: paginatedPage()
     };
   });
@@ -298,9 +258,7 @@ export function usePagesOrInfinite<Args, Data>(
     triggerInfinite() ? infiniteQuery().isLoading : singlePageQuery().isLoading
   );
   const isFetching = createMemo(() =>
-    triggerInfinite()
-      ? infiniteQuery().isFetching
-      : singlePageQuery().isFetching
+    triggerInfinite() ? infiniteQuery().isFetching : singlePageQuery().isFetching
   );
   const error = createMemo(
     () =>
@@ -308,9 +266,7 @@ export function usePagesOrInfinite<Args, Data>(
         null) as ClerkAPIResponseError | null
   );
   const isError = createMemo(() => !!error());
-  const pageCount = createMemo(() =>
-    calculatePageCount(count(), offsetCount, pageSize)
-  );
+  const pageCount = createMemo(() => calculatePageCount(count(), offsetCount, pageSize));
   /* eslint-disable @typescript-eslint/no-unnecessary-type-conversion -- The server query fallback omits these flags despite their boolean types. */
   const hasNextPage = createMemo(() =>
     triggerInfinite()
@@ -326,8 +282,7 @@ export function usePagesOrInfinite<Args, Data>(
 
   const loadedInfinitePages = () =>
     untrack(infiniteQuery).data?.pages.length ??
-    client?.getQueryData<InfiniteData<unknown>>(untrack(infiniteQueryKey))
-      ?.pages.length ??
+    client?.getQueryData<InfiniteData<unknown>>(untrack(infiniteQueryKey))?.pages.length ??
     0;
 
   /**
@@ -350,10 +305,7 @@ export function usePagesOrInfinite<Args, Data>(
 
   const fetchPage: ValueOrSetter<number> = (numberOrFn) => {
     if (untrack(triggerInfinite)) {
-      const next =
-        typeof numberOrFn === 'function'
-          ? numberOrFn(untrack(page))
-          : numberOrFn;
+      const next = typeof numberOrFn === 'function' ? numberOrFn(untrack(page)) : numberOrFn;
       void loadInfinitePages(Math.max(0, next));
       return;
     }
@@ -378,11 +330,8 @@ export function usePagesOrInfinite<Args, Data>(
     if (client) {
       if (untrack(triggerInfinite)) {
         client.setQueryData(untrack(infiniteQueryKey), (previous: any = {}) => {
-          const previousPages = Array.isArray(previous?.pages)
-            ? previous.pages
-            : [];
-          const nextPages =
-            typeof value === 'function' ? value(previousPages) : value;
+          const previousPages = Array.isArray(previous?.pages) ? previous.pages : [];
+          const nextPages = typeof value === 'function' ? value(previousPages) : value;
           // Leave the cache alone, as setQueryData does for a single page;
           // `pages: undefined` would break every later read of the list.
           if (nextPages === undefined) return undefined;
@@ -393,8 +342,7 @@ export function usePagesOrInfinite<Args, Data>(
             : [];
           const pageParams = Array.isArray(nextPages)
             ? nextPages.map(
-                (_page: unknown, index: number) =>
-                  previousParams[index] ?? initialPage + index
+                (_page: unknown, index: number) => previousParams[index] ?? initialPage + index
               )
             : previousParams;
           return { ...previous, pages: nextPages, pageParams };

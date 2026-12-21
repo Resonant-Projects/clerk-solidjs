@@ -46,13 +46,9 @@ export function ClerkContextProvider(props: ClerkContextProvider): JSX.Element {
     user: instance.user,
     organization: instance.organization
   });
-  onSettled(() =>
-    instance.addListener((resources) => setState({ ...resources }))
-  );
+  onSettled(() => instance.addListener((resources) => setState({ ...resources })));
 
-  const derivedState = createMemo(() =>
-    deriveState(clerkLoaded(), state(), props.initialState)
-  );
+  const derivedState = createMemo(() => deriveState(clerkLoaded(), state(), props.initialState));
 
   // Cached lists belong to the signed-in user. Clear them on sign-out even
   // when no list hook is mounted to clear its own, so the next user on this
@@ -87,17 +83,13 @@ export function ClerkContextProvider(props: ClerkContextProvider): JSX.Element {
   const user = () => derivedState().user;
 
   return (
-    <IsomorphicClerkContextProvider
-      clerk={clerkCtx as unknown as Accessor<LoadedClerk>}
-    >
+    <IsomorphicClerkContextProvider clerk={clerkCtx as unknown as Accessor<LoadedClerk>}>
       <ClerkLoadStateContext value={{ status, loaded: clerkLoaded }}>
         <ClientContextProvider client={client}>
           <SessionContextProvider session={session}>
             <OrganizationContextProvider organization={organization}>
               <AuthContextProvider auth={derivedState}>
-                <UserContextProvider user={user}>
-                  {props.children}
-                </UserContextProvider>
+                <UserContextProvider user={user}>{props.children}</UserContextProvider>
               </AuthContextProvider>
             </OrganizationContextProvider>
           </SessionContextProvider>
@@ -107,9 +99,7 @@ export function ClerkContextProvider(props: ClerkContextProvider): JSX.Element {
   );
 }
 
-const useLoadedIsomorphicClerk = (
-  options: Accessor<IsomorphicClerkOptions>
-) => {
+const useLoadedIsomorphicClerk = (options: Accessor<IsomorphicClerkOptions>) => {
   const instance = IsomorphicClerk.getOrCreateInstance(untrack(options));
 
   // clerk-js owns the status once it loads; IsomorphicClerk forwards it. The
@@ -123,9 +113,7 @@ const useLoadedIsomorphicClerk = (
     instance.on('status', onStatus, { notify: true });
     return () => instance.off('status', onStatus);
   });
-  const loaded = createMemo(
-    () => status() === 'ready' || status() === 'degraded'
-  );
+  const loaded = createMemo(() => status() === 'ready' || status() === 'degraded');
 
   createEffect(
     () => options().appearance,

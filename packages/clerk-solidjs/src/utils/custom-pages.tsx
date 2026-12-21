@@ -8,12 +8,7 @@ import {
   type TokenElement
 } from '@solid-primitives/jsx-tokenizer';
 import type { JSX } from '@solidjs/web';
-import {
-  type Accessor,
-  createEffect,
-  createMemo,
-  type ParentProps
-} from 'solid-js';
+import { type Accessor, createEffect, createMemo, type ParentProps } from 'solid-js';
 import {
   customLinkWrongProps,
   customMenuItemsIgnoredComponent,
@@ -96,8 +91,7 @@ type CustomChildToken =
  * portal that shows it share one instance. Reading the memo tracks a
  * reactive icon (`labelIcon={icon()}`) without building it again.
  */
-const resolveIcon = (props: { labelIcon?: JSX.Element }) =>
-  createMemo(() => props.labelIcon);
+const resolveIcon = (props: { labelIcon?: JSX.Element }) => createMemo(() => props.labelIcon);
 
 const CustomChildrenTokenizer = createTokenizer<CustomChildToken>({
   name: 'Clerk custom pages'
@@ -121,19 +115,13 @@ const renderedOutsideParent = (message: string) => () => {
   return null;
 };
 
-export const UserProfilePage = createToken<
-  ParentProps<UserProfilePageProps>,
-  CustomChildToken
->(
+export const UserProfilePage = createToken<ParentProps<UserProfilePageProps>, CustomChildToken>(
   CustomChildrenTokenizer,
   (props) => ({ kind: 'userProfilePage', props, icon: resolveIcon(props) }),
   renderedOutsideParent(userProfilePageRenderedError)
 );
 
-export const UserProfileLink = createToken<
-  UserProfileLinkProps,
-  CustomChildToken
->(
+export const UserProfileLink = createToken<UserProfileLinkProps, CustomChildToken>(
   CustomChildrenTokenizer,
   (props) => ({ kind: 'userProfileLink', props, icon: resolveIcon(props) }),
   renderedOutsideParent(userProfileLinkRenderedError)
@@ -152,10 +140,7 @@ export const OrganizationProfilePage = createToken<
   renderedOutsideParent(organizationProfilePageRenderedError)
 );
 
-export const OrganizationProfileLink = createToken<
-  OrganizationProfileLinkProps,
-  CustomChildToken
->(
+export const OrganizationProfileLink = createToken<OrganizationProfileLinkProps, CustomChildToken>(
   CustomChildrenTokenizer,
   (props) => ({
     kind: 'organizationProfileLink',
@@ -202,9 +187,8 @@ export const useCustomChildren = (children: Accessor<JSX.Element>) =>
  * The children that are not custom pages, links or menu items: what an
  * `__experimental_asProvider` component renders.
  */
-export const otherChildren = (
-  entries: (TokenElement<CustomChildToken> | JSX.Element)[]
-) => entries.filter((entry) => !isToken(CustomChildrenTokenizer, entry));
+export const otherChildren = (entries: (TokenElement<CustomChildToken> | JSX.Element)[]) =>
+  entries.filter((entry) => !isToken(CustomChildrenTokenizer, entry));
 
 const isEmptyChild = (value: unknown) =>
   value == null || value === false || value === true || value === '';
@@ -220,14 +204,10 @@ const hasJSXProp = (props: object, key: string) => {
     return false;
   }
   const descriptor = Object.getOwnPropertyDescriptor(props, key);
-  return (
-    !!descriptor &&
-    (typeof descriptor.get === 'function' || isRenderable(descriptor.value))
-  );
+  return !!descriptor && (typeof descriptor.get === 'function' || isRenderable(descriptor.value));
 };
 
-const isRenderable = (value: unknown) =>
-  value != null && value !== false && value !== '';
+const isRenderable = (value: unknown) => value != null && value !== false && value !== '';
 
 /**
  * True when a prop resolves to something renderable, as React's checks see
@@ -239,8 +219,7 @@ const isRenderable = (value: unknown) =>
  * links).
  */
 const resolvesToJSX = (props: object, key: string) =>
-  hasJSXProp(props, key) &&
-  isRenderable((props as Record<string, unknown>)[key]);
+  hasJSXProp(props, key) && isRenderable((props as Record<string, unknown>)[key]);
 
 type PortalHandlersFor = (id: string) => CustomElementHandlers;
 
@@ -287,8 +266,7 @@ export const buildCustomPages = (
   const warnings: string[] = [];
   const nextId = createPortalIdFactory();
   const ignoredMessage =
-    options.ignoredComponentMessage ??
-    customPagesIgnoredComponent(options.componentName);
+    options.ignoredComponentMessage ?? customPagesIgnoredComponent(options.componentName);
 
   for (const entry of entries) {
     if (!isToken(CustomChildrenTokenizer, entry)) {
@@ -315,12 +293,7 @@ export const buildCustomPages = (
         !resolvesToJSX(props, 'children')
       ) {
         customPages.push({ label: props.label });
-      } else if (
-        props.url &&
-        hasIcon &&
-        props.label &&
-        hasJSXProp(props, 'children')
-      ) {
+      } else if (props.url && hasIcon && props.label && hasJSXProp(props, 'children')) {
         const id = nextId('page', props.label, props.url);
         const content = handlersFor(`content:${id}`);
         const icon = handlersFor(`icon:${id}`);
@@ -386,10 +359,7 @@ export const buildUserButtonMenuItems = (
   const nextId = createPortalIdFactory();
 
   for (const entry of entries) {
-    if (
-      !isToken(CustomChildrenTokenizer, entry) ||
-      entry.data.kind !== 'menuItems'
-    ) {
+    if (!isToken(CustomChildrenTokenizer, entry) || entry.data.kind !== 'menuItems') {
       continue;
     }
 

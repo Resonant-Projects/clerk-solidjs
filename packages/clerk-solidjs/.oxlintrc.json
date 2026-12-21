@@ -1,0 +1,115 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript"],
+  "categories": {
+    "correctness": "error"
+  },
+  "jsPlugins": [
+    "eslint-plugin-solid",
+    {
+      "name": "@eslint-community/eslint-comments",
+      "specifier": "@eslint-community/eslint-plugin-eslint-comments"
+    }
+  ],
+  "ignorePatterns": ["node_modules/**", "dist/**", "src/vendor/**"],
+  "settings": {
+    "solid": {
+      "version": 2
+    }
+  },
+  "env": {
+    "browser": true,
+    "node": true
+  },
+  "rules": {
+    "@eslint-community/eslint-comments/require-description": "error",
+    "@eslint-community/eslint-comments/no-unlimited-disable": "error",
+    "@eslint-community/eslint-comments/no-duplicate-disable": "error",
+    "@eslint-community/eslint-comments/no-unused-enable": "error",
+    "@eslint-community/eslint-comments/no-aggregating-enable": "error",
+    "@eslint-community/eslint-comments/disable-enable-pair": ["error", { "allowWholeFile": true }],
+    "@typescript-eslint/no-explicit-any": "off",
+    "@typescript-eslint/ban-ts-comment": [
+      "error",
+      {
+        "ts-ignore": true,
+        "ts-expect-error": "allow-with-description",
+        "minimumDescriptionLength": 10
+      }
+    ],
+    "@typescript-eslint/no-redundant-type-constituents": "off",
+    "@typescript-eslint/unbound-method": "off",
+    "@typescript-eslint/require-array-sort-compare": "off"
+  },
+  "overrides": [
+    {
+      "files": ["**/*.ts", "**/*.tsx"],
+      "rules": {
+        "solid/jsx-no-duplicate-props": "error",
+        "solid/jsx-no-undef": ["error", { "typescriptEnabled": true }],
+        "solid/jsx-uses-vars": "error",
+        "solid/no-innerhtml": "error",
+        "solid/jsx-no-script-url": "error",
+        "solid/no-destructure": "error",
+        "solid/prefer-for": "error",
+        "solid/removed-api": "error",
+        "solid/no-single-arg-create-effect": "error",
+        "solid/prefer-structured-class": "error",
+        "solid/no-restated-default-options": "error",
+        "solid/prefer-onSettled-for-side-effects": "error",
+        "solid/no-module-scope-reactive-primitive": "error",
+        "solid/no-accessor-as-prop": "error",
+        "solid/no-array-handlers": "error",
+        "solid/no-boolean-enumerated-attribute": "error",
+        "solid/no-unused-signal": "error",
+        "solid/no-store-mutation-outside-setter": "error",
+        "solid/no-unknown-namespaces": "error",
+        "solid/no-write-in-pure-computation": "error",
+        "solid/no-browser-globals-in-server-function": "error",
+        "solid/no-invalid-server-capture": "error",
+        "solid/require-async-server-function": "error",
+        "solid/valid-use-server": "error",
+        "solid/components-return-once": "error",
+        "solid/event-handlers": "error",
+        "solid/imports": "error",
+        "solid/no-react-deps": "error",
+        "solid/no-react-specific-props": "error",
+        "solid/reactivity": "error",
+        "solid/self-closing-comp": "error",
+        "solid/style-prop": "error",
+        "@typescript-eslint/await-thenable": "error",
+        "@typescript-eslint/no-floating-promises": "error",
+        "@typescript-eslint/no-misused-promises": "error",
+        "@typescript-eslint/only-throw-error": "error",
+        "@typescript-eslint/prefer-promise-reject-errors": "error",
+        "@typescript-eslint/use-unknown-in-catch-callback-variable": "error",
+        "@typescript-eslint/no-base-to-string": "error",
+        "@typescript-eslint/no-for-in-array": "error",
+        "@typescript-eslint/no-meaningless-void-operator": "error",
+        "@typescript-eslint/no-misused-spread": "error",
+        "@typescript-eslint/no-unnecessary-boolean-literal-compare": "error",
+        "@typescript-eslint/no-unnecessary-type-conversion": "error",
+        "@typescript-eslint/restrict-plus-operands": "error",
+        "@typescript-eslint/restrict-template-expressions": "error",
+        "@typescript-eslint/return-await": ["error", "in-try-catch"],
+        "@typescript-eslint/switch-exhaustiveness-check": [
+          "error",
+          { "considerDefaultExhaustiveForUnions": true }
+        ],
+        "@typescript-eslint/no-unnecessary-type-assertion": "error"
+      }
+    },
+    {
+      "files": ["**/__tests__/**"],
+      "rules": {
+        "@typescript-eslint/no-unnecessary-type-assertion": "off"
+      }
+    },
+    {
+      "files": ["src/components/__tests__/custom-pages.test.tsx"],
+      "rules": {
+        "solid/no-unused-signal": "off"
+      }
+    }
+  ]
+}

@@ -1,9 +1,6 @@
 import { focusManager, onlineManager } from '@tanstack/query-core';
 import { afterEach, describe, expect, it } from 'vitest';
-import {
-  __setClerkQueryClientForTest,
-  getClerkQueryClient
-} from '../clerk-query-client';
+import { __setClerkQueryClientForTest, getClerkQueryClient } from '../clerk-query-client';
 
 afterEach(() => {
   __setClerkQueryClientForTest(undefined);

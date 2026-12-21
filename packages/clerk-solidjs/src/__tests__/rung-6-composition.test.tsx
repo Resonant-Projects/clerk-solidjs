@@ -26,19 +26,12 @@ import {
 import { ClerkInstanceContextProvider } from '../contexts/clerk-instance';
 import { ClerkLoadStateContext } from '../contexts/clerk-status';
 import type { UseEmailLinkSignInReturn } from '../hooks/use-email-link';
-import {
-  MultisessionAppSupport,
-  useDerivedAuth,
-  useRoutingProps
-} from '../internal';
+import { MultisessionAppSupport, useDerivedAuth, useRoutingProps } from '../internal';
 import { IsomorphicClerk } from '../isomorphic-clerk';
 import type { ClerkJSInternals } from '../types';
 import { createCustomElementPortals } from '../utils/custom-element-portals';
 import { cleanup, render, screen } from './helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from './helpers/fake-clerk-js';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from './helpers/fake-clerk-js';
 
 afterEach(() => {
   cleanup();
@@ -70,14 +63,8 @@ describe('one ClerkProvider per tree', () => {
           return null;
         }}
       >
-        <ClerkProvider
-          publishableKey={TEST_PUBLISHABLE_KEY}
-          Clerk={clerkJS as any}
-        >
-          <ClerkProvider
-            publishableKey={TEST_PUBLISHABLE_KEY}
-            Clerk={clerkJS as any}
-          >
+        <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
+          <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
             <p>inner</p>
           </ClerkProvider>
         </ClerkProvider>
@@ -95,10 +82,7 @@ describe('one ClerkProvider per tree', () => {
       </ClerkProvider>
     ));
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={second as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={second as any}>
         <p>second island</p>
       </ClerkProvider>
     ));
@@ -111,10 +95,7 @@ describe('one ClerkProvider per tree', () => {
     const { clerkJS } = createFakeClerkJS();
     const island = () =>
       render(() => (
-        <ClerkProvider
-          publishableKey={TEST_PUBLISHABLE_KEY}
-          Clerk={clerkJS as any}
-        >
+        <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
           <p>island</p>
         </ClerkProvider>
       ));
@@ -170,8 +151,7 @@ describe('useEmailLink', () => {
 
   it('type-checks a union of resources, as it did before 4.3', () => {
     // Compiled, not run: a wrapper typed for several resources still calls it.
-    const wrapper = (resource: Accessor<SignInResource | SignUpResource>) =>
-      useEmailLink(resource);
+    const wrapper = (resource: Accessor<SignInResource | SignUpResource>) => useEmailLink(resource);
     expectTypeOf(wrapper).toBeFunction();
   });
 
@@ -225,15 +205,10 @@ const createFakeClerk = () =>
     __internal_updateProps: vi.fn()
   }) satisfies Partial<LoadedClerk & ClerkJSInternals>;
 
-const renderWithClerk = (
-  clerk: ReturnType<typeof createFakeClerk>,
-  ui: () => JSX.Element
-) =>
+const renderWithClerk = (clerk: ReturnType<typeof createFakeClerk>, ui: () => JSX.Element) =>
   render(() => (
     <ClerkInstanceContextProvider clerk={() => clerk as any}>
-      <ClerkLoadStateContext
-        value={{ status: () => 'ready', loaded: () => true }}
-      >
+      <ClerkLoadStateContext value={{ status: () => 'ready', loaded: () => true }}>
         {ui()}
       </ClerkLoadStateContext>
     </ClerkInstanceContextProvider>
@@ -245,11 +220,7 @@ describe('__experimental_asProvider and the Outlet', () => {
     const [showName, setShowName] = createSignal(true);
     renderWithClerk(clerk, () => (
       <UserButton __experimental_asProvider showName={showName()}>
-        <UserButton.UserProfilePage
-          label="Settings"
-          url="settings"
-          labelIcon={<svg />}
-        >
+        <UserButton.UserProfilePage label="Settings" url="settings" labelIcon={<svg />}>
           <p>Settings body</p>
         </UserButton.UserProfilePage>
         <nav data-testid="layout">
@@ -292,9 +263,7 @@ describe('__experimental_asProvider and the Outlet', () => {
         </div>
       </UserButton>
     ));
-    expect(
-      screen.getByTestId('slot').contains(screen.getByTestId('button-fallback'))
-    ).toBe(true);
+    expect(screen.getByTestId('slot').contains(screen.getByTestId('button-fallback'))).toBe(true);
   });
 
   it('works the same for OrganizationSwitcher', () => {
@@ -353,9 +322,7 @@ describe('__experimental_asProvider and the Outlet', () => {
       renderWithClerk(clerk, ui);
       // The component itself, and no second one for the Outlet.
       expect(clerk[mount]).toHaveBeenCalledTimes(1);
-      expect(error.mock.calls.flat().join(' ')).toContain(
-        '__experimental_Outlet'
-      );
+      expect(error.mock.calls.flat().join(' ')).toContain('__experimental_Outlet');
     }
   );
 
@@ -365,9 +332,7 @@ describe('__experimental_asProvider and the Outlet', () => {
     const clerk = createFakeClerk();
     renderWithClerk(clerk, () => <UserButton.__experimental_Outlet />);
     expect(clerk.mountUserButton).not.toHaveBeenCalled();
-    expect(error.mock.calls.flat().join(' ')).toContain(
-      '__experimental_Outlet'
-    );
+    expect(error.mock.calls.flat().join(' ')).toContain('__experimental_Outlet');
   });
 });
 
@@ -382,9 +347,7 @@ describe('UserProfileModal', () => {
     };
     renderWithClerk(clerk as any, () => (
       <UserProfileModal>
-        <UserProfileModal.Page
-          {...({ label: 'No url', labelIcon: <svg /> } as any)}
-        >
+        <UserProfileModal.Page {...({ label: 'No url', labelIcon: <svg /> } as any)}>
           <p>body</p>
         </UserProfileModal.Page>
       </UserProfileModal>
@@ -399,9 +362,7 @@ describe('custom element portals', () => {
     const [ids, setIds] = createSignal(['a', 'b']);
     const first = portals.handlersFor('b');
     render(() => (
-      <portals.CustomElements
-        elements={ids().map((id) => ({ id, render: () => null }))}
-      />
+      <portals.CustomElements elements={ids().map((id) => ({ id, render: () => null }))} />
     ));
     expect(portals.handlersFor('b')).toBe(first);
     // Clerk shows b, then the app drops it and Clerk hides it, through
@@ -464,10 +425,7 @@ describe('MultisessionAppSupport', () => {
       return <p>child</p>;
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <MultisessionAppSupport>
           <Child />
         </MultisessionAppSupport>
@@ -489,10 +447,7 @@ describe('MultisessionAppSupport within one session', () => {
     const { clerkJS } = createFakeClerkJS(signedInAs('user_1'));
     const [message, setMessage] = createSignal('first');
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <p data-testid="message">
           <MultisessionAppSupport>{message()}</MultisessionAppSupport>
         </p>
@@ -525,15 +480,11 @@ describe('useDerivedAuth', () => {
         userId: 'user_1',
         orgId: 'org_1'
       });
-      expect(auth().has({ permission: 'org:sys_memberships:manage' })).toBe(
-        true
-      );
+      expect(auth().has({ permission: 'org:sys_memberships:manage' })).toBe(true);
       expect(auth().has({ plan: 'pro' })).toBe(true);
 
       // A pending session counts as signed out by default.
-      runWithOwner(null, () =>
-        flush(() => setObject({ ...object(), sessionStatus: 'pending' }))
-      );
+      runWithOwner(null, () => flush(() => setObject({ ...object(), sessionStatus: 'pending' })));
       expect(auth().isSignedIn).toBe(false);
       dispose();
     });
@@ -546,9 +497,10 @@ describe('useRoutingProps', () => {
       routing: 'path',
       path: '/sign-in'
     });
-    expect(
-      useRoutingProps('SignIn', {}, { path: '/from-the-framework' })
-    ).toMatchObject({ routing: 'path', path: '/from-the-framework' });
+    expect(useRoutingProps('SignIn', {}, { path: '/from-the-framework' })).toMatchObject({
+      routing: 'path',
+      path: '/from-the-framework'
+    });
     expect(() => useRoutingProps('SignIn', {})).toThrow(/path/);
   });
 
@@ -558,11 +510,7 @@ describe('useRoutingProps', () => {
       path: undefined
     });
     // A framework's default path does not survive the app's hash routing.
-    const hashed = useRoutingProps(
-      'SignIn',
-      { routing: 'hash' },
-      { path: '/sign-in' }
-    );
+    const hashed = useRoutingProps('SignIn', { routing: 'hash' }, { path: '/sign-in' });
     expect(hashed.routing).toBe('hash');
     expect((hashed as { path?: string }).path).toBeUndefined();
     expect(() =>

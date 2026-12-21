@@ -13,7 +13,8 @@ type WithRuntime = { runtime?: Record<string, any> };
  */
 const requestRuntime = (): Record<string, any> | undefined => {
   const event = getRequestEvent() as
-    { request?: WithRuntime; nativeEvent?: { req?: WithRuntime } } | undefined;
+    | { request?: WithRuntime; nativeEvent?: { req?: WithRuntime } }
+    | undefined;
   return event?.request?.runtime ?? event?.nativeEvent?.req?.runtime;
 };
 
@@ -33,8 +34,7 @@ export const getEnvVariable = (
 
 /** `VITE_<name>` (exposed to the browser by Vite), then `<name>`. */
 const getPublicEnvVariable = (name: string, context?: Record<string, any>) =>
-  getEnvVariable(`VITE_${name}`, '', context) ||
-  getEnvVariable(name, '', context);
+  getEnvVariable(`VITE_${name}`, '', context) || getEnvVariable(name, '', context);
 
 export const getPublicEnvVariables = (
   context: Record<string, any> | undefined = requestRuntime()
@@ -57,10 +57,9 @@ export const getPublicEnvVariables = (
     prefetchUI: get('CLERK_PREFETCH_UI') === 'false' ? false : undefined,
     telemetryDisabled: isTruthy(get('CLERK_TELEMETRY_DISABLED')),
     telemetryDebug: isTruthy(get('CLERK_TELEMETRY_DEBUG')),
-    unsafeDisableDevelopmentModeConsoleWarning:
-      unsafeDisableDevelopmentModeConsoleWarning
-        ? isTruthy(unsafeDisableDevelopmentModeConsoleWarning)
-        : undefined,
+    unsafeDisableDevelopmentModeConsoleWarning: unsafeDisableDevelopmentModeConsoleWarning
+      ? isTruthy(unsafeDisableDevelopmentModeConsoleWarning)
+      : undefined,
     newSubscriptionRedirectUrl: get('CLERK_CHECKOUT_CONTINUE_URL')
   };
 };

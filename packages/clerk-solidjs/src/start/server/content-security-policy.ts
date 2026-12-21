@@ -96,9 +96,7 @@ const DIRECTIVE_KEYWORDS: Partial<Record<string, Set<string>>> = {
 
 const isSourceList = (directive: string) =>
   /-src(-elem|-attr)?$/.test(directive) ||
-  ['base-uri', 'form-action', 'frame-ancestors', 'navigate-to'].includes(
-    directive
-  );
+  ['base-uri', 'form-action', 'frame-ancestors', 'navigate-to'].includes(directive);
 
 const defaultDirectives = (): Record<string, string[]> => ({
   'connect-src': [
@@ -141,13 +139,10 @@ const defaultDirectives = (): Record<string, string[]> => ({
 /** Quotes the keywords (`self`, `none`, …), which CSP requires. */
 const formatValue = (directive: string, value: string) => {
   const unquoted = value.replace(/^'|'$/g, '');
-  const keywords = isSourceList(directive)
-    ? SOURCE_KEYWORDS
-    : DIRECTIVE_KEYWORDS[directive];
+  const keywords = isSourceList(directive) ? SOURCE_KEYWORDS : DIRECTIVE_KEYWORDS[directive];
   // Keywords match in any case, since browsers want them lowercase, except
   // in trusted-types, where the other words are case-sensitive policy names.
-  const keyword =
-    directive === 'trusted-types' ? unquoted : unquoted.toLowerCase();
+  const keyword = directive === 'trusted-types' ? unquoted : unquoted.toLowerCase();
   return keywords?.has(keyword) ? `'${keyword}'` : value;
 };
 
@@ -228,10 +223,7 @@ export const createContentSecurityPolicyHeaders = (
   );
 
   if (options.reportTo) {
-    headers.push([
-      constants.Headers.ReportingEndpoints,
-      `csp-endpoint="${options.reportTo}"`
-    ]);
+    headers.push([constants.Headers.ReportingEndpoints, `csp-endpoint="${options.reportTo}"`]);
   }
 
   headers.push([

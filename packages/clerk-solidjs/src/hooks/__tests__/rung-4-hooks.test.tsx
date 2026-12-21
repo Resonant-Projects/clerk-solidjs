@@ -14,14 +14,8 @@ import {
   useOrganizationList
 } from '../..';
 import { cleanup, render } from '../../__tests__/helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
-import {
-  __setClerkQueryClientForTest,
-  getClerkQueryClient
-} from '../../query/clerk-query-client';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
+import { __setClerkQueryClientForTest, getClerkQueryClient } from '../../query/clerk-query-client';
 
 const signedInUser = (fields: Record<string, unknown> = {}) =>
   ({
@@ -63,9 +57,7 @@ const renderInProvider = (clerkJS: unknown, ui: () => JSX.Element) =>
   ));
 
 beforeEach(() => {
-  __setClerkQueryClientForTest(
-    new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  );
+  __setClerkQueryClientForTest(new QueryClient({ defaultOptions: { queries: { retry: false } } }));
 });
 
 afterEach(() => {
@@ -86,9 +78,7 @@ describe('useAPIKeys', () => {
       return null;
     });
 
-    await vi.waitFor(() =>
-      expect(keys.data()).toEqual([{ id: 'key_1', name: 'CI' }])
-    );
+    await vi.waitFor(() => expect(keys.data()).toEqual([{ id: 'key_1', name: 'CI' }]));
     expect(getAll).toHaveBeenCalledWith(
       expect.objectContaining({
         subject: 'org_1',
@@ -191,9 +181,7 @@ describe('previous data across accounts', () => {
     const getConsentInfo = vi
       .fn()
       .mockResolvedValueOnce({ oauthApplicationName: 'For user 1' })
-      .mockImplementationOnce(
-        () => new Promise((resolve) => (finishSecond = resolve))
-      );
+      .mockImplementationOnce(() => new Promise((resolve) => (finishSecond = resolve)));
     const { clerkJS, emit } = (() => {
       const fake = createFakeClerkJS({
         user: signedInUser(),
@@ -212,9 +200,7 @@ describe('previous data across accounts', () => {
       consent = useOAuthConsent(() => ({ oauthClientId: 'client_a' }));
       return null;
     });
-    await vi.waitFor(() =>
-      expect(consent.data()?.oauthApplicationName).toBe('For user 1')
-    );
+    await vi.waitFor(() => expect(consent.data()?.oauthApplicationName).toBe('For user 1'));
 
     const nextUser = signedInUser({ id: 'user_2' });
     emit({
@@ -230,18 +216,14 @@ describe('previous data across accounts', () => {
     expect(consent.data()).toBeUndefined();
 
     finishSecond({ oauthApplicationName: 'For user 2' });
-    await vi.waitFor(() =>
-      expect(consent.data()?.oauthApplicationName).toBe('For user 2')
-    );
+    await vi.waitFor(() => expect(consent.data()?.oauthApplicationName).toBe('For user 2'));
   });
 });
 
 describe('useOAuthConsent', () => {
   // @clerk/shared 4.50.0: how many organizations one consent can grant.
   it('types maxOrganizations on the consent info', () => {
-    expectTypeOf<
-      NonNullable<ReturnType<ReturnType<typeof useOAuthConsent>['data']>>
-    >()
+    expectTypeOf<NonNullable<ReturnType<ReturnType<typeof useOAuthConsent>['data']>>>()
       .toHaveProperty('maxOrganizations')
       .toEqualTypeOf<number | undefined>();
   });
@@ -261,18 +243,14 @@ describe('useOAuthConsent', () => {
       return null;
     });
 
-    await vi.waitFor(() =>
-      expect(consent.data()?.oauthApplicationName).toBe('App client_a')
-    );
+    await vi.waitFor(() => expect(consent.data()?.oauthApplicationName).toBe('App client_a'));
     expect(getConsentInfo).toHaveBeenCalledWith({
       oauthClientId: 'client_a',
       scope: 'openid'
     });
 
     setClientId('client_b');
-    await vi.waitFor(() =>
-      expect(consent.data()?.oauthApplicationName).toBe('App client_b')
-    );
+    await vi.waitFor(() => expect(consent.data()?.oauthApplicationName).toBe('App client_b'));
   });
 
   it('fetches nothing without a client id', async () => {
@@ -419,27 +397,19 @@ describe('useOrganizationCreationDefaults', () => {
     const getOrganizationCreationDefaults = vi.fn(async () => ({
       form: { name: 'Acme' }
     }));
-    const clerkJS = setup(
-      environment(true),
-      signedInUser({ getOrganizationCreationDefaults })
-    );
+    const clerkJS = setup(environment(true), signedInUser({ getOrganizationCreationDefaults }));
     let defaults!: ReturnType<typeof useOrganizationCreationDefaults>;
     renderInProvider(clerkJS, () => {
       defaults = useOrganizationCreationDefaults();
       return null;
     });
 
-    await vi.waitFor(() =>
-      expect(defaults.data()).toEqual({ form: { name: 'Acme' } })
-    );
+    await vi.waitFor(() => expect(defaults.data()).toEqual({ form: { name: 'Acme' } }));
   });
 
   it('fetches nothing when they are turned off', async () => {
     const getOrganizationCreationDefaults = vi.fn();
-    const clerkJS = setup(
-      environment(false),
-      signedInUser({ getOrganizationCreationDefaults })
-    );
+    const clerkJS = setup(environment(false), signedInUser({ getOrganizationCreationDefaults }));
     renderInProvider(clerkJS, () => {
       useOrganizationCreationDefaults();
       return null;
@@ -474,11 +444,9 @@ describe('the enable-organizations prompt', () => {
   it('is asked for by useOrganizationList only when it lists something', async () => {
     expect(await askedBy(() => useOrganizationList())).toEqual([]);
     cleanup();
-    expect(
-      await askedBy(() =>
-        useOrganizationList(() => ({ userMemberships: true }))
-      )
-    ).toEqual([{ for: 'organizations', caller: 'useOrganizationList' }]);
+    expect(await askedBy(() => useOrganizationList(() => ({ userMemberships: true })))).toEqual([
+      { for: 'organizations', caller: 'useOrganizationList' }
+    ]);
   });
 
   it("is not asked for by Clerk's own components, which skip it", async () => {

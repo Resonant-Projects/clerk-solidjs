@@ -45,9 +45,7 @@ export function clearAuthenticatedQueries(): void {
 }
 
 /** Test-only: install a client with deterministic defaults, or reset it. */
-export function __setClerkQueryClientForTest(
-  client: QueryClient | undefined
-): void {
+export function __setClerkQueryClientForTest(client: QueryClient | undefined): void {
   clerkQueryClient?.unmount();
   client?.mount();
   clerkQueryClient = client;

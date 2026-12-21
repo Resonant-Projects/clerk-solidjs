@@ -7,10 +7,7 @@ import type {
 } from '../..';
 import { ClerkProvider, useReverification } from '../..';
 import { cleanup, render } from '../../__tests__/helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
 
 // `passReverificationResult`, from @clerk/shared 4.46.0's useReverification.
 // clerk-js 6.44.0's modal calls `afterVerification` with what the
@@ -47,10 +44,7 @@ const wrap = (
 };
 
 const needsReverification = () =>
-  vi
-    .fn()
-    .mockResolvedValueOnce(reverificationError('strict'))
-    .mockResolvedValueOnce('saved');
+  vi.fn().mockResolvedValueOnce(reverificationError('strict')).mockResolvedValueOnce('saved');
 
 afterEach(() => {
   cleanup();

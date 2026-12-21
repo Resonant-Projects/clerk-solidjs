@@ -64,17 +64,12 @@ describe('useSignIn', () => {
         <>
           <p data-testid="status">{signIn.status}</p>
           <p data-testid="fetch">{state.fetchStatus}</p>
-          <p data-testid="error">
-            {errors.fields.identifier?.message ?? 'none'}
-          </p>
+          <p data-testid="error">{errors.fields.identifier?.message ?? 'none'}</p>
         </>
       );
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <Form />
       </ClerkProvider>
     ));
@@ -117,10 +112,7 @@ describe('useSignIn', () => {
       return null;
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <Form />
       </ClerkProvider>
     ));
@@ -144,10 +136,7 @@ describe('useSignIn', () => {
       return <p data-testid="status">{signIn.status}</p>;
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <Form />
       </ClerkProvider>
     ));
@@ -178,10 +167,7 @@ describe('useSignIn', () => {
         return null;
       };
       render(() => (
-        <ClerkProvider
-          publishableKey={TEST_PUBLISHABLE_KEY}
-          Clerk={clerkJS as any}
-        >
+        <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
           <Form />
         </ClerkProvider>
       ));
@@ -209,10 +195,7 @@ describe('useSignIn', () => {
       return null;
     };
     const { unmount } = render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <Form />
       </ClerkProvider>
     ));
@@ -226,9 +209,7 @@ describe('useSignIn', () => {
 
 describe('when clerk-js fails to load', () => {
   it('rejects a method called before, and one called after', async () => {
-    const consoleError = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => {});
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { clerkJS } = setup({ signIn: new FakeSignInFuture() });
     clerkJS.load.mockRejectedValue(new Error('blocked'));
 
@@ -238,10 +219,7 @@ describe('when clerk-js fails to load', () => {
       return null;
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <Form />
       </ClerkProvider>
     ));
@@ -250,9 +228,9 @@ describe('when clerk-js fails to load', () => {
     await expect(before).rejects.toMatchObject({
       code: 'clerk_js_failed_to_load'
     });
-    await expect(
-      signIn.create({ identifier: 'a@example.com' })
-    ).rejects.toMatchObject({ code: 'clerk_js_failed_to_load' });
+    await expect(signIn.create({ identifier: 'a@example.com' })).rejects.toMatchObject({
+      code: 'clerk_js_failed_to_load'
+    });
     consoleError.mockRestore();
   });
 });
@@ -272,10 +250,7 @@ describe('useSignUp', () => {
       );
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <Form />
       </ClerkProvider>
     ));
@@ -295,18 +270,10 @@ describe('Slack workspace hint', () => {
   it('types slackTeamIdHint on the sign-in and sign-up methods that accept it', () => {
     type SignIn = SignInSignalValue['signIn'];
     type SignUp = SignUpSignalValue['signUp'];
-    expectTypeOf<Parameters<SignIn['sso']>[0]>().toHaveProperty(
-      'slackTeamIdHint'
-    );
-    expectTypeOf<Parameters<SignIn['create']>[0]>().toHaveProperty(
-      'slackTeamIdHint'
-    );
-    expectTypeOf<Parameters<SignUp['sso']>[0]>().toHaveProperty(
-      'slackTeamIdHint'
-    );
-    expectTypeOf<Parameters<SignUp['create']>[0]>().toHaveProperty(
-      'slackTeamIdHint'
-    );
+    expectTypeOf<Parameters<SignIn['sso']>[0]>().toHaveProperty('slackTeamIdHint');
+    expectTypeOf<Parameters<SignIn['create']>[0]>().toHaveProperty('slackTeamIdHint');
+    expectTypeOf<Parameters<SignUp['sso']>[0]>().toHaveProperty('slackTeamIdHint');
+    expectTypeOf<Parameters<SignUp['create']>[0]>().toHaveProperty('slackTeamIdHint');
   });
 
   it("passes the hint to clerk-js's sso() and create() unchanged once Clerk loads", async () => {
@@ -331,10 +298,7 @@ describe('Slack workspace hint', () => {
       return null;
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <Form />
       </ClerkProvider>
     ));
@@ -367,12 +331,10 @@ describe('Slack workspace hint', () => {
 describe('passkey sign-in on the device only', () => {
   it('types preferImmediatelyAvailableCredentials on passkey() and authenticateWithPasskey()', () => {
     type SignIn = SignInSignalValue['signIn'];
-    type LegacySignIn = NonNullable<
-      ReturnType<ReturnType<typeof legacy.useSignIn>['signIn']>
-    >;
-    expectTypeOf<
-      NonNullable<Parameters<SignIn['passkey']>[0]>
-    >().toHaveProperty('preferImmediatelyAvailableCredentials');
+    type LegacySignIn = NonNullable<ReturnType<ReturnType<typeof legacy.useSignIn>['signIn']>>;
+    expectTypeOf<NonNullable<Parameters<SignIn['passkey']>[0]>>().toHaveProperty(
+      'preferImmediatelyAvailableCredentials'
+    );
     expectTypeOf<
       NonNullable<Parameters<LegacySignIn['authenticateWithPasskey']>[0]>
     >().toHaveProperty('preferImmediatelyAvailableCredentials');
@@ -388,10 +350,7 @@ describe('passkey sign-in on the device only', () => {
       return null;
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <Form />
       </ClerkProvider>
     ));
@@ -417,10 +376,7 @@ describe('useWaitlist', () => {
       return null;
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <Form />
       </ClerkProvider>
     ));
@@ -447,10 +403,7 @@ describe('the legacy entry', () => {
       return null;
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <Form />
       </ClerkProvider>
     ));
@@ -476,9 +429,7 @@ describe('sign-up create() and update() options', () => {
       phoneNumber: '+15555550100',
       channel: 'whatsapp' as const
     }).toExtend<NonNullable<Parameters<SignUp['create']>[0]>>();
-    expectTypeOf<NonNullable<Parameters<SignUp['update']>[0]>>().toHaveProperty(
-      'password'
-    );
+    expectTypeOf<NonNullable<Parameters<SignUp['update']>[0]>>().toHaveProperty('password');
   });
 
   it("passes both to clerk-js's sign-up unchanged once Clerk loads", async () => {
@@ -494,10 +445,7 @@ describe('sign-up create() and update() options', () => {
       return null;
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <Form />
       </ClerkProvider>
     ));

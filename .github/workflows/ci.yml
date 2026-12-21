@@ -172,9 +172,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - name: Prettier
+          - name: Oxfmt
             script: format:check
-          - name: ESLint
+          - name: Oxlint
             script: lint
           - name: TypeScript
             script: type-check

@@ -27,18 +27,14 @@ type FakeClerk = ReturnType<typeof createFakeClerk>;
 const renderWithClerk = (clerk: FakeClerk, ui: () => JSX.Element) =>
   render(() => (
     <ClerkInstanceContextProvider clerk={() => clerk as any}>
-      <ClerkLoadStateContext
-        value={{ status: () => 'ready', loaded: () => true }}
-      >
+      <ClerkLoadStateContext value={{ status: () => 'ready', loaded: () => true }}>
         {ui()}
       </ClerkLoadStateContext>
     </ClerkInstanceContextProvider>
   ));
 
 /** Props from the latest mount or updateProps call. */
-const Icon = (props: { name: string }) => (
-  <svg data-testid={`icon-${props.name}`} />
-);
+const Icon = (props: { name: string }) => <svg data-testid={`icon-${props.name}`} />;
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -88,19 +84,14 @@ describe('<UserProfileModal />', () => {
 
     renderWithClerk(clerk, () => (
       <UserProfileModal __experimental_startPath="/notifications">
-        <UserProfileModal.Page
-          label={label()}
-          url="notifications"
-          labelIcon={<Icon name="bell" />}
-        >
+        <UserProfileModal.Page label={label()} url="notifications" labelIcon={<Icon name="bell" />}>
           <p data-testid="live-page">Notification settings</p>
         </UserProfileModal.Page>
       </UserProfileModal>
     ));
 
     // Clerk shows the sidebar icon while the modal is open.
-    const [opened] = clerk.openUserProfile.mock.calls[0]![0]
-      .customPages as CustomPage[];
+    const [opened] = clerk.openUserProfile.mock.calls[0]![0].customPages as CustomPage[];
     const iconNode = document.createElement('div');
     document.body.appendChild(iconNode);
     opened!.mountIcon!(iconNode as HTMLDivElement);
@@ -129,11 +120,7 @@ describe('<UserProfileModal />', () => {
 
     renderWithClerk(clerk, () => (
       <UserProfileModal>
-        <UserProfileModal.Page
-          label={label()}
-          url="notifications"
-          labelIcon={<Icon name="bell" />}
-        >
+        <UserProfileModal.Page label={label()} url="notifications" labelIcon={<Icon name="bell" />}>
           <p>Notification settings</p>
         </UserProfileModal.Page>
       </UserProfileModal>
@@ -154,11 +141,7 @@ describe('<UserProfileModal />', () => {
       <UserProfileModal>
         <Show when={selected()}>
           {(item) => (
-            <UserProfileModal.Page
-              label="Selected"
-              url="selected"
-              labelIcon={<Icon name="sel" />}
-            >
+            <UserProfileModal.Page label="Selected" url="selected" labelIcon={<Icon name="sel" />}>
               <p data-testid="selected-body">{item().text}</p>
             </UserProfileModal.Page>
           )}
@@ -166,8 +149,7 @@ describe('<UserProfileModal />', () => {
       </UserProfileModal>
     ));
 
-    const [page] = clerk.openUserProfile.mock.calls[0]![0]
-      .customPages as CustomPage[];
+    const [page] = clerk.openUserProfile.mock.calls[0]![0].customPages as CustomPage[];
     const iconNode = document.createElement('div');
     const pageNode = document.createElement('div');
     document.body.append(iconNode, pageNode);
@@ -196,11 +178,7 @@ describe('<UserProfileModal />', () => {
     renderWithClerk(clerk, () => (
       <UserProfileModal>
         <Show when={show()}>
-          <UserProfileModal.Page
-            label="Added"
-            url="added"
-            labelIcon={<Icon name="added" />}
-          >
+          <UserProfileModal.Page label="Added" url="added" labelIcon={<Icon name="added" />}>
             <p>Added</p>
           </UserProfileModal.Page>
         </Show>

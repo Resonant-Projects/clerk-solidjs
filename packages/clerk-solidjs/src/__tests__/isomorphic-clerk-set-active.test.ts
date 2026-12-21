@@ -20,9 +20,7 @@ const loadedClerk = async (setActive: (params: unknown) => Promise<void>) => {
 
 describe('IsomorphicClerk setActive', () => {
   it('hands params to clerk-js unchanged', async () => {
-    const { clerkJS, isomorphicClerk } = await loadedClerk(
-      async () => undefined
-    );
+    const { clerkJS, isomorphicClerk } = await loadedClerk(async () => undefined);
     const navigate = vi.fn();
     const params = { session: 'sess_123', navigate };
 
@@ -43,9 +41,7 @@ describe('IsomorphicClerk setActive', () => {
       throw networkError;
     });
 
-    await expect(
-      isomorphicClerk.setActive({ session: 'sess_123' })
-    ).rejects.toBe(networkError);
+    await expect(isomorphicClerk.setActive({ session: 'sess_123' })).rejects.toBe(networkError);
   });
 
   it('rejects before clerk-js exists', async () => {

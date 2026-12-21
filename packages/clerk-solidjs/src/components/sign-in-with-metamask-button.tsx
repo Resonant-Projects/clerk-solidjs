@@ -9,14 +9,7 @@ import { withClerk } from './with-clerk';
  */
 export const SignInWithMetamaskButton = withClerk(
   (props: WithClerkProp<SignInWithMetamaskButtonProps>) => {
-    const rest = omit(
-      props,
-      'children',
-      'onClick',
-      'clerk',
-      'redirectUrl',
-      'mode'
-    );
+    const rest = omit(props, 'children', 'onClick', 'clerk', 'redirectUrl', 'mode');
 
     const authenticate = () =>
       props.clerk().authenticateWithMetamask({

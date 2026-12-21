@@ -8,19 +8,9 @@ import type {
 import type { JSX } from '@solidjs/web';
 import { createEffect, flush } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  ClerkProvider,
-  Show,
-  useAuth,
-  useSession,
-  useSessionList,
-  useUser
-} from '../..';
+import { ClerkProvider, Show, useAuth, useSession, useSessionList, useUser } from '../..';
 import { cleanup, render, screen } from '../../__tests__/helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
 
 const organization = {
   id: 'org_1',

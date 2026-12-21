@@ -1,12 +1,6 @@
 import { validateReverificationConfig } from '@clerk/shared/authorization';
-import {
-  isReverificationHint,
-  reverificationError
-} from '@clerk/shared/authorization-errors';
-import {
-  ClerkRuntimeError,
-  isClerkAPIResponseError
-} from '@clerk/shared/error';
+import { isReverificationHint, reverificationError } from '@clerk/shared/authorization-errors';
+import { ClerkRuntimeError, isClerkAPIResponseError } from '@clerk/shared/error';
 import { eventMethodCalled } from '@clerk/shared/telemetry';
 import type {
   ReverificationPrefill,
@@ -33,9 +27,7 @@ async function resolveResult<T>(
   } catch (error) {
     if (
       isClerkAPIResponseError(error) &&
-      error.errors.find(
-        ({ code }) => code === CLERK_API_REVERIFICATION_ERROR_CODE
-      )
+      error.errors.find(({ code }) => code === CLERK_API_REVERIFICATION_ERROR_CODE)
     ) {
       return reverificationError();
     }
@@ -98,9 +90,7 @@ export type UseReverificationResultOptions<Args extends any[] = any[]> = {
    * Called instead of opening Clerk's reverification modal, for apps that
    * render their own. Call `complete` or `cancel` when it is done.
    */
-  onNeedsReverification?: (
-    properties: NeedsReverificationResultParameters
-  ) => void;
+  onNeedsReverification?: (properties: NeedsReverificationResultParameters) => void;
   /**
    * Called with the returned function's arguments when reverification is
    * needed; see `UseReverificationOptions`.
@@ -145,12 +135,8 @@ export type UseReverificationResult<
 > = (...args: Args) => Promise<ExcludeClerkError<Awaited<ReturnType<Fetcher>>>>;
 
 /** The fetcher's parameters after the leading `ReverificationResult`. */
-type ParametersAfterResult<
-  Fetcher extends (...args: any[]) => Promise<any> | undefined
-> =
-  Parameters<Fetcher> extends [any?, ...infer Rest]
-    ? Rest
-    : Parameters<Fetcher>;
+type ParametersAfterResult<Fetcher extends (...args: any[]) => Promise<any> | undefined> =
+  Parameters<Fetcher> extends [any?, ...infer Rest] ? Rest : Parameters<Fetcher>;
 
 /**
  * Wraps a fetcher that may need the user to verify again. When it returns
@@ -167,9 +153,7 @@ type ParametersAfterResult<
  *   user()?.update({ primaryEmailAddressId: emailAddressId })
  * );
  */
-export function useReverification<
-  Fetcher extends (...args: any[]) => Promise<any> | undefined
->(
+export function useReverification<Fetcher extends (...args: any[]) => Promise<any> | undefined>(
   fetcher: Fetcher &
     ((
       reverification: ReverificationResult | undefined,
@@ -177,9 +161,7 @@ export function useReverification<
     ) => Promise<any> | undefined),
   options: UseReverificationResultOptions<ParametersAfterResult<Fetcher>>
 ): UseReverificationResult<Fetcher, ParametersAfterResult<Fetcher>>;
-export function useReverification<
-  Fetcher extends (...args: any[]) => Promise<any> | undefined
->(
+export function useReverification<Fetcher extends (...args: any[]) => Promise<any> | undefined>(
   fetcher: Fetcher,
   options?: UseReverificationOptions<Parameters<Fetcher>>
 ): UseReverificationResult<Fetcher>;
@@ -206,10 +188,8 @@ export function useReverification(
   );
 
   const passResult = options?.passReverificationResult === true;
-  const callFetcher = (
-    reverification: ReverificationResult | undefined,
-    args: unknown[]
-  ) => (passResult ? fetcher(reverification, ...args) : fetcher(...args));
+  const callFetcher = (reverification: ReverificationResult | undefined, args: unknown[]) =>
+    passResult ? fetcher(reverification, ...args) : fetcher(...args);
 
   return async (...args: unknown[]) => {
     let result = await resolveResult(callFetcher(undefined, args));
@@ -217,16 +197,12 @@ export function useReverification(
     if (isReverificationHint(result)) {
       let resolve!: (result: ReverificationResult | undefined) => void;
       let reject!: (error: unknown) => void;
-      const verified = new Promise<ReverificationResult | undefined>(
-        (res, rej) => {
-          resolve = res;
-          reject = rej;
-        }
-      );
+      const verified = new Promise<ReverificationResult | undefined>((res, rej) => {
+        resolve = res;
+        reject = rej;
+      });
 
-      const config = validateReverificationConfig(
-        result.clerk_error.metadata?.reverification
-      );
+      const config = validateReverificationConfig(result.clerk_error.metadata?.reverification);
       const level = config ? config().level : undefined;
 
       const cancel = () =>

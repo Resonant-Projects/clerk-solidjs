@@ -55,8 +55,7 @@ export function getResponseClerkState(
     __unsafeDisableDevelopmentModeConsoleWarning:
       publicEnvs.unsafeDisableDevelopmentModeConsoleWarning,
     // A server-only CLERK_CHECKOUT_CONTINUE_URL reaches the browser this way.
-    __newSubscriptionRedirectUrl:
-      publicEnvs.newSubscriptionRedirectUrl || undefined,
+    __newSubscriptionRedirectUrl: publicEnvs.newSubscriptionRedirectUrl || undefined,
     __signInForceRedirectUrl:
       additionalStateOptions.signInForceRedirectUrl ||
       getEnvVariable('CLERK_SIGN_IN_FORCE_REDIRECT_URL') ||

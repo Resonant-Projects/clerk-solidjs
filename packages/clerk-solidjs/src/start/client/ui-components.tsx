@@ -24,8 +24,7 @@ import {
  * The router disposes that context when it navigates to another route, so a
  * component on its way out is not sent the next route's path.
  */
-const useRoutePath = (): Accessor<string | undefined> =>
-  useResolvedPath(() => '');
+const useRoutePath = (): Accessor<string | undefined> => useResolvedPath(() => '');
 
 /**
  * @clerk/react's useRoutingProps: path routing by default, with `path`
@@ -42,9 +41,7 @@ const withRoutingProps = <P extends RoutingOptions>(
       errorThrower.throw(noPathProvidedError(componentName));
     }
     if (routing !== 'path' && props.path) {
-      errorThrower.throw(
-        incompatibleRoutingWithPathProvidedError(componentName)
-      );
+      errorThrower.throw(incompatibleRoutingWithPathProvidedError(componentName));
     }
   });
   return merge(props, {
@@ -52,9 +49,7 @@ const withRoutingProps = <P extends RoutingOptions>(
       return props.routing ?? 'path';
     },
     get path() {
-      return (props.routing ?? 'path') === 'path'
-        ? (props.path ?? routePath())
-        : undefined;
+      return (props.routing ?? 'path') === 'path' ? (props.path ?? routePath()) : undefined;
     }
   }) as P;
 };
@@ -81,26 +76,19 @@ export const SignUp = (props: PropsOf<typeof BaseSignUp>): JSX.Element => {
 export const UserProfile: typeof BaseUserProfile = Object.assign(
   (props: PropsOf<typeof BaseUserProfile>): JSX.Element => {
     const path = useRoutePath();
-    return (
-      <BaseUserProfile {...withRoutingProps('UserProfile', props, path)} />
-    );
+    return <BaseUserProfile {...withRoutingProps('UserProfile', props, path)} />;
   },
   { Page: BaseUserProfile.Page, Link: BaseUserProfile.Link }
 );
 
 /** `<OrganizationProfile>` with path routing on the current route. */
-export const OrganizationProfile: typeof BaseOrganizationProfile =
-  Object.assign(
-    (props: PropsOf<typeof BaseOrganizationProfile>): JSX.Element => {
-      const path = useRoutePath();
-      return (
-        <BaseOrganizationProfile
-          {...withRoutingProps('OrganizationProfile', props, path)}
-        />
-      );
-    },
-    { Page: BaseOrganizationProfile.Page, Link: BaseOrganizationProfile.Link }
-  );
+export const OrganizationProfile: typeof BaseOrganizationProfile = Object.assign(
+  (props: PropsOf<typeof BaseOrganizationProfile>): JSX.Element => {
+    const path = useRoutePath();
+    return <BaseOrganizationProfile {...withRoutingProps('OrganizationProfile', props, path)} />;
+  },
+  { Page: BaseOrganizationProfile.Page, Link: BaseOrganizationProfile.Link }
+);
 
 type OrganizationListProps = PropsOf<typeof BaseOrganizationList>;
 

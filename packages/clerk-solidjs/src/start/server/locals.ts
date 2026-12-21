@@ -1,8 +1,5 @@
 import type { ClerkState } from '../client/types';
-import type {
-  ClerkRequestLocals,
-  SessionAuthObjectWithRedirect
-} from './types';
+import type { ClerkRequestLocals, SessionAuthObjectWithRedirect } from './types';
 
 /**
  * The key `clerkMiddleware()` keeps its request state under. A symbol, so it
@@ -11,9 +8,7 @@ import type {
  *
  * @internal
  */
-export const CLERK_LOCALS = Symbol.for(
-  '@resonant-projects/clerk-solidjs/locals'
-);
+export const CLERK_LOCALS = Symbol.for('@resonant-projects/clerk-solidjs/locals');
 
 /** @internal What `clerkMiddleware()` puts on `event.locals`. */
 export type ClerkLocals = {

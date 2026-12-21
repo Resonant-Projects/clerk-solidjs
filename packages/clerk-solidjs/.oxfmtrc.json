@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "trailingComma": "none",
+  "singleQuote": true,
+  "sortImports": {
+    "newlinesBetween": false
+  },
+  "ignorePatterns": ["dist", "node_modules", "pnpm-lock.yaml", "src/vendor"]
+}

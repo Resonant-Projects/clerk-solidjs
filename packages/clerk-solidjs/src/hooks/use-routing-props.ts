@@ -1,10 +1,7 @@
 import type { RoutingOptions } from '@clerk/shared/types';
 import { merge, omit, untrack } from 'solid-js';
 import { errorThrower } from '../errors/error-thrower';
-import {
-  incompatibleRoutingWithPathProvidedError,
-  noPathProvidedError
-} from '../errors/messages';
+import { incompatibleRoutingWithPathProvidedError, noPathProvidedError } from '../errors/messages';
 
 /**
  * A component's props with Clerk's routing defaults, as
@@ -19,8 +16,7 @@ export function useRoutingProps<T extends RoutingOptions>(
   props: T,
   routingOptions?: RoutingOptions
 ): T {
-  const routing = () =>
-    props.routing || routingOptions?.routing || ('path' as const);
+  const routing = () => props.routing || routingOptions?.routing || ('path' as const);
 
   untrack(() => {
     if (routing() === 'path') {
@@ -28,9 +24,7 @@ export function useRoutingProps<T extends RoutingOptions>(
         errorThrower.throw(noPathProvidedError(componentName));
       }
     } else if (props.path) {
-      errorThrower.throw(
-        incompatibleRoutingWithPathProvidedError(componentName)
-      );
+      errorThrower.throw(incompatibleRoutingWithPathProvidedError(componentName));
     }
   });
 
@@ -44,9 +38,7 @@ export function useRoutingProps<T extends RoutingOptions>(
       return routing();
     },
     get path() {
-      return routing() === 'path'
-        ? props.path || routingOptions?.path
-        : undefined;
+      return routing() === 'path' ? props.path || routingOptions?.path : undefined;
     }
   }) as unknown as T;
 }

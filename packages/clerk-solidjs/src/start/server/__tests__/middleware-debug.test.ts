@@ -1,12 +1,4 @@
-import {
-  afterEach,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  type MockInstance,
-  vi
-} from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, type MockInstance, vi } from 'vitest';
 import { TEST_PUBLISHABLE_KEY } from '../../../__tests__/helpers/fake-clerk-js';
 
 const backend = vi.hoisted(() => ({
@@ -28,10 +20,7 @@ vi.mock('@clerk/backend/proxy', async (importOriginal) => ({
   clerkFrontendApiProxy: backend.proxy
 }));
 
-import {
-  createClerkRequest,
-  signedOutAuthObject
-} from '@clerk/backend/internal';
+import { createClerkRequest, signedOutAuthObject } from '@clerk/backend/internal';
 import { clerkMiddleware } from '../middleware';
 import { requestEvent as fetchEvent } from './request';
 
@@ -49,10 +38,7 @@ const signedOutAuth = () => ({
   debug: () => ({ secretKey: 'sk_test' })
 });
 
-const requestState = (
-  headers = new Headers(),
-  overrides: Record<string, unknown> = {}
-) => ({
+const requestState = (headers = new Headers(), overrides: Record<string, unknown> = {}) => ({
   status: 'signed-out',
   headers,
   isSignedIn: false,
@@ -90,10 +76,7 @@ describe('debug', () => {
     headers.append('set-cookie', SESSION_COOKIE);
     backend.authenticateRequest.mockResolvedValue(requestState(headers));
 
-    await clerkMiddleware({ ...options, debug: true })(
-      fetchEvent(),
-      async () => new Response()
-    );
+    await clerkMiddleware({ ...options, debug: true })(fetchEvent(), async () => new Response());
 
     const output = log.mock.calls.map((call) => call.join(' ')).join('\n');
     expect(output).toContain('[clerk debug start: clerkMiddleware]');
@@ -116,14 +99,11 @@ describe('debug', () => {
             authorization: 'Bearer ak_live_machinetokensecret',
             'proxy-authorization': 'Basic cHJveHlzZWNyZXQ=',
             cookie: `__session=eyJsessionsecret; __client_uat=1700000000; theme=dark`,
-            referer:
-              'http://localhost:3000/sign-in?__clerk_ticket=tkt_impersonationticket&x=2',
+            referer: 'http://localhost:3000/sign-in?__clerk_ticket=tkt_impersonationticket&x=2',
             'x-forwarded-uri': '/accept?__clerk_ticket=tkt_forwardedticket',
             link: '<http://localhost:3000/x?__clerk_ticket=tkt_linkticket>; rel=preload, <https://app.example.com/accept?a=1&__cl%65rk_ticket=tkt_encodedlinkticket>; rel=next',
-            'x-custom-token':
-              'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyXzEifQ.c2lnbmF0dXJlc2VjcmV0',
-            'x-network-path':
-              '//app.example.com/accept?__clerk_ticket=tkt_networkpathticket',
+            'x-custom-token': 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ1c2VyXzEifQ.c2lnbmF0dXJlc2VjcmV0',
+            'x-network-path': '//app.example.com/accept?__clerk_ticket=tkt_networkpathticket',
             'x-original-url':
               '/accept?%5F%5Fclerk_ticket=tkt_encodedticket#%5F%5Fclerk_x=tkt_hashticket',
             'x-api-key': 'ak_bareheaderkey',
@@ -174,16 +154,12 @@ describe('debug', () => {
     // @clerk/backend's debug() is its whole authenticate context: the
     // request with every header and cookie, the URL, and the options.
     const contextRequest = createClerkRequest(
-      new Request(
-        'http://localhost:3000/?__clerk_db_jwt=dvb_contexturlsecret',
-        {
-          headers: {
-            authorization: 'Bearer ak_contextheadersecret',
-            cookie:
-              '__session=eyJcontextcookiesecret; __clerk_db_jwt=dvb_contextcookiesecret'
-          }
+      new Request('http://localhost:3000/?__clerk_db_jwt=dvb_contexturlsecret', {
+        headers: {
+          authorization: 'Bearer ak_contextheadersecret',
+          cookie: '__session=eyJcontextcookiesecret; __clerk_db_jwt=dvb_contextcookiesecret'
         }
-      )
+      })
     );
     const debugData = {
       cookieSuffix: 'suffix1',
@@ -194,8 +170,7 @@ describe('debug', () => {
       publishableKey: TEST_PUBLISHABLE_KEY,
       domain: 'example.com',
       isSatellite: false,
-      signInUrl:
-        'https://accounts.example.com/sign-in?access_token=signinurlsecret',
+      signInUrl: 'https://accounts.example.com/sign-in?access_token=signinurlsecret',
       handshakeNonce: 'nonce_handshakesecret',
       clientUat: '1700000000',
       sessionTokenInCookie: 'eyJcontextcookiesecret',
@@ -209,10 +184,7 @@ describe('debug', () => {
       })
     );
 
-    await clerkMiddleware({ ...options, debug: true })(
-      fetchEvent(),
-      async () => new Response()
-    );
+    await clerkMiddleware({ ...options, debug: true })(fetchEvent(), async () => new Response());
 
     const output = log.mock.calls.map((call) => call.join(' ')).join('\n');
     for (const secret of [
@@ -234,9 +206,7 @@ describe('debug', () => {
     expect(output).toContain('"handshakeRedirectLoopCounter": 0');
     expect(output).toContain('http://localhost:3000/?__clerk_db_jwt=…');
     expect(output).toContain('"cookies": [');
-    expect(output).toContain(
-      'https://accounts.example.com/sign-in?access_token=…'
-    );
+    expect(output).toContain('https://accounts.example.com/sign-in?access_token=…');
     expect(output).toContain('"/orgs/:slug"');
     expect(output).toContain('"customField": "…"');
   });
@@ -247,8 +217,7 @@ describe('debug', () => {
     await clerkMiddleware({
       ...options,
       apiVersion: 'v1',
-      signInUrl:
-        'https://accounts.example.com/sign-in?access_token=optionsecret',
+      signInUrl: 'https://accounts.example.com/sign-in?access_token=optionsecret',
       contentSecurityPolicy: {
         reportTo: 'https://report.example.com/csp?key=reportsecret',
         directives: { 'img-src': ['ignored-option-value'] }
@@ -264,12 +233,8 @@ describe('debug', () => {
     expect(entry).not.toContain('reportsecret');
     expect(entry).not.toContain('ignored-option-value');
     expect(entry).toContain('"apiVersion": "v1"');
-    expect(entry).toContain(
-      '"signInUrl": "https://accounts.example.com/sign-in?access_token=…"'
-    );
-    expect(entry).toContain(
-      '"reportTo": "https://report.example.com/csp?key=…"'
-    );
+    expect(entry).toContain('"signInUrl": "https://accounts.example.com/sign-in?access_token=…"');
+    expect(entry).toContain('"reportTo": "https://report.example.com/csp?key=…"');
   });
 
   it('cuts a bare Authorization token whole, and a ticket nested in a redirect_url', async () => {
@@ -305,9 +270,7 @@ describe('debug', () => {
     handshake.searchParams.set('redirect_url', back.toString());
     handshake.searchParams.set('__clerk_db_jwt', 'dvb_handshakedevbrowser');
     headers.set('location', handshake.toString());
-    backend.authenticateRequest.mockResolvedValue(
-      requestState(headers, { status: 'handshake' })
-    );
+    backend.authenticateRequest.mockResolvedValue(requestState(headers, { status: 'handshake' }));
 
     const response = (await clerkMiddleware({ ...options, debug: true })(
       fetchEvent(),
@@ -336,10 +299,7 @@ describe('debug', () => {
     backend.authenticateRequest.mockRejectedValue(new Error('network down'));
 
     await expect(
-      clerkMiddleware({ ...options, debug: true })(
-        fetchEvent(),
-        async () => new Response()
-      )
+      clerkMiddleware({ ...options, debug: true })(fetchEvent(), async () => new Response())
     ).rejects.toThrow('network down');
 
     const output = log.mock.calls.map((call) => call.join(' ')).join('\n');
@@ -353,9 +313,7 @@ describe('the handshake redirect on Netlify', () => {
     vi.stubEnv('NETLIFY', 'true');
     const headers = new Headers();
     headers.set('location', 'http://localhost:3000/dashboard');
-    backend.authenticateRequest.mockResolvedValue(
-      requestState(headers, { status: 'handshake' })
-    );
+    backend.authenticateRequest.mockResolvedValue(requestState(headers, { status: 'handshake' }));
 
     const response = (await clerkMiddleware(options)(
       fetchEvent(),
@@ -365,25 +323,19 @@ describe('the handshake redirect on Netlify', () => {
     expect(response.status).toBe(307);
     const location = new URL(response.headers.get('location')!);
     expect(location.pathname).toBe('/dashboard');
-    expect(location.searchParams.get('__clerk_netlify_cache_bust')).toMatch(
-      /^\d+$/
-    );
+    expect(location.searchParams.get('__clerk_netlify_cache_bust')).toMatch(/^\d+$/);
   });
 
   it('leaves the redirect alone elsewhere', async () => {
     const headers = new Headers();
     headers.set('location', 'http://localhost:3000/dashboard');
-    backend.authenticateRequest.mockResolvedValue(
-      requestState(headers, { status: 'handshake' })
-    );
+    backend.authenticateRequest.mockResolvedValue(requestState(headers, { status: 'handshake' }));
 
     const response = (await clerkMiddleware(options)(
       fetchEvent(),
       async () => new Response()
     )) as Response;
 
-    expect(response.headers.get('location')).toBe(
-      'http://localhost:3000/dashboard'
-    );
+    expect(response.headers.get('location')).toBe('http://localhost:3000/dashboard');
   });
 });

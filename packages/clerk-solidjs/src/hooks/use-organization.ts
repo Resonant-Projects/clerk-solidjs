@@ -15,16 +15,8 @@ import { Accessor, createMemo } from 'solid-js';
 import { useClerkInstanceContext } from '../contexts/clerk-instance';
 import { useOrganizationContext } from '../contexts/organization';
 import { useSessionContext } from '../contexts/session';
-import {
-  createCacheKeys,
-  type ResourceCacheStableKey,
-  STABLE_KEYS
-} from '../query/keys';
-import type {
-  PagesOrInfiniteOptions,
-  PaginatedHookConfig,
-  PaginatedResources
-} from '../types';
+import { createCacheKeys, type ResourceCacheStableKey, STABLE_KEYS } from '../query/keys';
+import type { PagesOrInfiniteOptions, PaginatedHookConfig, PaginatedResources } from '../types';
 import { useAssertWrappedByClerkProvider } from './use-assert-wrapped-by-clerk-provider';
 import { useAttemptToEnableOrganizations } from './use-attempt-to-enable-organizations';
 import { createSafeValues, usePagesOrInfinite } from './use-pages-or-infinite';
@@ -74,16 +66,13 @@ export const useOrganization = (params?: Accessor<UseOrganizationParams>) => {
     enrollmentMode: undefined
   });
 
-  const membershipRequestSafeValues = createSafeValues(
-    listParams('membershipRequests'),
-    {
-      initialPage: 1,
-      pageSize: 10,
-      status: 'pending',
-      keepPreviousData: false,
-      infinite: false
-    }
-  );
+  const membershipRequestSafeValues = createSafeValues(listParams('membershipRequests'), {
+    initialPage: 1,
+    pageSize: 10,
+    status: 'pending',
+    keepPreviousData: false,
+    infinite: false
+  });
 
   const membersSafeValues = createSafeValues(listParams('memberships'), {
     initialPage: 1,
@@ -112,15 +101,14 @@ export const useOrganization = (params?: Accessor<UseOrganizationParams>) => {
         }
   );
 
-  const membershipRequestParams = createMemo(
-    (): GetMembershipRequestParams | undefined =>
-      params?.().membershipRequests === undefined
-        ? undefined
-        : {
-            initialPage: membershipRequestSafeValues().initialPage,
-            pageSize: membershipRequestSafeValues().pageSize,
-            status: membershipRequestSafeValues().status
-          }
+  const membershipRequestParams = createMemo((): GetMembershipRequestParams | undefined =>
+    params?.().membershipRequests === undefined
+      ? undefined
+      : {
+          initialPage: membershipRequestSafeValues().initialPage,
+          pageSize: membershipRequestSafeValues().pageSize,
+          status: membershipRequestSafeValues().status
+        }
   );
 
   const membersParams = createMemo((): GetMembersParams | undefined =>
@@ -146,8 +134,7 @@ export const useOrganization = (params?: Accessor<UseOrganizationParams>) => {
 
   const createPaginatedList = <TParams extends PagesOrInfiniteOptions, TData>(
     stablePrefix: ResourceCacheStableKey,
-    getFetcher: () =>
-      ((params: TParams) => Promise<ClerkPaginatedResponse<TData>>) | undefined,
+    getFetcher: () => ((params: TParams) => Promise<ClerkPaginatedResponse<TData>>) | undefined,
     safeValues: Accessor<PaginatedHookConfig<TParams>>,
     args: Accessor<TParams | undefined>
   ) =>
@@ -169,10 +156,7 @@ export const useOrganization = (params?: Accessor<UseOrganizationParams>) => {
       })
     }));
 
-  const domains = createPaginatedList<
-    GetDomainsParams,
-    OrganizationDomainResource
-  >(
+  const domains = createPaginatedList<GetDomainsParams, OrganizationDomainResource>(
     STABLE_KEYS.DOMAINS_KEY,
     () => organization()?.getDomains,
     domainSafeValues,
@@ -189,20 +173,14 @@ export const useOrganization = (params?: Accessor<UseOrganizationParams>) => {
     membershipRequestParams
   );
 
-  const memberships = createPaginatedList<
-    GetMembersParams,
-    OrganizationMembershipResource
-  >(
+  const memberships = createPaginatedList<GetMembersParams, OrganizationMembershipResource>(
     STABLE_KEYS.MEMBERSHIPS_KEY,
     () => organization()?.getMemberships,
     membersSafeValues,
     membersParams
   );
 
-  const invitations = createPaginatedList<
-    GetInvitationsParams,
-    OrganizationInvitationResource
-  >(
+  const invitations = createPaginatedList<GetInvitationsParams, OrganizationInvitationResource>(
     STABLE_KEYS.INVITATIONS_KEY,
     () => organization()?.getInvitations,
     invitationsSafeValues,

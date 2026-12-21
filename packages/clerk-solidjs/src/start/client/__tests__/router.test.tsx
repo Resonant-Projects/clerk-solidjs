@@ -1,18 +1,10 @@
-import {
-  createRouter,
-  memoryHistory,
-  type RouteDefinition,
-  useLocation
-} from '@solidjs/router';
+import { createRouter, memoryHistory, type RouteDefinition, useLocation } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
 import { createMemo, Loading } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SignIn, UserProfile } from '..';
 import { cleanup, render, screen } from '../../../__tests__/helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../../__tests__/helpers/fake-clerk-js';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../../__tests__/helpers/fake-clerk-js';
 import { ClerkProvider as RootClerkProvider } from '../../../contexts';
 import { useAwaitableNavigate } from '../use-awaitable-navigate';
 
@@ -44,9 +36,7 @@ describe('useAwaitableNavigate', () => {
         { path: '/slow', component: Slow }
       ]
     });
-    render(() => (
-      <Router>{(props) => <Loading>{props.children}</Loading>}</Router>
-    ));
+    render(() => <Router>{(props) => <Loading>{props.children}</Loading>}</Router>);
     expect(screen.getByText('home')).toBeTruthy();
 
     let settled = false;
@@ -91,10 +81,7 @@ describe('SolidStart routing wrappers', () => {
     render(() => (
       <Router>
         {(props) => (
-          <RootClerkProvider
-            publishableKey={TEST_PUBLISHABLE_KEY}
-            Clerk={clerkJS as any}
-          >
+          <RootClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
             {props.children}
           </RootClerkProvider>
         )}
@@ -104,9 +91,7 @@ describe('SolidStart routing wrappers', () => {
   };
 
   it('mount with path routing at the catch-all route, without a path prop', async () => {
-    const clerkJS = renderAt('/sign-in/factor-one', '/sign-in/*rest', () => (
-      <SignIn />
-    ));
+    const clerkJS = renderAt('/sign-in/factor-one', '/sign-in/*rest', () => <SignIn />);
 
     await vi.waitFor(() => expect(clerkJS.mountSignIn).toHaveBeenCalled());
     expect(clerkJS.mountSignIn.mock.calls[0]![1]).toMatchObject({
@@ -116,14 +101,10 @@ describe('SolidStart routing wrappers', () => {
   });
 
   it('keep dynamic segments before the catch-all, and a path passed in', async () => {
-    const clerkJS = renderAt(
-      '/orgs/acme/profile/security',
-      '/orgs/:slug/profile/*rest',
-      () => <UserProfile />
-    );
-    await vi.waitFor(() =>
-      expect((clerkJS as any).mountUserProfile).toHaveBeenCalled()
-    );
+    const clerkJS = renderAt('/orgs/acme/profile/security', '/orgs/:slug/profile/*rest', () => (
+      <UserProfile />
+    ));
+    await vi.waitFor(() => expect((clerkJS as any).mountUserProfile).toHaveBeenCalled());
     expect((clerkJS as any).mountUserProfile.mock.calls[0][1]).toMatchObject({
       routing: 'path',
       path: '/orgs/acme/profile'
@@ -131,9 +112,7 @@ describe('SolidStart routing wrappers', () => {
     expect(UserProfile.Page).toBeTypeOf('function');
 
     cleanup();
-    const second = renderAt('/account/x', '/account/*rest', () => (
-      <SignIn path="/custom" />
-    ));
+    const second = renderAt('/account/x', '/account/*rest', () => <SignIn path="/custom" />);
     await vi.waitFor(() => expect(second.mountSignIn).toHaveBeenCalled());
     expect(second.mountSignIn.mock.calls[0]![1]).toMatchObject({
       path: '/custom'
@@ -152,10 +131,7 @@ describe('SolidStart routing wrappers', () => {
     render(() => (
       <Router>
         {(props) => (
-          <RootClerkProvider
-            publishableKey={TEST_PUBLISHABLE_KEY}
-            Clerk={clerkJS as any}
-          >
+          <RootClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
             {props.children}
           </RootClerkProvider>
         )}
@@ -176,16 +152,12 @@ describe('SolidStart routing wrappers', () => {
     const { clerkJS, go } = renderRoutes('/orgs/acme/profile/security', [
       { path: '/orgs/:slug/profile/*rest', component: () => <UserProfile /> }
     ]);
-    await vi.waitFor(() =>
-      expect((clerkJS as any).mountUserProfile).toHaveBeenCalled()
-    );
+    await vi.waitFor(() => expect((clerkJS as any).mountUserProfile).toHaveBeenCalled());
 
     go('/orgs/beta/profile');
 
     await vi.waitFor(() =>
-      expect(pathsSent(clerkJS, 'mountUserProfile').at(-1)).toBe(
-        '/orgs/beta/profile'
-      )
+      expect(pathsSent(clerkJS, 'mountUserProfile').at(-1)).toBe('/orgs/beta/profile')
     );
     expect((clerkJS as any).mountUserProfile).toHaveBeenCalledTimes(1);
   });
@@ -205,9 +177,7 @@ describe('SolidStart routing wrappers', () => {
       }
     ]);
 
-    await vi.waitFor(() =>
-      expect((clerkJS as any).mountUserProfile).toHaveBeenCalled()
-    );
+    await vi.waitFor(() => expect((clerkJS as any).mountUserProfile).toHaveBeenCalled());
     expect((clerkJS as any).mountUserProfile.mock.calls[0][1]).toMatchObject({
       path: '/account'
     });
@@ -247,10 +217,7 @@ describe('SolidStart routing wrappers', () => {
     render(() => (
       <Router>
         {(props) => (
-          <RootClerkProvider
-            publishableKey={TEST_PUBLISHABLE_KEY}
-            Clerk={clerkJS as any}
-          >
+          <RootClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
             <Loading>{props.children}</Loading>
           </RootClerkProvider>
         )}
@@ -267,9 +234,7 @@ describe('SolidStart routing wrappers', () => {
   });
 
   it('follow a route whose path alternatives first match where its layout does', async () => {
-    const Account = (props: { children?: JSX.Element }) => (
-      <>{props.children}</>
-    );
+    const Account = (props: { children?: JSX.Element }) => <>{props.children}</>;
     const { clerkJS, go } = renderRoutes('/account', [
       {
         path: '/account',
@@ -282,24 +247,18 @@ describe('SolidStart routing wrappers', () => {
         ]
       }
     ]);
-    await vi.waitFor(() =>
-      expect((clerkJS as any).mountUserProfile).toHaveBeenCalled()
-    );
+    await vi.waitFor(() => expect((clerkJS as any).mountUserProfile).toHaveBeenCalled());
 
     go('/account/acme/profile');
 
     await vi.waitFor(() =>
-      expect(pathsSent(clerkJS, 'mountUserProfile').at(-1)).toBe(
-        '/account/acme/profile'
-      )
+      expect(pathsSent(clerkJS, 'mountUserProfile').at(-1)).toBe('/account/acme/profile')
     );
     expect((clerkJS as any).mountUserProfile).toHaveBeenCalledTimes(1);
   });
 
   it('reject a path with hash routing, as @clerk/react does', () => {
-    const consoleError = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => {});
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     expect(() =>
       renderAt('/sign-in', '/sign-in', () => (
         <SignIn {...({ routing: 'hash', path: '/sign-in' } as any)} />

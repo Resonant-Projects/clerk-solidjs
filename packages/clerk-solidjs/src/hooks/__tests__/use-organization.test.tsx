@@ -9,31 +9,21 @@ import { QueryClient } from '@tanstack/query-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClerkProvider, useOrganization } from '../..';
 import { cleanup, render } from '../../__tests__/helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
-import {
-  __setClerkQueryClientForTest,
-  getClerkQueryClient
-} from '../../query/clerk-query-client';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
+import { __setClerkQueryClientForTest, getClerkQueryClient } from '../../query/clerk-query-client';
 
 type Page<T> = { data: T[]; total_count: number };
 
 /** A fetcher over `total` numbered items that honours initialPage/pageSize. */
 const pagedFetcher = (total: number, prefix = 'item') =>
   vi.fn(
-    async (args?: {
-      initialPage?: number;
-      pageSize?: number;
-    }): Promise<Page<{ id: string }>> => {
+    async (args?: { initialPage?: number; pageSize?: number }): Promise<Page<{ id: string }>> => {
       const page = args?.initialPage ?? 1;
       const size = args?.pageSize ?? 10;
       const start = (page - 1) * size;
-      const data = Array.from(
-        { length: Math.max(0, Math.min(size, total - start)) },
-        (_, i) => ({ id: `${prefix}_${start + i + 1}` })
-      );
+      const data = Array.from({ length: Math.max(0, Math.min(size, total - start)) }, (_, i) => ({
+        id: `${prefix}_${start + i + 1}`
+      }));
       return { data, total_count: total };
     }
   );
@@ -82,9 +72,7 @@ const renderInProvider = (
   ));
 
 beforeEach(() => {
-  __setClerkQueryClientForTest(
-    new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  );
+  __setClerkQueryClientForTest(new QueryClient({ defaultOptions: { queries: { retry: false } } }));
 });
 
 afterEach(() => {
@@ -148,9 +136,7 @@ describe('useOrganization', () => {
     };
 
     renderInProvider(clerkJS, () => <Probe />);
-    await vi.waitFor(() =>
-      expect(result.memberships()?.data()).toHaveLength(10)
-    );
+    await vi.waitFor(() => expect(result.memberships()?.data()).toHaveLength(10));
     const memberships = result.memberships()!;
     expect(memberships.count()).toBe(25);
     expect(memberships.page()).toBe(1);
@@ -162,9 +148,7 @@ describe('useOrganization', () => {
     );
 
     memberships.fetchNext();
-    await vi.waitFor(() =>
-      expect(memberships.data()[0]).toEqual({ id: 'mem_11' })
-    );
+    await vi.waitFor(() => expect(memberships.data()[0]).toEqual({ id: 'mem_11' }));
     expect(memberships.page()).toBe(2);
     expect(memberships.hasPreviousPage()).toBe(true);
 
@@ -185,9 +169,7 @@ describe('useOrganization', () => {
     };
 
     renderInProvider(clerkJS, () => <Probe />);
-    await vi.waitFor(() =>
-      expect(result.memberships()?.data()).toHaveLength(10)
-    );
+    await vi.waitFor(() => expect(result.memberships()?.data()).toHaveLength(10));
     const memberships = result.memberships()!;
     expect(memberships.hasNextPage()).toBe(true);
 
@@ -199,9 +181,7 @@ describe('useOrganization', () => {
     memberships.fetchNext();
     await vi.waitFor(() => expect(memberships.data()).toHaveLength(25));
     expect(memberships.hasNextPage()).toBe(false);
-    expect(
-      getMemberships.mock.calls.map(([args]) => args?.initialPage)
-    ).toEqual([1, 2, 3]);
+    expect(getMemberships.mock.calls.map(([args]) => args?.initialPage)).toEqual([1, 2, 3]);
   });
 
   it('reports the next page correctly when the list starts after page 1', async () => {
@@ -216,9 +196,7 @@ describe('useOrganization', () => {
     };
 
     renderInProvider(clerkJS, () => <Probe />);
-    await vi.waitFor(() =>
-      expect(result.memberships()?.data()[0]).toEqual({ id: 'mem_21' })
-    );
+    await vi.waitFor(() => expect(result.memberships()?.data()[0]).toEqual({ id: 'mem_21' }));
     const memberships = result.memberships()!;
     // Items 21–30 of 50: pages 4 and 5 remain.
     expect(memberships.page()).toBe(3);
@@ -227,15 +205,11 @@ describe('useOrganization', () => {
     expect(memberships.pageCount()).toBe(3);
 
     memberships.fetchNext();
-    await vi.waitFor(() =>
-      expect(memberships.data()[0]).toEqual({ id: 'mem_31' })
-    );
+    await vi.waitFor(() => expect(memberships.data()[0]).toEqual({ id: 'mem_31' }));
     expect(memberships.hasNextPage()).toBe(true);
 
     memberships.fetchNext();
-    await vi.waitFor(() =>
-      expect(memberships.data()[0]).toEqual({ id: 'mem_41' })
-    );
+    await vi.waitFor(() => expect(memberships.data()[0]).toEqual({ id: 'mem_41' }));
     expect(memberships.hasNextPage()).toBe(false);
     expect(memberships.hasPreviousPage()).toBe(true);
   });
@@ -252,9 +226,7 @@ describe('useOrganization', () => {
     };
 
     renderInProvider(clerkJS, () => <Probe />);
-    await vi.waitFor(() =>
-      expect(result.memberships()?.data()).toHaveLength(5)
-    );
+    await vi.waitFor(() => expect(result.memberships()?.data()).toHaveLength(5));
     const memberships = result.memberships()!;
 
     memberships.fetchPage(4);
@@ -266,9 +238,7 @@ describe('useOrganization', () => {
     await vi.waitFor(() => expect(memberships.data()).toHaveLength(25));
     expect(memberships.hasNextPage()).toBe(false);
     await new Promise((resolve) => setTimeout(resolve, 20));
-    expect(
-      getMemberships.mock.calls.map(([args]) => args?.initialPage)
-    ).toEqual([1, 2, 3, 4, 5]);
+    expect(getMemberships.mock.calls.map(([args]) => args?.initialPage)).toEqual([1, 2, 3, 4, 5]);
   });
 
   it('leaves an infinite list unchanged when setData gets undefined', async () => {
@@ -282,9 +252,7 @@ describe('useOrganization', () => {
     };
 
     renderInProvider(clerkJS, () => <Probe />);
-    await vi.waitFor(() =>
-      expect(result.memberships()?.data()).toHaveLength(10)
-    );
+    await vi.waitFor(() => expect(result.memberships()?.data()).toHaveLength(10));
     const memberships = result.memberships()!;
 
     await memberships.setData(undefined);
@@ -318,9 +286,7 @@ describe('useOrganization', () => {
       }
     ] as any);
 
-    await vi.waitFor(() =>
-      expect(memberships.data()).toEqual([{ id: 'seeded' }])
-    );
+    await vi.waitFor(() => expect(memberships.data()).toEqual([{ id: 'seeded' }]));
     // The observer reports the seeded page, with its page param, a tick later.
     await vi.waitFor(() => expect(memberships.hasNextPage()).toBe(true));
   });
@@ -335,9 +301,7 @@ describe('useOrganization', () => {
     };
 
     renderInProvider(clerkJS, () => <Probe />);
-    await vi.waitFor(() =>
-      expect(result.memberships()?.data()).toHaveLength(3)
-    );
+    await vi.waitFor(() => expect(result.memberships()?.data()).toHaveLength(3));
     const memberships = result.memberships()!;
 
     await memberships.setData((previous) => ({
@@ -363,18 +327,12 @@ describe('useOrganization', () => {
     };
 
     renderInProvider(clerkJS, () => <Probe />);
-    await vi.waitFor(() =>
-      expect(result.memberships()?.data()).toHaveLength(10)
-    );
+    await vi.waitFor(() => expect(result.memberships()?.data()).toHaveLength(10));
     const memberships = result.memberships()!;
     memberships.fetchNext();
-    await vi.waitFor(() =>
-      expect(memberships.data()[0]).toEqual({ id: 'mem_11' })
-    );
+    await vi.waitFor(() => expect(memberships.data()[0]).toEqual({ id: 'mem_11' }));
     memberships.fetchPrevious();
-    await vi.waitFor(() =>
-      expect(memberships.data()[0]).toEqual({ id: 'mem_1' })
-    );
+    await vi.waitFor(() => expect(memberships.data()[0]).toEqual({ id: 'mem_1' }));
 
     // Write page 1, then move to the cached page 2 before the write's
     // notification is delivered.
@@ -408,21 +366,15 @@ describe('useOrganization', () => {
         <Active />
       </>
     ));
-    await vi.waitFor(() =>
-      expect(active.memberships()?.data()).toHaveLength(10)
-    );
-    await vi.waitFor(() =>
-      expect(passive.memberships()?.data()).toHaveLength(10)
-    );
+    await vi.waitFor(() => expect(active.memberships()?.data()).toHaveLength(10));
+    await vi.waitFor(() => expect(passive.memberships()?.data()).toHaveLength(10));
   });
 
   it('surfaces a fetch error', async () => {
     const getMemberships = vi.fn(async () => {
       throw new Error('boom');
     });
-    const { clerkJS } = createFakeClerkJS(
-      signedInFixtures(getMemberships as any)
-    );
+    const { clerkJS } = createFakeClerkJS(signedInFixtures(getMemberships as any));
     let result!: ReturnType<typeof useOrganization>;
     const Probe = () => {
       result = useOrganization(() => ({ memberships: true }));
@@ -444,13 +396,9 @@ describe('useOrganization', () => {
     };
 
     renderInProvider(clerkJS, () => <Probe />);
-    await vi.waitFor(() =>
-      expect(result.memberships()?.data()).toHaveLength(10)
-    );
+    await vi.waitFor(() => expect(result.memberships()?.data()).toHaveLength(10));
     const cache = getClerkQueryClient()!.getQueryCache();
-    expect(cache.findAll({ queryKey: ['memberships'] }).length).toBeGreaterThan(
-      0
-    );
+    expect(cache.findAll({ queryKey: ['memberships'] }).length).toBeGreaterThan(0);
 
     emit({ organization: null });
 

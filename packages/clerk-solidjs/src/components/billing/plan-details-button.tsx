@@ -7,8 +7,7 @@ import type { ButtonAttributes, WithClerkProp } from '../../types';
 import { ClerkButton } from '../../utils';
 import { withClerk } from '../with-clerk';
 
-export type PlanDetailsButtonProps = ButtonAttributes &
-  __experimental_PlanDetailsButtonProps;
+export type PlanDetailsButtonProps = ButtonAttributes & __experimental_PlanDetailsButtonProps;
 
 /** Opens Clerk's drawer with a plan's details, signed in or not. */
 export const PlanDetailsButton = withClerk(

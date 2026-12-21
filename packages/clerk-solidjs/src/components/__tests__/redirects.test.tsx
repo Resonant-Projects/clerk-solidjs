@@ -15,10 +15,7 @@ import {
   RedirectToSignUp,
   RedirectToUserProfile
 } from '../..';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
 
 // clerk-js reads its options synchronously, which is what used to make a
 // tracking effect redirect again when a prop changed.
@@ -65,9 +62,7 @@ describe('redirect components', () => {
       </>
     ));
 
-    await vi.waitFor(() =>
-      expect(clerkJS.redirectToSignIn).toHaveBeenCalledOnce()
-    );
+    await vi.waitFor(() => expect(clerkJS.redirectToSignIn).toHaveBeenCalledOnce());
     expect(clerkJS.redirectToSignIn).toHaveBeenCalledWith({
       signInFallbackRedirectUrl: '/first'
     });
@@ -89,9 +84,7 @@ describe('redirect components', () => {
     const { clerkJS, emit } = createClerkJS();
     renderInProvider(clerkJS, () => <RedirectToSignIn />);
 
-    await vi.waitFor(() =>
-      expect(clerkJS.redirectToSignIn).toHaveBeenCalledOnce()
-    );
+    await vi.waitFor(() => expect(clerkJS.redirectToSignIn).toHaveBeenCalledOnce());
     emit({ client: { sessions: [], signedInSessions: [] } as any });
     await Promise.resolve();
     expect(clerkJS.redirectToSignIn).toHaveBeenCalledOnce();
@@ -123,14 +116,10 @@ describe('redirect components', () => {
       </>
     ));
 
-    await vi.waitFor(() =>
-      expect(clerkJS.redirectToCreateOrganization).toHaveBeenCalledOnce()
-    );
+    await vi.waitFor(() => expect(clerkJS.redirectToCreateOrganization).toHaveBeenCalledOnce());
     expect(clerkJS.redirectToUserProfile).toHaveBeenCalledOnce();
     expect(clerkJS.redirectToOrganizationProfile).toHaveBeenCalledOnce();
-    expect(
-      deprecations.deprecated.mock.calls.map((call) => call[0]).sort()
-    ).toEqual([
+    expect(deprecations.deprecated.mock.calls.map((call) => call[0]).sort()).toEqual([
       'RedirectToCreateOrganization',
       'RedirectToOrganizationProfile',
       'RedirectToUserProfile'

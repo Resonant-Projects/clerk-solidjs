@@ -11,16 +11,10 @@ import {
   useReverification
 } from '../..';
 import { cleanup, render, screen } from '../../__tests__/helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
 import * as errors from '../../errors';
 import { ClerkProvider as StartClerkProvider } from '../../start/client';
-import {
-  seedClerkHydration,
-  signedInInitState
-} from '../../start/client/__tests__/fixtures';
+import { seedClerkHydration, signedInInitState } from '../../start/client/__tests__/fixtures';
 
 const Router = createRouter({ history: memoryHistory(), routes: [] });
 
@@ -123,10 +117,7 @@ describe('useReverification error handling edge cases', () => {
       return null;
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <Probe />
       </ClerkProvider>
     ));
@@ -135,15 +126,11 @@ describe('useReverification error handling edge cases', () => {
 
   it('rejects with reverification_cancelled when Clerk modal is cancelled and does not retry', async () => {
     const { clerkJS } = createRedirectClerk();
-    const fetcher = vi
-      .fn()
-      .mockResolvedValueOnce(reverificationError('strict'));
+    const fetcher = vi.fn().mockResolvedValueOnce(reverificationError('strict'));
     const run = wrap(clerkJS, fetcher);
 
     const pending = run('arg_1');
-    await vi.waitFor(() =>
-      expect(clerkJS.__internal_openReverification).toHaveBeenCalledOnce()
-    );
+    await vi.waitFor(() => expect(clerkJS.__internal_openReverification).toHaveBeenCalledOnce());
 
     clerkJS.__internal_openReverification.mock.calls[0]![0].afterVerificationCancelled();
 
@@ -187,9 +174,7 @@ describe('useReverification error handling edge cases', () => {
     const run = wrap(clerkJS, fetcher);
 
     const pending = run();
-    await vi.waitFor(() =>
-      expect(clerkJS.__internal_openReverification).toHaveBeenCalledOnce()
-    );
+    await vi.waitFor(() => expect(clerkJS.__internal_openReverification).toHaveBeenCalledOnce());
 
     clerkJS.__internal_openReverification.mock.calls[0]![0].afterVerification();
     await expect(pending).rejects.toThrow('downstream failed');
@@ -200,16 +185,12 @@ describe('useReverification error handling edge cases', () => {
     const { clerkJS } = createRedirectClerk();
     const fetcher = vi
       .fn()
-      .mockResolvedValueOnce(
-        Response.json(reverificationError('strict'), { status: 403 })
-      )
+      .mockResolvedValueOnce(Response.json(reverificationError('strict'), { status: 403 }))
       .mockResolvedValueOnce(Response.json({ updated: true }));
     const run = wrap(clerkJS, fetcher);
 
     const pending = run();
-    await vi.waitFor(() =>
-      expect(clerkJS.__internal_openReverification).toHaveBeenCalledOnce()
-    );
+    await vi.waitFor(() => expect(clerkJS.__internal_openReverification).toHaveBeenCalledOnce());
 
     clerkJS.__internal_openReverification.mock.calls[0]![0].afterVerification();
     await expect(pending).resolves.toEqual({ updated: true });
@@ -218,10 +199,7 @@ describe('useReverification error handling edge cases', () => {
 
   it('rejects cleanly when a Response body is not valid JSON', async () => {
     const { clerkJS } = createRedirectClerk();
-    const run = wrap(
-      clerkJS,
-      async () => new Response('not-json', { status: 500 })
-    );
+    const run = wrap(clerkJS, async () => new Response('not-json', { status: 500 }));
 
     await expect(run()).rejects.toThrow();
     expect(clerkJS.__internal_openReverification).not.toHaveBeenCalled();
@@ -237,11 +215,7 @@ describe('SolidStart client hydration handoff edge cases', () => {
     render(() => (
       <Router>
         {() => (
-          <StartClerkProvider
-            Clerk={clerkJS as any}
-            signInUrl="/custom-sign-in"
-            telemetry={false}
-          >
+          <StartClerkProvider Clerk={clerkJS as any} signInUrl="/custom-sign-in" telemetry={false}>
             <p>app</p>
           </StartClerkProvider>
         )}

@@ -1,11 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, render } from '../../__tests__/helpers/dom';
-
 import { AuthenticateWithRedirectCallback, ClerkProvider } from '../..';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
+import { cleanup, render } from '../../__tests__/helpers/dom';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
 import { IsomorphicClerk } from '../../isomorphic-clerk';
 
 afterEach(() => {
@@ -27,30 +23,22 @@ describe('AuthenticateWithRedirectCallback', () => {
       calls.push(args);
       return Promise.reject(new Error('callback failed'));
     };
-    const getOrCreateInstance =
-      IsomorphicClerk.getOrCreateInstance.bind(IsomorphicClerk);
-    vi.spyOn(IsomorphicClerk, 'getOrCreateInstance').mockImplementation(
-      (options) => {
-        const instance = getOrCreateInstance(options);
-        instance.handleRedirectCallback = handleRedirectCallback;
-        return instance;
-      }
-    );
+    const getOrCreateInstance = IsomorphicClerk.getOrCreateInstance.bind(IsomorphicClerk);
+    vi.spyOn(IsomorphicClerk, 'getOrCreateInstance').mockImplementation((options) => {
+      const instance = getOrCreateInstance(options);
+      instance.handleRedirectCallback = handleRedirectCallback;
+      return instance;
+    });
     const { clerkJS } = createFakeClerkJS();
 
     try {
       render(() => (
-        <ClerkProvider
-          publishableKey={TEST_PUBLISHABLE_KEY}
-          Clerk={clerkJS as any}
-        >
+        <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
           <AuthenticateWithRedirectCallback signInUrl="/sign-in" />
         </ClerkProvider>
       ));
 
-      await vi.waitFor(() =>
-        expect(calls).toEqual([[{ signInUrl: '/sign-in' }]])
-      );
+      await vi.waitFor(() => expect(calls).toEqual([[{ signInUrl: '/sign-in' }]]));
       // Node reports an unhandled rejection after the microtask queue drains.
       await new Promise((resolve) => setTimeout(resolve, 10));
       expect(unhandled).not.toHaveBeenCalled();

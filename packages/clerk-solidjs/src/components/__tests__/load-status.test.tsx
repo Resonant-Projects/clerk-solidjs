@@ -9,10 +9,7 @@ import {
   useAuth
 } from '../..';
 import { cleanup, render, screen } from '../../__tests__/helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
 
 /**
  * A fake clerk-js with Core 3's status event: `load()` reports `ready`, or
@@ -31,11 +28,7 @@ const createClerkJSWithStatus = (loadedStatus: ClerkStatus = 'ready') => {
       return status;
     },
     on: vi.fn(
-      (
-        _event: 'status',
-        handler: (status: ClerkStatus) => void,
-        opts?: { notify?: boolean }
-      ) => {
+      (_event: 'status', handler: (status: ClerkStatus) => void, opts?: { notify?: boolean }) => {
         handlers.add(handler);
         if (opts?.notify) handler(status);
       }
@@ -82,9 +75,7 @@ afterEach(() => {
 
 describe('load status components', () => {
   it('show ClerkFailed and drop ClerkLoading when clerk-js fails to load', async () => {
-    const consoleError = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => {});
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     const { clerkJS } = createFakeClerkJS();
     clerkJS.load.mockRejectedValue(new Error('blocked by the network'));
 
@@ -165,10 +156,7 @@ describe('getToken and signOut', () => {
       return null;
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <Probe />
       </ClerkProvider>
     ));

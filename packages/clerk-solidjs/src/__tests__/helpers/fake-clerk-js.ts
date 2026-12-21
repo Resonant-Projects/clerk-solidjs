@@ -1,8 +1,4 @@
-import type {
-  ClientResource,
-  LoadedClerk,
-  Resources
-} from '@clerk/shared/types';
+import type { ClientResource, LoadedClerk, Resources } from '@clerk/shared/types';
 import { vi } from 'vitest';
 import type { ClerkJSInternals } from '../../types';
 
@@ -86,9 +82,7 @@ const emptyErrors = () => ({ fields: {}, raw: null, global: null });
  * current value; `__internal_effect` runs its callback at once and again on
  * every `set`, until disposed, as clerk-js's alien-signals effect does.
  */
-export const createFakeState = (
-  initial: Partial<Record<SignalName, object | null>> = {}
-) => {
+export const createFakeState = (initial: Partial<Record<SignalName, object | null>> = {}) => {
   const effects = new Set<() => void>();
   const values: Record<SignalName, FakeSignalValue> = {
     signIn: {

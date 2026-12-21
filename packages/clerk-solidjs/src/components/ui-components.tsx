@@ -17,23 +17,14 @@ import type {
 import { omit } from 'solid-js';
 import { IsomorphicClerk } from '../isomorphic-clerk';
 import type { WithClerkProp } from '../types';
+import { ClerkComponentHost as Portal, type FallbackProp } from './clerk-component-host';
 import { withClerk } from './with-clerk';
-
-import {
-  ClerkComponentHost as Portal,
-  type FallbackProp
-} from './clerk-component-host';
 export {
   OrganizationProfile,
   OrganizationSwitcher,
   OrganizationSwitcherOutlet
 } from './organization-components';
-export {
-  UserButton,
-  UserButtonOutlet,
-  UserProfile,
-  UserProfileModal
-} from './user-components';
+export { UserButton, UserButtonOutlet, UserProfile, UserProfileModal } from './user-components';
 
 export const SignIn = withClerk(
   (props: WithClerkProp<SignInProps & FallbackProp>) => {
@@ -44,9 +35,7 @@ export const SignIn = withClerk(
         fallback={props.fallback}
         mount={props.clerk().mountSignIn}
         unmount={props.clerk().unmountSignIn}
-        updateProps={
-          (props.clerk() as unknown as IsomorphicClerk).__internal_updateProps
-        }
+        updateProps={(props.clerk() as unknown as IsomorphicClerk).__internal_updateProps}
         props={rest}
       />
     );
@@ -63,9 +52,7 @@ export const Waitlist = withClerk(
         fallback={props.fallback}
         mount={props.clerk().mountWaitlist}
         unmount={props.clerk().unmountWaitlist}
-        updateProps={
-          (props.clerk() as unknown as IsomorphicClerk).__internal_updateProps
-        }
+        updateProps={(props.clerk() as unknown as IsomorphicClerk).__internal_updateProps}
         props={rest}
       />
     );
@@ -82,9 +69,7 @@ export const SignUp = withClerk(
         fallback={props.fallback}
         mount={props.clerk().mountSignUp}
         unmount={props.clerk().unmountSignUp}
-        updateProps={
-          (props.clerk() as unknown as IsomorphicClerk).__internal_updateProps
-        }
+        updateProps={(props.clerk() as unknown as IsomorphicClerk).__internal_updateProps}
         props={rest}
       />
     );
@@ -101,9 +86,7 @@ export const CreateOrganization = withClerk(
         fallback={props.fallback}
         mount={props.clerk().mountCreateOrganization}
         unmount={props.clerk().unmountCreateOrganization}
-        updateProps={
-          (props.clerk() as unknown as IsomorphicClerk).__internal_updateProps
-        }
+        updateProps={(props.clerk() as unknown as IsomorphicClerk).__internal_updateProps}
         props={rest}
       />
     );
@@ -120,9 +103,7 @@ export const OrganizationList = withClerk(
         fallback={props.fallback}
         mount={props.clerk().mountOrganizationList}
         unmount={props.clerk().unmountOrganizationList}
-        updateProps={
-          (props.clerk() as unknown as IsomorphicClerk).__internal_updateProps
-        }
+        updateProps={(props.clerk() as unknown as IsomorphicClerk).__internal_updateProps}
         props={rest}
       />
     );
@@ -160,9 +141,7 @@ export const TaskChooseOrganization = withClerk(
         fallback={props.fallback}
         mount={props.clerk().mountTaskChooseOrganization}
         unmount={props.clerk().unmountTaskChooseOrganization}
-        updateProps={
-          (props.clerk() as unknown as IsomorphicClerk).__internal_updateProps
-        }
+        updateProps={(props.clerk() as unknown as IsomorphicClerk).__internal_updateProps}
         props={rest}
       />
     );
@@ -180,9 +159,7 @@ export const TaskResetPassword = withClerk(
         fallback={props.fallback}
         mount={props.clerk().mountTaskResetPassword}
         unmount={props.clerk().unmountTaskResetPassword}
-        updateProps={
-          (props.clerk() as unknown as IsomorphicClerk).__internal_updateProps
-        }
+        updateProps={(props.clerk() as unknown as IsomorphicClerk).__internal_updateProps}
         props={rest}
       />
     );
@@ -200,9 +177,7 @@ export const TaskSetupMFA = withClerk(
         fallback={props.fallback}
         mount={props.clerk().mountTaskSetupMFA}
         unmount={props.clerk().unmountTaskSetupMFA}
-        updateProps={
-          (props.clerk() as unknown as IsomorphicClerk).__internal_updateProps
-        }
+        updateProps={(props.clerk() as unknown as IsomorphicClerk).__internal_updateProps}
         props={rest}
       />
     );
@@ -220,9 +195,7 @@ export const PricingTable = withClerk(
         fallback={props.fallback}
         mount={props.clerk().mountPricingTable}
         unmount={props.clerk().unmountPricingTable}
-        updateProps={
-          (props.clerk() as unknown as IsomorphicClerk).__internal_updateProps
-        }
+        updateProps={(props.clerk() as unknown as IsomorphicClerk).__internal_updateProps}
         // Clerk marks the table ready once it has fetched the plans.
         readySelector='[data-component-status="ready"]'
         props={rest}
@@ -242,9 +215,7 @@ export const APIKeys = withClerk(
         fallback={props.fallback}
         mount={props.clerk().mountAPIKeys}
         unmount={props.clerk().unmountAPIKeys}
-        updateProps={
-          (props.clerk() as unknown as IsomorphicClerk).__internal_updateProps
-        }
+        updateProps={(props.clerk() as unknown as IsomorphicClerk).__internal_updateProps}
         props={rest}
       />
     );
@@ -262,9 +233,7 @@ export const UserAvatar = withClerk(
         fallback={props.fallback}
         mount={props.clerk().mountUserAvatar}
         unmount={props.clerk().unmountUserAvatar}
-        updateProps={
-          (props.clerk() as unknown as IsomorphicClerk).__internal_updateProps
-        }
+        updateProps={(props.clerk() as unknown as IsomorphicClerk).__internal_updateProps}
         props={rest}
       />
     );
@@ -282,9 +251,7 @@ export const OAuthConsent = withClerk(
         fallback={props.fallback}
         mount={props.clerk().__internal_mountOAuthConsent}
         unmount={props.clerk().__internal_unmountOAuthConsent}
-        updateProps={
-          (props.clerk() as unknown as IsomorphicClerk).__internal_updateProps
-        }
+        updateProps={(props.clerk() as unknown as IsomorphicClerk).__internal_updateProps}
         props={rest}
       />
     );
@@ -302,9 +269,7 @@ export const OAuthDeviceVerification = withClerk(
         fallback={props.fallback}
         mount={props.clerk().__internal_mountOAuthDeviceVerification}
         unmount={props.clerk().__internal_unmountOAuthDeviceVerification}
-        updateProps={
-          (props.clerk() as unknown as IsomorphicClerk).__internal_updateProps
-        }
+        updateProps={(props.clerk() as unknown as IsomorphicClerk).__internal_updateProps}
         props={rest}
       />
     );

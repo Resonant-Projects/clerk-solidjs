@@ -1,11 +1,6 @@
 import type { JSX } from '@solidjs/web';
 import { delegateEvents, isServer } from '@solidjs/web';
-import {
-  createEffect,
-  createMemo,
-  children as resolveChildren,
-  Show
-} from 'solid-js';
+import { createEffect, createMemo, children as resolveChildren, Show } from 'solid-js';
 import { errorThrower } from '../errors/error-thrower';
 import { multipleChildrenInButtonComponent } from '../errors/messages';
 
@@ -19,8 +14,7 @@ export type ButtonComponentName =
   | 'PlanDetailsButton'
   | 'SubscriptionDetailsButton';
 
-type ClickHandler =
-  JSX.EventHandlerUnion<HTMLButtonElement, MouseEvent> | undefined;
+type ClickHandler = JSX.EventHandlerUnion<HTMLButtonElement, MouseEvent> | undefined;
 
 /** Calls a Solid event handler, which can be a function or a bound tuple. */
 const callHandler = (handler: ClickHandler, event: MouseEvent) => {
@@ -28,10 +22,7 @@ const callHandler = (handler: ClickHandler, event: MouseEvent) => {
     return (handler as (event: MouseEvent) => unknown)(event);
   }
   if (Array.isArray(handler) && typeof handler[0] === 'function') {
-    return (handler[0] as (data: unknown, event: MouseEvent) => unknown)(
-      handler[1],
-      event
-    );
+    return (handler[0] as (data: unknown, event: MouseEvent) => unknown)(handler[1], event);
   }
 };
 
@@ -110,11 +101,7 @@ export const ClerkButton = (props: {
       .toArray()
       .filter(
         (item) =>
-          item !== undefined &&
-          item !== null &&
-          item !== false &&
-          item !== true &&
-          item !== ''
+          item !== undefined && item !== null && item !== false && item !== true && item !== ''
       );
     if (list.length > 1) {
       return errorThrower.throw(multipleChildrenInButtonComponent(props.name));
@@ -142,20 +129,14 @@ export const ClerkButton = (props: {
       (element) => {
         if (!(element instanceof Element)) return;
         if (__DEV__) {
-          const ignored = Object.keys(props.attributes).filter(
-            (name) => name !== 'disabled'
-          );
+          const ignored = Object.keys(props.attributes).filter((name) => name !== 'disabled');
           if (ignored.length) {
             console.warn(
               `${PACKAGE_NAME}: <${props.name}> sets ${ignored.join(', ')} only on its default button. With your own element as the child, set them on that element.`
             );
           }
         }
-        return composeClickHandler(
-          element,
-          handleClick,
-          () => !!props.attributes.disabled
-        );
+        return composeClickHandler(element, handleClick, () => !!props.attributes.disabled);
       },
       { transparent: true }
     );

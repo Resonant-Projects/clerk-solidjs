@@ -47,9 +47,7 @@ export type IsomorphicClerkOptions = SharedIsomorphicClerkOptions;
 
 // Distributes over the unions inside ClerkOptions (navigation, domain/proxy)
 // instead of flattening them like a plain Omit would.
-export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
-  ? Omit<T, K>
-  : never;
+export type DistributiveOmit<T, K extends PropertyKey> = T extends unknown ? Omit<T, K> : never;
 
 /** `@clerk/ui`'s: the appearance type a `ui` carries, or `Default`. */
 type ExtractAppearanceType<T, Default> = T extends {
@@ -99,10 +97,7 @@ export interface BrowserClerkConstructor {
 }
 
 export interface HeadlessBrowserClerkConstructor {
-  new (
-    publishableKey: string,
-    options?: DomainOrProxyUrl
-  ): HeadlessBrowserClerk;
+  new (publishableKey: string, options?: DomainOrProxyUrl): HeadlessBrowserClerk;
 }
 
 export type WithClerkProp<T = unknown> = T & { clerk: Accessor<LoadedClerk> };
@@ -154,10 +149,7 @@ export type ClerkProp =
  * Attributes for the default `<button>`. With your own element as the child,
  * set them on that element instead.
  */
-export type ButtonAttributes = Omit<
-  JSX.ButtonHTMLAttributes<HTMLButtonElement>,
-  'children'
-> & {
+export type ButtonAttributes = Omit<JSX.ButtonHTMLAttributes<HTMLButtonElement>, 'children'> & {
   /** Text for the default button, or one element of your own. */
   children?: JSX.Element;
 };
@@ -172,8 +164,7 @@ export type SignUpButtonProps = ButtonAttributes &
     unsafeMetadata?: SignUpUnsafeMetadata;
   };
 
-export type InviteMembersButtonProps = ButtonAttributes &
-  SharedInviteMembersButtonProps;
+export type InviteMembersButtonProps = ButtonAttributes & SharedInviteMembersButtonProps;
 
 export type SignOutButtonProps = ButtonAttributes &
   Pick<SignOutOptions, 'redirectUrl' | 'sessionId'>;
@@ -199,9 +190,7 @@ type PageProps<T extends string> =
       labelIcon?: never;
     };
 
-export type UserProfilePageProps = PageProps<
-  'account' | 'security' | 'billing' | 'apiKeys'
->;
+export type UserProfilePageProps = PageProps<'account' | 'security' | 'billing' | 'apiKeys'>;
 
 export type UserProfileLinkProps = {
   url: string;
@@ -209,9 +198,7 @@ export type UserProfileLinkProps = {
   labelIcon: WebJSX.Element;
 };
 
-export type OrganizationProfilePageProps = PageProps<
-  'general' | 'members' | 'billing' | 'apiKeys'
->;
+export type OrganizationProfilePageProps = PageProps<'general' | 'members' | 'billing' | 'apiKeys'>;
 export type OrganizationProfileLinkProps = UserProfileLinkProps;
 
 type ButtonActionProps<T extends string> =
@@ -234,9 +221,7 @@ type ButtonActionProps<T extends string> =
       open: string;
     };
 
-export type UserButtonActionProps = ButtonActionProps<
-  'manageAccount' | 'signOut'
->;
+export type UserButtonActionProps = ButtonActionProps<'manageAccount' | 'signOut'>;
 
 export type UserButtonLinkProps = {
   href: string;
@@ -247,9 +232,7 @@ export type UserButtonLinkProps = {
 export type ValueOrSetter<T = unknown> = (size: T | ((_size: T) => T)) => void;
 
 export type CacheSetter<CData = any> = (
-  data?:
-    | CData
-    | ((currentData?: CData) => Promise<undefined | CData> | undefined | CData)
+  data?: CData | ((currentData?: CData) => Promise<undefined | CData> | undefined | CData)
 ) => Promise<CData | undefined>;
 
 export type PaginatedResources<T = unknown, Infinite = false> = {

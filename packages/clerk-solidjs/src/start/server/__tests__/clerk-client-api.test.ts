@@ -1,7 +1,4 @@
-import {
-  OAuthTokenExchangeError,
-  TokenVerificationError
-} from '@clerk/backend/errors';
+import { OAuthTokenExchangeError, TokenVerificationError } from '@clerk/backend/errors';
 import { expectTypeOf } from 'expect-type';
 import { describe, expect, it, vi } from 'vitest';
 import type { Session, User } from '../index';
@@ -36,18 +33,14 @@ describe('Backend API methods on clerkClient()', () => {
     expectTypeOf(client.sessions.updateSession).parameters.toEqualTypeOf<
       [sessionId: string, params: { expireAt: Date }]
     >();
-    expectTypeOf(client.sessions.updateSession).returns.toEqualTypeOf<
-      Promise<Session>
-    >();
+    expectTypeOf(client.sessions.updateSession).returns.toEqualTypeOf<Promise<Session>>();
     expectTypeOf<Parameters<typeof client.users.mergeUser>>().toExtend<
       [userId: string, params: { fromUserId: string; dryRun?: boolean }]
     >();
     expectTypeOf(client.users.mergeUser).returns.toEqualTypeOf<
       Promise<{ user: User; deletedUser: User }>
     >();
-    expectTypeOf(client.artifacts.getPoppyJson).returns.toEqualTypeOf<
-      Promise<unknown>
-    >();
+    expectTypeOf(client.artifacts.getPoppyJson).returns.toEqualTypeOf<Promise<unknown>>();
     expectTypeOf<Parameters<typeof client.users.getUserList>[0]>().toExtend<
       { startingAfter?: string } | undefined
     >();
@@ -61,9 +54,7 @@ describe('Backend API methods on clerkClient()', () => {
       .toEqualTypeOf<string | null>();
     // 3.33.0: forget the user's devices when revoking or changing password.
     // toExtend allows extra properties, so pin the property itself as well.
-    expectTypeOf<
-      NonNullable<Parameters<typeof client.sessions.revokeSession>[1]>
-    >()
+    expectTypeOf<NonNullable<Parameters<typeof client.sessions.revokeSession>[1]>>()
       .toHaveProperty('resetDeviceTrust')
       .toEqualTypeOf<boolean | undefined>();
     expectTypeOf<NonNullable<Parameters<typeof client.users.updateUser>[1]>>()
@@ -80,9 +71,7 @@ describe('Backend API methods on clerkClient()', () => {
     expectTypeOf({
       selfServeSsoEnabled: true,
       selfServeDirectorySyncEnabled: false
-    }).toExtend<
-      Parameters<typeof client.organizations.updateOrganization>[1]
-    >();
+    }).toExtend<Parameters<typeof client.organizations.updateOrganization>[1]>();
   });
 });
 
@@ -134,10 +123,7 @@ describe('a token whose header or payload is not a JSON object', () => {
   const tokens = [
     ['a null header', `${b64('null')}.${b64('{}')}.sig`],
     ['a string header', `${b64('"x"')}.${b64('{}')}.sig`],
-    [
-      'an array payload',
-      `${b64('{"alg":"RS256","kid":"k"}')}.${b64('[1]')}.sig`
-    ]
+    ['an array payload', `${b64('{"alg":"RS256","kid":"k"}')}.${b64('[1]')}.sig`]
   ] as const;
 
   it.each(tokens)(
@@ -161,12 +147,9 @@ describe('a token whose header or payload is not a JSON object', () => {
     }
   );
 
-  it.each(tokens)(
-    'makes verifyToken() reject %s with TokenVerificationError',
-    async (_, token) => {
-      const verify = verifyToken(token, { secretKey });
-      await expect(verify).rejects.toBeInstanceOf(TokenVerificationError);
-      await expect(verify).rejects.toMatchObject({ reason: 'token-invalid' });
-    }
-  );
+  it.each(tokens)('makes verifyToken() reject %s with TokenVerificationError', async (_, token) => {
+    const verify = verifyToken(token, { secretKey });
+    await expect(verify).rejects.toBeInstanceOf(TokenVerificationError);
+    await expect(verify).rejects.toMatchObject({ reason: 'token-invalid' });
+  });
 });

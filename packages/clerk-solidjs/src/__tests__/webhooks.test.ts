@@ -30,9 +30,7 @@ describe('@resonant-projects/clerk-solidjs/webhooks', () => {
 
     const narrow = (event: WebhookEvent) => {
       if (event.type === 'directoryGroup.synced') {
-        expectTypeOf(event.data).toEqualTypeOf<
-          DirectoryGroupWebhookEvent['data']
-        >();
+        expectTypeOf(event.data).toEqualTypeOf<DirectoryGroupWebhookEvent['data']>();
       }
       if (event.type === 'directoryGroupMembership.deleted') {
         expectTypeOf(event).toEqualTypeOf<
@@ -49,9 +47,7 @@ describe('@resonant-projects/clerk-solidjs/webhooks', () => {
   // @clerk/backend 3.29.0 added `user.merged` to UserWebhookEvent.
   it('narrows the user.merged event', () => {
     expectTypeOf<'user.merged'>().toExtend<WebhookEventType>();
-    expectTypeOf<
-      Extract<UserWebhookEvent, { type: 'user.merged' }>
-    >().toExtend<WebhookEvent>();
+    expectTypeOf<Extract<UserWebhookEvent, { type: 'user.merged' }>>().toExtend<WebhookEvent>();
 
     const narrow = (event: WebhookEvent) => {
       if (event.type === 'user.merged') {

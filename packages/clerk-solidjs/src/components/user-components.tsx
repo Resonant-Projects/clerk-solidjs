@@ -34,13 +34,12 @@ import {
   UserProfileLink,
   UserProfilePage
 } from '../utils/custom-pages';
-import { withClerk } from './with-clerk';
-
 import {
   ClerkComponentHost as Portal,
   type FallbackProp,
   type OutletContextValue
 } from './clerk-component-host';
+import { withClerk } from './with-clerk';
 type UserProfileExportType = typeof _UserProfile & {
   Page: typeof UserProfilePage;
   Link: typeof UserProfileLink;
@@ -66,14 +65,8 @@ type UserButtonExportType = typeof _UserButton & {
   __experimental_Outlet: typeof UserButtonOutlet;
 };
 
-type UserButtonPropsWithoutCustomPages = Without<
-  UserButtonProps,
-  'userProfileProps'
-> & {
-  userProfileProps?: Pick<
-    UserProfileProps,
-    'additionalOAuthScopes' | 'appearance'
-  >;
+type UserButtonPropsWithoutCustomPages = Without<UserButtonProps, 'userProfileProps'> & {
+  userProfileProps?: Pick<UserProfileProps, 'additionalOAuthScopes' | 'appearance'>;
   /**
    * Renders the children instead of the button, which then renders where
    * `<UserButton.__experimental_Outlet />` is.
@@ -84,20 +77,12 @@ type UserButtonPropsWithoutCustomPages = Without<
 };
 
 const _UserProfile = withClerk(
-  (
-    props: WithClerkProp<
-      ParentProps<Without<UserProfileProps, 'customPages'>> & FallbackProp
-    >
-  ) => {
+  (props: WithClerkProp<ParentProps<Without<UserProfileProps, 'customPages'>> & FallbackProp>) => {
     const clerkProps = omit(props, 'clerk', 'children', 'fallback');
     const portals = createCustomElementPortals();
     const entries = useCustomChildren(() => props.children);
     const pages = createMemo(() =>
-      buildCustomPages(
-        entries(),
-        userProfileCustomPagesOptions,
-        portals.handlersFor
-      )
+      buildCustomPages(entries(), userProfileCustomPagesOptions, portals.handlersFor)
     );
     useBuildWarnings(() => pages().warnings);
 
@@ -108,9 +93,7 @@ const _UserProfile = withClerk(
           fallback={props.fallback}
           mount={props.clerk().mountUserProfile}
           unmount={props.clerk().unmountUserProfile}
-          updateProps={
-            (props.clerk() as unknown as IsomorphicClerk).__internal_updateProps
-          }
+          updateProps={(props.clerk() as unknown as IsomorphicClerk).__internal_updateProps}
           props={{ ...clerkProps, customPages: pages().customPages }}
         />
         <portals.CustomElements elements={pages().elements} />
@@ -156,9 +139,7 @@ const UserButtonHost = (props: UserButtonHostProps) => {
       portals.handlersFor
     )
   );
-  const menu = createMemo(() =>
-    buildUserButtonMenuItems(entries(), portals.handlersFor)
-  );
+  const menu = createMemo(() => buildUserButtonMenuItems(entries(), portals.handlersFor));
   useBuildWarnings(() => [...pages().warnings, ...menu().warnings]);
 
   const mountProps = () => ({
@@ -185,39 +166,28 @@ const UserButtonHost = (props: UserButtonHostProps) => {
             fallback={props.fallback}
             mount={props.clerk().mountUserButton}
             unmount={props.clerk().unmountUserButton}
-            updateProps={
-              (props.clerk() as unknown as IsomorphicClerk)
-                .__internal_updateProps
-            }
+            updateProps={(props.clerk() as unknown as IsomorphicClerk).__internal_updateProps}
             props={mountProps()}
           />
         }
       >
         {otherChildren(entries())}
       </Show>
-      <portals.CustomElements
-        elements={[...pages().elements, ...menu().elements]}
-      />
+      <portals.CustomElements elements={[...pages().elements, ...menu().elements]} />
     </>
   );
 };
 
 const _UserButton = withClerk(
-  (
-    props: WithClerkProp<
-      ParentProps<UserButtonPropsWithoutCustomPages> & FallbackProp
-    >
-  ) => {
+  (props: WithClerkProp<ParentProps<UserButtonPropsWithoutCustomPages> & FallbackProp>) => {
     const [shared, share] = createSignal<Record<string, unknown>>();
     const isomorphicClerk = () => props.clerk() as unknown as IsomorphicClerk;
     return (
       <UserButtonContext
         value={{
-          mount: (node, mountProps) =>
-            isomorphicClerk().mountUserButton(node, mountProps),
+          mount: (node, mountProps) => isomorphicClerk().mountUserButton(node, mountProps),
           unmount: (node) => isomorphicClerk().unmountUserButton(node),
-          updateProps: (update) =>
-            isomorphicClerk().__internal_updateProps(update),
+          updateProps: (update) => isomorphicClerk().__internal_updateProps(update),
           props: shared,
           fallback: () => props.fallback,
           asProvider: () => !!props.__experimental_asProvider
@@ -278,21 +248,13 @@ const isUserProfileModalOpen = () =>
   document.querySelector('.cl-modalContent .cl-userProfile-root') !== null;
 
 const _UserProfileModal = withClerk(
-  (
-    props: WithClerkProp<
-      ParentProps<Without<UserProfileModalProps, 'customPages'>>
-    >
-  ) => {
+  (props: WithClerkProp<ParentProps<Without<UserProfileModalProps, 'customPages'>>>) => {
     const clerkProps = omit(props, 'clerk', 'children');
     const updateProps = omit(clerkProps, '__experimental_startPath');
     const portals = createCustomElementPortals();
     const entries = useCustomChildren(() => props.children);
     const pages = createMemo(() =>
-      buildCustomPages(
-        entries(),
-        userProfileCustomPagesOptions,
-        portals.handlersFor
-      )
+      buildCustomPages(entries(), userProfileCustomPagesOptions, portals.handlersFor)
     );
     useBuildWarnings(() => pages().warnings);
 
@@ -303,8 +265,7 @@ const _UserProfileModal = withClerk(
     createEffect(
       () => pages().customPages,
       (customPages) => {
-        if (!untrack(portals.hasMountedNode) && !isUserProfileModalOpen())
-          return;
+        if (!untrack(portals.hasMountedNode) && !isUserProfileModalOpen()) return;
         props.clerk().openUserProfile({ ...updateProps, customPages });
       },
       { defer: true }
@@ -333,10 +294,7 @@ const _UserProfileModal = withClerk(
  * reach the open modal without moving the user; remount the component to open
  * the modal again after the user closed it.
  */
-export const UserProfileModal: UserProfileModalExportType = Object.assign(
-  _UserProfileModal,
-  {
-    Page: UserProfilePage,
-    Link: UserProfileLink
-  }
-);
+export const UserProfileModal: UserProfileModalExportType = Object.assign(_UserProfileModal, {
+  Page: UserProfilePage,
+  Link: UserProfileLink
+});

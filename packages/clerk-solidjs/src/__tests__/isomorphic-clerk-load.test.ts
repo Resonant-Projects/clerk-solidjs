@@ -29,8 +29,7 @@ const createClerkJS = () => {
   return clerkJS;
 };
 
-const loadOptions = (clerkJS: ReturnType<typeof createClerkJS>) =>
-  clerkJS.load.mock.calls[0]?.[0];
+const loadOptions = (clerkJS: ReturnType<typeof createClerkJS>) => clerkJS.load.mock.calls[0]?.[0];
 
 const ClerkUICtor = vi.fn() as any;
 
@@ -154,16 +153,13 @@ describe('IsomorphicClerk Core 3 loading', () => {
     expect(mounts.mountCreateOrganization).toHaveBeenCalledWith(createNode, {
       routing: 'hash'
     });
-    expect(mounts.mountOrganizationSwitcher).toHaveBeenCalledWith(
-      switcherNode,
-      { hidePersonal: true }
-    );
+    expect(mounts.mountOrganizationSwitcher).toHaveBeenCalledWith(switcherNode, {
+      hidePersonal: true
+    });
   });
 
   it('logs and reports the error status instead of rejecting when the UI script fails', async () => {
-    const consoleError = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => {});
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     scripts.loadClerkUIScript.mockResolvedValue(null);
 
     const isomorphicClerk = new IsomorphicClerk({
@@ -175,9 +171,7 @@ describe('IsomorphicClerk Core 3 loading', () => {
     });
     await vi.waitFor(() => expect(consoleError).toHaveBeenCalled());
 
-    expect(String(consoleError.mock.calls[0][0])).toContain(
-      'Failed to download latest Clerk UI'
-    );
+    expect(String(consoleError.mock.calls[0][0])).toContain('Failed to download latest Clerk UI');
     expect(isomorphicClerk.loaded).toBe(false);
     expect(isomorphicClerk.status).toBe('error');
     expect(statuses).toEqual(['loading', 'error']);
@@ -185,9 +179,7 @@ describe('IsomorphicClerk Core 3 loading', () => {
   });
 
   it('reports the error status when the clerk-js script fails', async () => {
-    const consoleError = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => {});
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     scripts.loadClerkJSScript.mockRejectedValue(new Error('blocked'));
 
     const isomorphicClerk = new IsomorphicClerk({
@@ -204,11 +196,7 @@ describe('IsomorphicClerk Core 3 loading', () => {
     const withStatus = Object.assign(clerkJS, {
       status: 'loading' as ClerkStatus,
       on: vi.fn(
-        (
-          _event: 'status',
-          handler: (status: ClerkStatus) => void,
-          opts?: { notify?: boolean }
-        ) => {
+        (_event: 'status', handler: (status: ClerkStatus) => void, opts?: { notify?: boolean }) => {
           handlers.add(handler);
           if (opts?.notify) handler(withStatus.status);
         }
@@ -249,11 +237,7 @@ describe('IsomorphicClerk Core 3 loading', () => {
     const withStatus = Object.assign(clerkJS, {
       status: 'loading' as ClerkStatus,
       on: vi.fn(
-        (
-          _event: 'status',
-          handler: (status: ClerkStatus) => void,
-          opts?: { notify?: boolean }
-        ) => {
+        (_event: 'status', handler: (status: ClerkStatus) => void, opts?: { notify?: boolean }) => {
           if (opts?.notify) handler(withStatus.status);
         }
       ),
@@ -282,11 +266,7 @@ describe('IsomorphicClerk Core 3 loading', () => {
     const withStatus = Object.assign(clerkJS, {
       status: 'loading' as ClerkStatus,
       on: vi.fn(
-        (
-          _event: 'status',
-          handler: (status: ClerkStatus) => void,
-          opts?: { notify?: boolean }
-        ) => {
+        (_event: 'status', handler: (status: ClerkStatus) => void, opts?: { notify?: boolean }) => {
           if (opts?.notify) handler(withStatus.status);
         }
       ),

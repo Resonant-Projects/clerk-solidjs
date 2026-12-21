@@ -14,8 +14,8 @@ describe('the Core 3 hooks on the server', () => {
       return (
         <p>
           {signIn.signIn.status}|{signIn.fetchStatus}|
-          {signIn.errors.fields.identifier === null ? 'null' : 'unexpected'}|
-          {signUp.signUp.status}|{waitlist.waitlist.id || 'no-waitlist'}
+          {signIn.errors.fields.identifier === null ? 'null' : 'unexpected'}|{signUp.signUp.status}|
+          {waitlist.waitlist.id || 'no-waitlist'}
         </p>
       );
     };

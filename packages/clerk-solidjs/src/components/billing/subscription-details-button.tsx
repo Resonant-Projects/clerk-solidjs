@@ -24,10 +24,7 @@ export const SubscriptionDetailsButton = withClerk(
       'onSubscriptionCancel',
       'subscriptionDetailsProps'
     );
-    const guarded = useBillingGuards(
-      'SubscriptionDetailsButton',
-      () => props.for
-    );
+    const guarded = useBillingGuards('SubscriptionDetailsButton', () => props.for);
 
     const open = () =>
       props.clerk().__internal_openSubscriptionDetails({

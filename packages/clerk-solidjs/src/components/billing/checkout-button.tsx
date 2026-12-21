@@ -5,8 +5,7 @@ import { ClerkButton } from '../../utils';
 import { withClerk } from '../with-clerk';
 import { useBillingGuards } from './use-billing-guards';
 
-export type CheckoutButtonProps = ButtonAttributes &
-  __experimental_CheckoutButtonProps;
+export type CheckoutButtonProps = ButtonAttributes & __experimental_CheckoutButtonProps;
 
 /**
  * Opens Clerk's checkout drawer for a plan. Render it for a signed-in user,

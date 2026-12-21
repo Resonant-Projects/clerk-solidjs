@@ -124,65 +124,52 @@ export const Show = (props: ShowProps): JSX.Element => {
 /** `Show` under a name that does not collide with solid-js's `Show`. */
 export const ClerkShow = Show;
 
-export const RedirectToSignIn = withClerk(
-  (props: WithClerkProp<RedirectToSignInProps>) => {
-    const redirectToSignInProps = omit(props, 'clerk');
+export const RedirectToSignIn = withClerk((props: WithClerkProp<RedirectToSignInProps>) => {
+  const redirectToSignInProps = omit(props, 'clerk');
 
-    // Runs once, like @clerk/react; changing a prop later does not redirect
-    // again. onSettled does not track what it reads.
-    onSettled(() => {
-      const clerk = props.clerk();
-      const hasSignedInSessions =
-        (clerk.client?.signedInSessions?.length ?? 0) > 0;
-      if (clerk.session === null && hasSignedInSessions) {
-        clerk.redirectToAfterSignOut();
-      } else {
-        void clerk.redirectToSignIn({ ...redirectToSignInProps });
-      }
-    });
+  // Runs once, like @clerk/react; changing a prop later does not redirect
+  // again. onSettled does not track what it reads.
+  onSettled(() => {
+    const clerk = props.clerk();
+    const hasSignedInSessions = (clerk.client?.signedInSessions?.length ?? 0) > 0;
+    if (clerk.session === null && hasSignedInSessions) {
+      clerk.redirectToAfterSignOut();
+    } else {
+      void clerk.redirectToSignIn({ ...redirectToSignInProps });
+    }
+  });
 
-    return null;
-  },
-  'RedirectToSignIn'
-);
+  return null;
+}, 'RedirectToSignIn');
 
-export const RedirectToSignUp = withClerk(
-  (props: WithClerkProp<RedirectToSignUpProps>) => {
-    const redirectToSignUpProps = omit(props, 'clerk');
-    onSettled(() => {
-      void props.clerk().redirectToSignUp({ ...redirectToSignUpProps });
-    });
+export const RedirectToSignUp = withClerk((props: WithClerkProp<RedirectToSignUpProps>) => {
+  const redirectToSignUpProps = omit(props, 'clerk');
+  onSettled(() => {
+    void props.clerk().redirectToSignUp({ ...redirectToSignUpProps });
+  });
 
-    return null;
-  },
-  'RedirectToSignUp'
-);
+  return null;
+}, 'RedirectToSignUp');
 
 /**
  * Sends the user to the session's pending tasks, such as choosing an
  * organization, once Clerk has loaded.
  */
-export const RedirectToTasks = withClerk(
-  (props: WithClerkProp<RedirectToTasksProps>) => {
-    const redirectToTasksProps = omit(props, 'clerk');
-    onSettled(() => {
-      void props.clerk().redirectToTasks({ ...redirectToTasksProps });
-    });
+export const RedirectToTasks = withClerk((props: WithClerkProp<RedirectToTasksProps>) => {
+  const redirectToTasksProps = omit(props, 'clerk');
+  onSettled(() => {
+    void props.clerk().redirectToTasks({ ...redirectToTasksProps });
+  });
 
-    return null;
-  },
-  'RedirectToTasks'
-);
+  return null;
+}, 'RedirectToTasks');
 
 /**
  * @deprecated Use `useClerk()().redirectToUserProfile()`.
  */
 export const RedirectToUserProfile = withClerk((props) => {
   onSettled(() => {
-    deprecated(
-      'RedirectToUserProfile',
-      'Use the `redirectToUserProfile()` method instead.'
-    );
+    deprecated('RedirectToUserProfile', 'Use the `redirectToUserProfile()` method instead.');
     void props.clerk().redirectToUserProfile();
   });
 

@@ -8,8 +8,7 @@ import { useSignIn, useSignUp } from '../hooks/use-clerk-signal';
 type Flow = 'signIn' | 'signUp';
 
 /** The step that failed, for the diagnostic. */
-type Stage =
-  'finalize' | 'activate' | 'not_activated' | 'navigation' | 'unexpected';
+type Stage = 'finalize' | 'activate' | 'not_activated' | 'navigation' | 'unexpected';
 
 /**
  * A Clerk error code, such as `network_error`, when the value carries one in
@@ -19,9 +18,7 @@ type Stage =
 const errorCode = (error: unknown): string | undefined => {
   try {
     const code = (error as { code?: unknown } | null | undefined)?.code;
-    return typeof code === 'string' && /^[a-z][a-z0-9_]{0,63}$/.test(code)
-      ? code
-      : undefined;
+    return typeof code === 'string' && /^[a-z][a-z0-9_]{0,63}$/.test(code) ? code : undefined;
   } catch {
     return undefined;
   }
@@ -29,9 +26,7 @@ const errorCode = (error: unknown): string | undefined => {
 
 interface Finalizable {
   readonly createdSessionId?: string | null;
-  finalize: (params: {
-    navigate: SetActiveNavigate;
-  }) => Promise<{ error: unknown }>;
+  finalize: (params: { navigate: SetActiveNavigate }) => Promise<{ error: unknown }>;
 }
 
 export interface HandleSSOCallbackProps {
@@ -109,9 +104,7 @@ export function HandleSSOCallback(props: HandleSSOCallbackProps): JSX.Element {
   const handOff = (flow: Flow) => {
     handedOff = true;
     step = flow;
-    return flow === 'signUp'
-      ? props.navigateToSignUp()
-      : props.navigateToSignIn();
+    return flow === 'signUp' ? props.navigateToSignUp() : props.navigateToSignIn();
   };
 
   // Sends a step that failed back to its flow's page to try again, as a
@@ -125,12 +118,7 @@ export function HandleSSOCallback(props: HandleSSOCallbackProps): JSX.Element {
   // A fixed diagnostic: the stage, the flow and at most a Clerk error code,
   // never the error itself. A failure that `errors` does not carry is always
   // logged, so it is not lost; one on `errors` in development only.
-  const report = (
-    stage: Stage,
-    flow: Flow,
-    error?: unknown,
-    onErrors = false
-  ) => {
+  const report = (stage: Stage, flow: Flow, error?: unknown, onErrors = false) => {
     if (!__DEV__ && onErrors) return;
     const code = errorCode(error);
     console.error(
@@ -174,9 +162,7 @@ export function HandleSSOCallback(props: HandleSSOCallbackProps): JSX.Element {
     try {
       await instance.__internal_resolvePendingProtectCheck?.(flow);
     } catch {
-      const failedSignUp = flow
-        ? flow === 'signUp'
-        : !signIn.protectCheck && !!signUp.protectCheck;
+      const failedSignUp = flow ? flow === 'signUp' : !signIn.protectCheck && !!signUp.protectCheck;
       return handOff(failedSignUp ? 'signUp' : 'signIn');
     }
 
@@ -198,9 +184,7 @@ export function HandleSSOCallback(props: HandleSSOCallbackProps): JSX.Element {
 
     if (
       signIn.status === 'needs_first_factor' &&
-      !signIn.supportedFirstFactors?.every(
-        (factor) => factor.strategy === 'enterprise_sso'
-      )
+      !signIn.supportedFirstFactors?.every((factor) => factor.strategy === 'enterprise_sso')
     ) {
       return handOff('signIn');
     }
@@ -219,10 +203,7 @@ export function HandleSSOCallback(props: HandleSSOCallbackProps): JSX.Element {
       return finalize(signUp, 'signUp');
     }
 
-    if (
-      signIn.status === 'needs_second_factor' ||
-      signIn.status === 'needs_new_password'
-    ) {
+    if (signIn.status === 'needs_second_factor' || signIn.status === 'needs_new_password') {
       return handOff('signIn');
     }
 
@@ -267,8 +248,7 @@ export function HandleSSOCallback(props: HandleSSOCallbackProps): JSX.Element {
     // Once, even if the page renders again while the session activates.
     hasRun = true;
     const intent = new URLSearchParams(window.location.search).get('intent');
-    const flow =
-      intent === 'signIn' || intent === 'signUp' ? intent : undefined;
+    const flow = intent === 'signIn' || intent === 'signUp' ? intent : undefined;
     // Anything else that throws, such as finalize() without a created
     // session, also goes back to the step's flow to try again instead of
     // leaving an unhandled rejection; so does a navigation that throws.

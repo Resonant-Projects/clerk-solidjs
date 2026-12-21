@@ -7,10 +7,7 @@ vi.mock('@clerk/shared/deprecated', () => deprecations);
 
 import type { ClerkProviderProps } from '../..';
 import { ClerkProvider } from '../..';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
 
 afterEach(() => {
   cleanup();
@@ -18,9 +15,7 @@ afterEach(() => {
   deprecations.deprecated.mockClear();
 });
 
-const loadOptions = async (
-  props: Record<string, unknown>
-): Promise<Record<string, any>> => {
+const loadOptions = async (props: Record<string, unknown>): Promise<Record<string, any>> => {
   const { clerkJS } = createFakeClerkJS();
   render(() => (
     <ClerkProvider Clerk={clerkJS as any} {...(props as any)}>
@@ -47,10 +42,9 @@ describe('ClerkProvider options', () => {
   it('prefers the publishableKey prop over the env', async () => {
     vi.stubEnv('VITE_CLERK_PUBLISHABLE_KEY', 'pk_test_from_env');
 
-    expect(
-      (await loadOptions({ publishableKey: TEST_PUBLISHABLE_KEY }))
-        .publishableKey
-    ).toBe(TEST_PUBLISHABLE_KEY);
+    expect((await loadOptions({ publishableKey: TEST_PUBLISHABLE_KEY })).publishableKey).toBe(
+      TEST_PUBLISHABLE_KEY
+    );
   });
 
   it('ignores the Core 2 afterSignInUrl and afterSignUpUrl, which 4.0 removed', async () => {

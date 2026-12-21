@@ -93,8 +93,7 @@ describe('SolidStart ClerkProvider in the browser', () => {
 
     await vi.waitFor(() => expect(clerkJS.load).toHaveBeenCalled());
     expect(clerkJS.load.mock.calls[0]![0]).toMatchObject({
-      publishableKey:
-        signedInInitState().__internal_clerk_state.__publishableKey,
+      publishableKey: signedInInitState().__internal_clerk_state.__publishableKey,
       signInUrl: '/sign-in'
     });
   });
@@ -113,9 +112,7 @@ describe('SolidStart ClerkProvider in the browser', () => {
     seedClerkHydration(signedInInitState());
     const sdkMetadata = { name: 'my-sdk', version: '1.0.0' };
 
-    expect((await loadOptions({ sdkMetadata })).sdkMetadata).toEqual(
-      sdkMetadata
-    );
+    expect((await loadOptions({ sdkMetadata })).sdkMetadata).toEqual(sdkMetadata);
   });
 
   it('falls back to the env proxy URL and telemetry settings', async () => {
@@ -134,9 +131,10 @@ describe('SolidStart ClerkProvider in the browser', () => {
     seedClerkHydration(signedInInitState());
     vi.stubEnv('VITE_CLERK_TELEMETRY_DISABLED', 'true');
 
-    expect(
-      (await loadOptions({ telemetry: { debug: true } })).telemetry
-    ).toEqual({ disabled: true, debug: true });
+    expect((await loadOptions({ telemetry: { debug: true } })).telemetry).toEqual({
+      disabled: true,
+      debug: true
+    });
   });
 
   it('takes the checkout continue URL from the server state', async () => {
@@ -146,9 +144,7 @@ describe('SolidStart ClerkProvider in the browser', () => {
       })
     );
 
-    expect((await loadOptions()).newSubscriptionRedirectUrl).toBe(
-      '/billing/done'
-    );
+    expect((await loadOptions()).newSubscriptionRedirectUrl).toBe('/billing/done');
   });
 
   it('prefers the server state over the env', async () => {
@@ -159,8 +155,6 @@ describe('SolidStart ClerkProvider in the browser', () => {
     );
     vi.stubEnv('VITE_CLERK_PROXY_URL', 'https://example.com/__clerk');
 
-    expect((await loadOptions()).proxyUrl).toBe(
-      'https://server.example.com/__clerk'
-    );
+    expect((await loadOptions()).proxyUrl).toBe('https://server.example.com/__clerk');
   });
 });

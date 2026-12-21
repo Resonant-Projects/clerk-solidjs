@@ -122,9 +122,8 @@ describe('fuzzed Content-Security-Policy options', () => {
     for (let i = 0; i < 400; i++) {
       const directives: Record<string, string[]> = {};
       for (let d = int(rng, 5); d > 0; d--) {
-        directives[pick(rng, DIRECTIVES)] = Array.from(
-          { length: int(rng, 4) },
-          () => pick(rng, VALUES)
+        directives[pick(rng, DIRECTIVES)] = Array.from({ length: int(rng, 4) }, () =>
+          pick(rng, VALUES)
         );
       }
       const options = {
@@ -133,24 +132,14 @@ describe('fuzzed Content-Security-Policy options', () => {
         reportTo: rng() < 0.3 ? 'https://report.example.com/csp' : undefined,
         directives
       };
-      const hosts = [
-        'clerk.example.com',
-        ...(rng() < 0.3 ? ['https://proxy.example.com'] : [])
-      ];
+      const hosts = ['clerk.example.com', ...(rng() < 0.3 ? ['https://proxy.example.com'] : [])];
       const context = JSON.stringify(options);
-      const { headers, nonce } = createContentSecurityPolicyHeaders(
-        hosts,
-        options
-      );
+      const { headers, nonce } = createContentSecurityPolicyHeaders(hosts, options);
       const names = headers.map(([key]) => key.toLowerCase());
       expect(names, context).toContain(
-        options.reportOnly
-          ? 'content-security-policy-report-only'
-          : 'content-security-policy'
+        options.reportOnly ? 'content-security-policy-report-only' : 'content-security-policy'
       );
-      expect(names.includes('reporting-endpoints'), context).toBe(
-        !!options.reportTo
-      );
+      expect(names.includes('reporting-endpoints'), context).toBe(!!options.reportTo);
       const policy = headers.find(([key]) => /security-policy/i.test(key))![1];
       const entries = parse(policy);
       const directiveNames = entries.map((entry) => entry.name);
@@ -161,26 +150,16 @@ describe('fuzzed Content-Security-Policy options', () => {
       ).toEqual(directiveNames);
 
       for (const { name, values } of entries) {
-        if (values.includes("'none'"))
-          expect(values, `${name} ${context}`).toEqual(["'none'"]);
-        for (const keyword of [
-          'self',
-          'none',
-          'unsafe-inline',
-          'strict-dynamic'
-        ]) {
+        if (values.includes("'none'")) expect(values, `${name} ${context}`).toEqual(["'none'"]);
+        for (const keyword of ['self', 'none', 'unsafe-inline', 'strict-dynamic']) {
           if (/-src$|^base-uri$|^form-action$/.test(name)) {
             expect(values, `${name} ${context}`).not.toContain(keyword);
-            expect(values, `${name} ${context}`).not.toContain(
-              keyword.toUpperCase()
-            );
+            expect(values, `${name} ${context}`).not.toContain(keyword.toUpperCase());
           }
         }
       }
       const script = entries.find((entry) => entry.name === 'script-src')!;
-      const userNoneScript = (directives['script-src'] ?? []).some((v) =>
-        /^'?none'?$/i.test(v)
-      );
+      const userNoneScript = (directives['script-src'] ?? []).some((v) => /^'?none'?$/i.test(v));
       if (options.strict) {
         expect(nonce, context).toMatch(/^[A-Za-z0-9+/]{22}==$/);
         expect(nonces.has(nonce!)).toBe(false);
@@ -196,18 +175,13 @@ describe('fuzzed Content-Security-Policy options', () => {
         expect(nonce).toBeUndefined();
       }
       if (options.reportTo) {
-        expect(
-          entries.find((entry) => entry.name === 'report-to')?.values
-        ).toEqual(['csp-endpoint']);
+        expect(entries.find((entry) => entry.name === 'report-to')?.values).toEqual([
+          'csp-endpoint'
+        ]);
       }
-      expect(
-        entries.find((e) => e.name === 'connect-src')?.values ?? [],
-        context
-      ).toEqual(
+      expect(entries.find((e) => e.name === 'connect-src')?.values ?? [], context).toEqual(
         expect.arrayContaining(
-          directives['connect-src']?.some((v) => /^'?none'?$/i.test(v))
-            ? ["'none'"]
-            : hosts
+          directives['connect-src']?.some((v) => /^'?none'?$/i.test(v)) ? ["'none'"] : hosts
         )
       );
     }

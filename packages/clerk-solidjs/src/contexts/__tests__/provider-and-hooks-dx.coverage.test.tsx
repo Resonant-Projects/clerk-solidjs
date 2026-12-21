@@ -21,10 +21,7 @@ import {
   useUser
 } from '../..';
 import { cleanup, render, screen } from '../../__tests__/helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
 
 afterEach(() => {
   cleanup();
@@ -45,11 +42,7 @@ const createStatusClerk = (initialLoadedStatus: ClerkStatus = 'ready') => {
       return status;
     },
     on: vi.fn(
-      (
-        _event: 'status',
-        handler: (status: ClerkStatus) => void,
-        opts?: { notify?: boolean }
-      ) => {
+      (_event: 'status', handler: (status: ClerkStatus) => void, opts?: { notify?: boolean }) => {
         handlers.add(handler);
         if (opts?.notify) handler(status);
       }
@@ -115,14 +108,8 @@ describe('ClerkProvider publishableKey & nesting validation on client', () => {
 
     expect(() =>
       render(() => (
-        <ClerkProvider
-          publishableKey={TEST_PUBLISHABLE_KEY}
-          Clerk={clerkJS as any}
-        >
-          <ClerkProvider
-            publishableKey={TEST_PUBLISHABLE_KEY}
-            Clerk={clerkJS as any}
-          >
+        <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
+          <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
             <p>nested</p>
           </ClerkProvider>
         </ClerkProvider>
@@ -191,10 +178,7 @@ describe('ClerkLoading / ClerkLoaded / ClerkDegraded / ClerkFailed transitions',
     const { clerkJS, setStatus } = createStatusClerk('ready');
 
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <StatusView />
       </ClerkProvider>
     ));
@@ -218,10 +202,7 @@ describe('ClerkLoading / ClerkLoaded / ClerkDegraded / ClerkFailed transitions',
     const { clerkJS, setStatus } = createStatusClerk('degraded');
 
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <StatusView />
       </ClerkProvider>
     ));
@@ -240,10 +221,7 @@ describe('ClerkLoading / ClerkLoaded / ClerkDegraded / ClerkFailed transitions',
     const { clerkJS } = createFakeClerkJS();
 
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <StatusView />
       </ClerkProvider>
     ));

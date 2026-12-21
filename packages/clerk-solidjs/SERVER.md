@@ -122,11 +122,8 @@ object. To type it, add this line to a `.d.ts` file in your app, such as
 Leave it out if your app already declares `auth` on `RequestEventLocals` in `@solidjs/web`.
 
 ```ts
+import { auth, clerkClient } from '@resonant-projects/clerk-solidjs/start/server';
 import { createMemo } from 'solid-js';
-import {
-  auth,
-  clerkClient
-} from '@resonant-projects/clerk-solidjs/start/server';
 
 async function getProfile() {
   'use server';
@@ -168,9 +165,9 @@ export function GET() {
 ### Webhooks
 
 ```ts
+import { verifyWebhook } from '@resonant-projects/clerk-solidjs/webhooks';
 // src/routes/api/webhooks.ts
 import type { APIHandler } from 'filesystem-routing/api';
-import { verifyWebhook } from '@resonant-projects/clerk-solidjs/webhooks';
 
 export const POST: APIHandler = async ({ request }) => {
   try {

@@ -7,14 +7,10 @@ import type {
 import type { JSX } from '@solidjs/web';
 import { createSignal, untrack } from 'solid-js';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '../../__tests__/helpers/dom';
-
 import * as entry from '../..';
 import { ClerkProvider, ClerkShow, Show } from '../..';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
+import { cleanup, render, screen } from '../../__tests__/helpers/dom';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
 
 const organization = { id: 'org_1', slug: 'acme' } as OrganizationResource;
 
@@ -112,10 +108,7 @@ describe('<Show>', () => {
         <Show when={{ feature: 'sso' }} fallback={<p>no-sso</p>}>
           <p>sso</p>
         </Show>
-        <Show
-          when={(has) => has({ role: 'org:member' })}
-          fallback={<p>no-member</p>}
-        >
+        <Show when={(has) => has({ role: 'org:member' })} fallback={<p>no-member</p>}>
           <p>member</p>
         </Show>
       </>
@@ -198,9 +191,7 @@ describe('<Show>', () => {
 
   it('follows a reactive when', async () => {
     const { clerkJS } = signedIn();
-    const [when, setWhen] = createSignal<'signed-in' | 'signed-out'>(
-      'signed-out'
-    );
+    const [when, setWhen] = createSignal<'signed-in' | 'signed-out'>('signed-out');
     renderInProvider(clerkJS, () => (
       <Show when={when()} fallback={<p>fallback</p>}>
         <p>content</p>

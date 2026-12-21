@@ -1,5 +1,5 @@
-import { expectTypeOf } from 'expect-type';
 import { generateKeyPairSync, sign } from 'node:crypto';
+import { expectTypeOf } from 'expect-type';
 import { describe, expect, it } from 'vitest';
 import { TEST_PUBLISHABLE_KEY } from '../../../__tests__/helpers/fake-clerk-js';
 import { verifyToken } from '../index';
@@ -23,9 +23,9 @@ const sessionToken = (
   typ = 'JWT'
 ) => {
   const now = Math.floor(Date.now() / 1000);
-  const header = Buffer.from(
-    JSON.stringify({ alg, typ, kid: 'test-key', cat: category })
-  ).toString('base64url');
+  const header = Buffer.from(JSON.stringify({ alg, typ, kid: 'test-key', cat: category })).toString(
+    'base64url'
+  );
   const payload = Buffer.from(
     JSON.stringify({
       iss: 'https://clerk.example.com',
@@ -39,9 +39,7 @@ const sessionToken = (
   ).toString('base64url');
   const data = `${header}.${payload}`;
   const key =
-    alg === 'ES256'
-      ? { key: ecKeys.privateKey, dsaEncoding: 'ieee-p1363' as const }
-      : privateKey;
+    alg === 'ES256' ? { key: ecKeys.privateKey, dsaEncoding: 'ieee-p1363' as const } : privateKey;
   return `${data}.${sign('sha256', Buffer.from(data), key).toString('base64url')}`;
 };
 
@@ -91,9 +89,9 @@ describe('Clerk backend token categories through SolidStart middleware', () => {
 
 describe('verifyToken from clerk-solidjs/start/server', () => {
   it('rejects a session token without a `cat` header as token-invalid', async () => {
-    await expect(
-      verifyToken(sessionToken(undefined), { jwtKey })
-    ).rejects.toMatchObject({ reason: 'token-invalid' });
+    await expect(verifyToken(sessionToken(undefined), { jwtKey })).rejects.toMatchObject({
+      reason: 'token-invalid'
+    });
   });
 
   it('verifies a session token with the session `cat` header', async () => {
@@ -107,9 +105,9 @@ describe('verifyToken from clerk-solidjs/start/server', () => {
     const token = sessionToken(SESSION_TOKEN_CATEGORY, {}, 'ES256');
     const ecJwtKey = ecKeys.publicKey.export({ type: 'spki', format: 'pem' });
 
-    await expect(
-      verifyToken(token, { jwtKey: ecJwtKey })
-    ).rejects.toMatchObject({ reason: 'token-invalid-algorithm' });
+    await expect(verifyToken(token, { jwtKey: ecJwtKey })).rejects.toMatchObject({
+      reason: 'token-invalid-algorithm'
+    });
 
     const event = await authenticate(token, ecJwtKey);
     expect(event.locals.auth).toMatchObject({
@@ -154,23 +152,19 @@ describe('agent attribution on the session auth object', () => {
     { name: 'a malformed agent claim', agt: { id: 123 }, expected: undefined },
     { name: 'an ordinary session', agt: undefined, expected: undefined }
   ])('exposes agent for $name', async ({ agt, expected }) => {
-    const event = await authenticate(
-      sessionToken(SESSION_TOKEN_CATEGORY, agt ? { agt } : {})
-    );
+    const event = await authenticate(sessionToken(SESSION_TOKEN_CATEGORY, agt ? { agt } : {}));
     const sessionAuth = event.locals.auth as SessionAuthObjectWithRedirect;
 
     expect(sessionAuth.isAuthenticated).toBe(true);
     expect(sessionAuth.agent).toEqual(expected);
-    expect(
-      clerkLocals(event.locals)[CLERK_LOCALS]!.authenticate()
-    ).toMatchObject(expected ? { agent: expected } : {});
+    expect(clerkLocals(event.locals)[CLERK_LOCALS]!.authenticate()).toMatchObject(
+      expected ? { agent: expected } : {}
+    );
     expect(sessionAuth).not.toHaveProperty('poppy');
   });
 
   it('has no agent when the token is rejected', async () => {
-    const event = await authenticate(
-      sessionToken(undefined, { agt: { id: 'agent_123' } })
-    );
+    const event = await authenticate(sessionToken(undefined, { agt: { id: 'agent_123' } }));
 
     expect(event.locals.auth.isAuthenticated).toBe(false);
     expect(event.locals.auth).not.toHaveProperty('agent');

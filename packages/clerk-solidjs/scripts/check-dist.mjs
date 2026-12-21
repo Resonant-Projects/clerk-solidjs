@@ -22,13 +22,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const packageDir = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '..'
-);
-const pkg = JSON.parse(
-  fs.readFileSync(path.join(packageDir, 'package.json'), 'utf8')
-);
+const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const pkg = JSON.parse(fs.readFileSync(path.join(packageDir, 'package.json'), 'utf8'));
 const failures = [];
 const fail = (message) => failures.push(message);
 
@@ -37,9 +32,7 @@ const CONTEXT_MARKER = 'ClerkInstanceProvider can only be used within';
 
 /** Every file path in an exports value. */
 const leafPaths = (node) =>
-  typeof node === 'string'
-    ? [node]
-    : Object.values(node ?? {}).flatMap(leafPaths);
+  typeof node === 'string' ? [node] : Object.values(node ?? {}).flatMap(leafPaths);
 
 for (const target of new Set(Object.values(pkg.exports).flatMap(leafPaths))) {
   if (!fs.existsSync(path.join(packageDir, target))) {
@@ -74,9 +67,7 @@ const moduleGraph = (entry) => {
     if (seen.has(file)) return;
     seen.add(file);
     const source = fs.readFileSync(file, 'utf8');
-    const specifiers = source.matchAll(
-      /(?:from|import)\s*["'](\.{1,2}\/[^"']+)["']/g
-    );
+    const specifiers = source.matchAll(/(?:from|import)\s*["'](\.{1,2}\/[^"']+)["']/g);
     for (const [, specifier] of specifiers) {
       visit(path.resolve(path.dirname(file), specifier));
     }
@@ -86,13 +77,7 @@ const moduleGraph = (entry) => {
 };
 
 /** The entries that use the Clerk contexts. */
-const contextSubpaths = [
-  '.',
-  './start',
-  './legacy',
-  './experimental',
-  './internal'
-];
+const contextSubpaths = ['.', './start', './legacy', './experimental', './internal'];
 
 const conditionSets = [
   ['browser', 'import'],
@@ -122,9 +107,7 @@ for (const conditions of conditionSets) {
       );
     }
   }
-  const copies = new Set(
-    contextSubpaths.flatMap((subpath) => contextFiles[subpath] ?? [])
-  );
+  const copies = new Set(contextSubpaths.flatMap((subpath) => contextFiles[subpath] ?? []));
   if (copies.size > 1) {
     fail(
       `${label}: ${contextSubpaths.join(', ')} use different copies of the Clerk contexts (${[...copies].map((file) => path.relative(packageDir, file)).join(', ')})`
@@ -146,13 +129,11 @@ for (const conditions of [
   const label = conditions.join('+');
   const target = resolveExport(serverEntry, conditions);
   if (!target || target === SERVER_TARGET) {
-    fail(
-      `${label}: ./start/server resolves to ${target}, not its browser stub`
-    );
+    fail(`${label}: ./start/server resolves to ${target}, not its browser stub`);
     continue;
   }
-  const backend = [...moduleGraph(path.join(packageDir, target))].filter(
-    (file) => /["']@clerk\/backend/.test(fs.readFileSync(file, 'utf8'))
+  const backend = [...moduleGraph(path.join(packageDir, target))].filter((file) =>
+    /["']@clerk\/backend/.test(fs.readFileSync(file, 'utf8'))
   );
   if (backend.length) {
     fail(`${label}: ./start/server's browser stub reaches @clerk/backend`);
@@ -171,9 +152,7 @@ for (const conditions of [
   const label = conditions.join('+');
   const target = resolveExport(serverEntry, conditions);
   if (target !== SERVER_TARGET) {
-    fail(
-      `${label}: ./start/server resolves to ${target}, not ${SERVER_TARGET}`
-    );
+    fail(`${label}: ./start/server resolves to ${target}, not ${SERVER_TARGET}`);
   } else {
     console.log(`PASS  ${label}: ./start/server is the server entry`);
   }
@@ -199,7 +178,7 @@ for (const subpath of [
     console.log(`PASS  node imports ${subpath} (${target})`);
   } catch (error) {
     fail(
-      `node could not import ${subpath} (${target}): ${error instanceof Error ? error.message : error}`
+      `node could not import ${subpath} (${target}): ${error instanceof Error ? error.message : String(error)}`
     );
   }
 }
@@ -221,18 +200,11 @@ for (const subpath of [
   ];
   const entry = pkg.exports['./errors'].import;
   try {
-    const built = await import(
-      pathToFileURL(path.join(packageDir, entry.default)).href
-    );
-    const declarations = fs.readFileSync(
-      path.join(packageDir, entry.types),
-      'utf8'
-    );
+    const built = await import(pathToFileURL(path.join(packageDir, entry.default)).href);
+    const declarations = fs.readFileSync(path.join(packageDir, entry.types), 'utf8');
     const missing = expected.filter((name) => !(name in built));
     const extra = Object.keys(built).filter((name) => !expected.includes(name));
-    const undeclared = expected.filter(
-      (name) => !new RegExp(`\\b${name}\\b`).test(declarations)
-    );
+    const undeclared = expected.filter((name) => !new RegExp(`\\b${name}\\b`).test(declarations));
     if (missing.length) fail(`./errors lacks ${missing.join(', ')}`);
     if (extra.length) fail(`./errors also exports ${extra.join(', ')}`);
     if (undeclared.length) {
@@ -242,9 +214,7 @@ for (const subpath of [
       console.log('PASS  ./errors exports and declares what @clerk/react does');
     }
   } catch (error) {
-    fail(
-      `could not check ./errors: ${error instanceof Error ? error.message : error}`
-    );
+    fail(`could not check ./errors: ${error instanceof Error ? error.message : String(error)}`);
   }
 }
 
@@ -252,12 +222,8 @@ for (const subpath of [
 {
   const target = resolveExport(serverEntry, ['browser', 'import']);
   try {
-    const stub = await import(
-      pathToFileURL(path.join(packageDir, target)).href
-    );
-    const real = await import(
-      pathToFileURL(path.join(packageDir, SERVER_TARGET)).href
-    );
+    const stub = await import(pathToFileURL(path.join(packageDir, target)).href);
+    const real = await import(pathToFileURL(path.join(packageDir, SERVER_TARGET)).href);
     const missing = Object.keys(real).filter((name) => !(name in stub));
     if (missing.length) {
       fail(`./start/server's browser stub lacks ${missing.join(', ')}`);
@@ -271,13 +237,11 @@ for (const subpath of [
     if (!message.includes('only runs on the server')) {
       fail(`./start/server's browser stub auth() did not throw: ${message}`);
     } else {
-      console.log(
-        'PASS  ./start/server browser stub has every export and throws when called'
-      );
+      console.log('PASS  ./start/server browser stub has every export and throws when called');
     }
   } catch (error) {
     fail(
-      `node could not import ./start/server's browser stub (${target}): ${error instanceof Error ? error.message : error}`
+      `node could not import ./start/server's browser stub (${target}): ${error instanceof Error ? error.message : String(error)}`
     );
   }
 }

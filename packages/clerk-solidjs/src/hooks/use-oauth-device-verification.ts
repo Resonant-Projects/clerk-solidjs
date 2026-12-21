@@ -23,13 +23,9 @@ export type UseOAuthDeviceVerificationReturn = {
   error: Accessor<HookError | null>;
   isLoading: Accessor<boolean>;
   isSubmitting: Accessor<boolean>;
-  lookup: (
-    params: LookupOAuthDeviceVerificationParams
-  ) => Promise<OAuthDeviceVerificationInfo>;
+  lookup: (params: LookupOAuthDeviceVerificationParams) => Promise<OAuthDeviceVerificationInfo>;
   approve: (params: DecisionParams) => Promise<OAuthDeviceVerificationResult>;
-  deny: (
-    params: LookupOAuthDeviceVerificationParams
-  ) => Promise<OAuthDeviceVerificationResult>;
+  deny: (params: LookupOAuthDeviceVerificationParams) => Promise<OAuthDeviceVerificationResult>;
   /**
    * Clears the state; requests already running no longer update it. A
    * decision already sent keeps `isSubmitting` true, and blocks another,
@@ -43,10 +39,9 @@ const normalizeUserCode = (userCode: string) =>
   userCode.toUpperCase().replace(/[-\p{White_Space}]/gu, '');
 
 const notReady = () =>
-  new ClerkRuntimeError(
-    'Clerk must be loaded before using OAuth device verification.',
-    { code: 'oauth_device_verification_not_ready' }
-  );
+  new ClerkRuntimeError('Clerk must be loaded before using OAuth device verification.', {
+    code: 'oauth_device_verification_not_ready'
+  });
 
 const lookupInProgress = () =>
   new ClerkRuntimeError(
@@ -55,10 +50,9 @@ const lookupInProgress = () =>
   );
 
 const submissionInProgress = () =>
-  new ClerkRuntimeError(
-    'Another OAuth device verification decision is already in progress.',
-    { code: 'oauth_device_verification_submission_in_progress' }
-  );
+  new ClerkRuntimeError('Another OAuth device verification decision is already in progress.', {
+    code: 'oauth_device_verification_submission_in_progress'
+  });
 
 /**
  * The OAuth device flow for the signed-in user, as `@clerk/shared`'s hook:
@@ -76,9 +70,7 @@ export function useOAuthDeviceVerification(): UseOAuthDeviceVerificationReturn {
   useAssertWrappedByClerkProvider('useOAuthDeviceVerification');
   const clerk = useIsomorphicClerkContext();
 
-  recordTelemetryOnce(clerk, () =>
-    eventMethodCalled('useOAuthDeviceVerification')
-  );
+  recordTelemetryOnce(clerk, () => eventMethodCalled('useOAuthDeviceVerification'));
 
   const [data, setData] = createSignal<OAuthDeviceVerificationInfo>();
   const [result, setResult] = createSignal<OAuthDeviceVerificationResult>();
@@ -109,9 +101,7 @@ export function useOAuthDeviceVerification(): UseOAuthDeviceVerificationReturn {
 
     const key = normalizeUserCode(params.userCode);
     if (pendingLookup) {
-      return pendingLookup.key === key
-        ? pendingLookup.promise
-        : Promise.reject(lookupInProgress());
+      return pendingLookup.key === key ? pendingLookup.promise : Promise.reject(lookupInProgress());
     }
 
     const requestGeneration = generation;
@@ -146,11 +136,7 @@ export function useOAuthDeviceVerification(): UseOAuthDeviceVerificationReturn {
     }
 
     const userCode = normalizeUserCode(params.userCode);
-    const key = JSON.stringify([
-      userCode,
-      params.organizationId ?? null,
-      approved
-    ]);
+    const key = JSON.stringify([userCode, params.organizationId ?? null, approved]);
     if (pendingSubmit) {
       return pendingSubmit.key === key
         ? pendingSubmit.promise

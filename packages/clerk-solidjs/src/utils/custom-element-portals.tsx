@@ -17,10 +17,7 @@ const renderCache = new WeakMap<object, Map<string, () => JSX.Element>>();
  * Returns one render function per token props object and key, so rebuilding
  * the elements keeps the same function for a token that did not change.
  */
-export const renderProp = (
-  props: object,
-  key: 'children' | 'labelIcon'
-): (() => JSX.Element) => {
+export const renderProp = (props: object, key: 'children' | 'labelIcon'): (() => JSX.Element) => {
   let byKey = renderCache.get(props);
   if (!byKey) {
     byKey = new Map();
@@ -48,9 +45,7 @@ export type CustomElementHandlers = {
  * reaches them.
  */
 export const createCustomElementPortals = () => {
-  const [nodes, setNodes] = createStore<Record<string, Element | undefined>>(
-    {}
-  );
+  const [nodes, setNodes] = createStore<Record<string, Element | undefined>>({});
   // Clerk compares these callbacks between renders, so keep one pair per id.
   const handlers = new Map<string, CustomElementHandlers>();
   // The pair whose mount put each id's node there.
@@ -84,8 +79,7 @@ export const createCustomElementPortals = () => {
 
   const CustomElements = (props: { elements: CustomElement[] }) => {
     const renderers = createMemo(
-      () =>
-        new Map(props.elements.map((element) => [element.id, element.render]))
+      () => new Map(props.elements.map((element) => [element.id, element.render]))
     );
     // Key the portals by id, not by element object: rebuilding the elements
     // (a sibling page renamed or added) must not remount content that Clerk

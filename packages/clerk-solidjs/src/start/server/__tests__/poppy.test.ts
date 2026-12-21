@@ -30,8 +30,7 @@ const metadata = {
     }
   },
   web: {
-    browser_session_endpoint:
-      'https://clerk.company.example/v1/poppy/browser_sessions',
+    browser_session_endpoint: 'https://clerk.company.example/v1/poppy/browser_sessions',
     unscoped: true
   },
   extension: { unchanged: true }
@@ -73,10 +72,7 @@ const options = {
   secretKey: 'sk_test_fake'
 };
 
-const DISCOVERY_PATHS = [
-  '/.well-known/poppy.json',
-  '/.well-known/oauth-protected-resource'
-];
+const DISCOVERY_PATHS = ['/.well-known/poppy.json', '/.well-known/oauth-protected-resource'];
 
 afterEach(() => {
   backend.authenticateRequest.mockReset();
@@ -111,9 +107,7 @@ describe('Poppy API discovery', () => {
   it('keeps the protected resource document unchanged', async () => {
     backend.getPoppyJson.mockResolvedValue(metadata);
     const response = await clerkMiddleware({ ...options, poppy: { apis } })(
-      fetchEvent(
-        'https://company.example/.well-known/oauth-protected-resource'
-      ),
+      fetchEvent('https://company.example/.well-known/oauth-protected-resource'),
       async () => new Response()
     );
     expect(await response!.json()).toEqual(protectedResource);
@@ -138,62 +132,53 @@ describe('clerkMiddleware({ poppy: true })', () => {
     'https://company.example/.well-known/oauth-protected-resource',
     'https://preview.example/.well-known/poppy.json',
     'https://preview.example/.well-known/oauth-protected-resource'
-  ])(
-    'serves %s from the Backend API artifact before authentication',
-    async (url) => {
-      backend.getPoppyJson.mockResolvedValue(metadata);
+  ])('serves %s from the Backend API artifact before authentication', async (url) => {
+    backend.getPoppyJson.mockResolvedValue(metadata);
 
-      const response = await clerkMiddleware({ ...options, poppy: true })(
-        fetchEvent(url),
-        async () => new Response()
-      );
+    const response = await clerkMiddleware({ ...options, poppy: true })(
+      fetchEvent(url),
+      async () => new Response()
+    );
 
-      expect(response).toBeInstanceOf(Response);
-      expect(response!.status).toBe(200);
-      expect(await response!.json()).toEqual(
-        url.endsWith('/poppy.json') ? metadata : protectedResource
-      );
-      expect(response!.headers.get('cache-control')).toBe('no-store');
-      expect(backend.getPoppyJson).toHaveBeenCalledExactlyOnceWith();
-      expect(backend.authenticateRequest).not.toHaveBeenCalled();
-    }
-  );
+    expect(response).toBeInstanceOf(Response);
+    expect(response!.status).toBe(200);
+    expect(await response!.json()).toEqual(
+      url.endsWith('/poppy.json') ? metadata : protectedResource
+    );
+    expect(response!.headers.get('cache-control')).toBe('no-store');
+    expect(backend.getPoppyJson).toHaveBeenCalledExactlyOnceWith();
+    expect(backend.authenticateRequest).not.toHaveBeenCalled();
+  });
 
   it.each([
     { path: '/.well-known/poppy.json', method: 'POST' },
     { path: '/.well-known/poppy.json', method: 'HEAD' },
     { path: '/.well-known/oauth-protected-resource', method: 'POST' },
     { path: '/.well-known/oauth-protected-resource', method: 'OPTIONS' }
-  ])(
-    'rejects discovery $method $path without fetching the artifact',
-    async ({ path, method }) => {
-      const response = await clerkMiddleware({ ...options, poppy: true })(
-        fetchEvent(`https://company.example${path}`, { method }),
-        async () => new Response()
-      );
+  ])('rejects discovery $method $path without fetching the artifact', async ({ path, method }) => {
+    const response = await clerkMiddleware({ ...options, poppy: true })(
+      fetchEvent(`https://company.example${path}`, { method }),
+      async () => new Response()
+    );
 
-      expect(response!.status).toBe(405);
-      expect(response!.headers.get('allow')).toBe('GET');
-      expect(backend.getPoppyJson).not.toHaveBeenCalled();
-      expect(backend.authenticateRequest).not.toHaveBeenCalled();
-    }
-  );
+    expect(response!.status).toBe(405);
+    expect(response!.headers.get('allow')).toBe('GET');
+    expect(backend.getPoppyJson).not.toHaveBeenCalled();
+    expect(backend.authenticateRequest).not.toHaveBeenCalled();
+  });
 
-  it.each(DISCOVERY_PATHS)(
-    'leaves %s to the application when Poppy is off',
-    async (path) => {
-      backend.authenticateRequest.mockResolvedValue(signedOut());
+  it.each(DISCOVERY_PATHS)('leaves %s to the application when Poppy is off', async (path) => {
+    backend.authenticateRequest.mockResolvedValue(signedOut());
 
-      const response = await clerkMiddleware(options)(
-        fetchEvent(`https://company.example${path}`),
-        async () => new Response()
-      );
+    const response = await clerkMiddleware(options)(
+      fetchEvent(`https://company.example${path}`),
+      async () => new Response()
+    );
 
-      expect(response.status).toBe(200);
-      expect(backend.getPoppyJson).not.toHaveBeenCalled();
-      expect(backend.authenticateRequest).toHaveBeenCalledOnce();
-    }
-  );
+    expect(response.status).toBe(200);
+    expect(backend.getPoppyJson).not.toHaveBeenCalled();
+    expect(backend.authenticateRequest).toHaveBeenCalledOnce();
+  });
 
   it('authenticates every other path as before', async () => {
     backend.authenticateRequest.mockResolvedValue(signedOut());
@@ -230,9 +215,7 @@ describe('clerkMiddleware({ poppy: true })', () => {
     backend.getPoppyJson.mockResolvedValue(metadata);
 
     const response = await clerkMiddleware(() => ({ ...options, poppy: true }))(
-      fetchEvent(
-        'https://company.example/.well-known/oauth-protected-resource'
-      ),
+      fetchEvent('https://company.example/.well-known/oauth-protected-resource'),
       async () => new Response()
     );
 
@@ -284,9 +267,7 @@ describe('Poppy discovery with a bad publishable key', () => {
     },
     { name: 'not a key', publishableKey: 'not-a-key', error: /not valid/ }
   ];
-  const cases = DISCOVERY_PATHS.flatMap((path) =>
-    keys.map((key) => ({ path, ...key }))
-  );
+  const cases = DISCOVERY_PATHS.flatMap((path) => keys.map((key) => ({ path, ...key })));
   const badOptions = (publishableKey: string | undefined) => ({
     secretKey: 'sk_test_fake',
     poppy: true,

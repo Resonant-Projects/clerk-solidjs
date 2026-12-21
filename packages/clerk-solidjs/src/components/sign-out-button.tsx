@@ -9,14 +9,7 @@ import { withClerk } from './with-clerk';
  */
 export const SignOutButton = withClerk(
   (props: WithClerkProp<SignOutButtonProps>) => {
-    const rest = omit(
-      props,
-      'children',
-      'onClick',
-      'clerk',
-      'redirectUrl',
-      'sessionId'
-    );
+    const rest = omit(props, 'children', 'onClick', 'clerk', 'redirectUrl', 'sessionId');
 
     const signOut = () =>
       props.clerk().signOut({

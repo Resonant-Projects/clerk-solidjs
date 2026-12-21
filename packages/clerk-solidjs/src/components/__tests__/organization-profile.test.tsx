@@ -3,9 +3,7 @@ import { expectTypeOf } from 'expect-type';
 import { describe, test } from 'vitest';
 import type { OrganizationProfile } from '..';
 
-export type OrganizationProfileComponentProps = ComponentProps<
-  typeof OrganizationProfile
->;
+export type OrganizationProfileComponentProps = ComponentProps<typeof OrganizationProfile>;
 
 describe('<OrganizationProfile/>', () => {
   describe('Type tests', () => {

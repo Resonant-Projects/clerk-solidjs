@@ -9,21 +9,12 @@ export const mulberry32 = (seed: number) => () => {
 };
 export type Rng = ReturnType<typeof mulberry32>;
 export const int = (rng: Rng, max: number) => Math.floor(rng() * max);
-export const pick = <T>(rng: Rng, items: readonly T[]): T =>
-  items[int(rng, items.length)]!;
-export const ALNUM =
-  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-export const word = (
-  rng: Rng,
-  min: number,
-  max: number,
-  alphabet: string | string[] = ALNUM
-) =>
+export const pick = <T>(rng: Rng, items: readonly T[]): T => items[int(rng, items.length)]!;
+export const ALNUM = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+export const word = (rng: Rng, min: number, max: number, alphabet: string | string[] = ALNUM) =>
   Array.from(
     { length: min + int(rng, max - min + 1) },
     () => alphabet[int(rng, alphabet.length)]
   ).join('');
 /** Code points (not UTF-16 units) that tend to break parsers. */
-export const NOISE = Array.from(
-  `${ALNUM}-_.~!*'()=;,:/?#[]@$&+% "\\\u00e9\u2603\u{1f511}`
-);
+export const NOISE = Array.from(`${ALNUM}-_.~!*'()=;,:/?#[]@$&+% "\\\u00e9\u2603\u{1f511}`);

@@ -1,23 +1,13 @@
-import {
-  AuthStatus,
-  constants,
-  createClerkRequest
-} from '@clerk/backend/internal';
+import { AuthStatus, constants, createClerkRequest } from '@clerk/backend/internal';
 import { clerkFrontendApiProxy, matchProxyPath } from '@clerk/backend/proxy';
 import { parsePublishableKey } from '@clerk/shared/keys';
 import { handleNetlifyCacheInDevInstance } from '@clerk/shared/netlifyCacheHandler';
 import { patchRequest } from '@clerk/shared/patchRequest';
-
 import { errorThrower } from '../../errors/error-thrower';
 import { createAuthenticate } from './auth';
 import { clerkClient } from './clerk-client';
 import { createContentSecurityPolicyHeaders } from './content-security-policy';
-import {
-  createDebugLogger,
-  redactConfig,
-  redactHeaders,
-  redactRequest
-} from './debug-logger';
+import { createDebugLogger, redactConfig, redactHeaders, redactRequest } from './debug-logger';
 import { loadOptions } from './load-options';
 import { CLERK_LOCALS, clerkLocals } from './locals';
 import { isPoppyDiscoveryPath, poppyDiscoveryResponse } from './poppy';
@@ -50,8 +40,7 @@ const reportingEndpoints = (value: string) =>
     .map((member) => member.trim())
     .filter(Boolean);
 
-const endpointName = (member: string) =>
-  member.split('=')[0].trim().toLowerCase();
+const endpointName = (member: string) => member.split('=')[0].trim().toLowerCase();
 
 /**
  * Sets a replaced header. Reporting-Endpoints names several groups, so the
@@ -68,9 +57,7 @@ const setReplacedHeader = (target: Headers, key: string, value: string) => {
   target.set(
     key,
     [
-      ...reportingEndpoints(existing).filter(
-        (member) => !names.has(endpointName(member))
-      ),
+      ...reportingEndpoints(existing).filter((member) => !names.has(endpointName(member))),
       ...ours
     ].join(', ')
   );
@@ -80,9 +67,7 @@ const appendHeaders = (target: Headers, headers: Headers) => {
   // Append, so several Set-Cookie headers survive. A second CSP would be
   // enforced as well as the first, so Clerk's replaces the route's.
   headers.forEach((value, key) =>
-    REPLACED_HEADERS.has(key)
-      ? setReplacedHeader(target, key, value)
-      : target.append(key, value)
+    REPLACED_HEADERS.has(key) ? setReplacedHeader(target, key, value) : target.append(key, value)
   );
 };
 
@@ -93,11 +78,7 @@ const appendHeaders = (target: Headers, headers: Headers) => {
  * Properties set on the Response itself carry over. Only string keys: Node 22's
  * Response keeps its state and headers under enumerable symbol keys.
  */
-const withHeaders = (
-  response: Response,
-  headers: Headers,
-  staged: Headers
-): Response => {
+const withHeaders = (response: Response, headers: Headers, staged: Headers): Response => {
   const merged = new Headers(response.headers);
   const stagedEndpoints = staged.get(REPORTING_ENDPOINTS);
   if (stagedEndpoints && !merged.has(REPORTING_ENDPOINTS)) {
@@ -155,19 +136,11 @@ export const clerkMiddleware = (
       typeof options === 'function'
         ? await options({ url: clerkRequest.clerkUrl, event })
         : options;
-    const logger = createDebugLogger(
-      'clerkMiddleware',
-      !!resolvedOptions?.debug
-    );
+    const logger = createDebugLogger('clerkMiddleware', !!resolvedOptions?.debug);
     try {
-      const { middlewareOptions, ...loadedOptions } = loadOptions(
-        clerkRequest,
-        resolvedOptions
-      );
+      const { middlewareOptions, ...loadedOptions } = loadOptions(clerkRequest, resolvedOptions);
       const { contentSecurityPolicy, frontendApiProxyPath } = middlewareOptions;
-      logger.debug('options', () =>
-        redactConfig({ ...loadedOptions, ...middlewareOptions })
-      );
+      logger.debug('options', () => redactConfig({ ...loadedOptions, ...middlewareOptions }));
       logger.debug('url', () => redactRequest(clerkRequest));
 
       // A Frontend API request goes to Clerk as it is, before authenticating:
@@ -230,9 +203,7 @@ export const clerkMiddleware = (
         headers: redactHeaders(requestState.headers)
       }));
 
-      const locationHeader = requestState.headers.get(
-        constants.Headers.Location
-      );
+      const locationHeader = requestState.headers.get(constants.Headers.Location);
       if (locationHeader) {
         // Netlify would otherwise serve the cached redirect again, in a loop.
         handleNetlifyCacheInDevInstance({
@@ -272,9 +243,10 @@ export const clerkMiddleware = (
 
       const headers = new Headers(requestState.headers);
       if (contentSecurityPolicy) {
-        const host = (
-          parsePublishableKey(loadedOptions.publishableKey)?.frontendApi ?? ''
-        ).replace('$', '');
+        const host = (parsePublishableKey(loadedOptions.publishableKey)?.frontendApi ?? '').replace(
+          '$',
+          ''
+        );
         // A proxy on another origin is where the browser calls instead.
         let proxyOrigin: string | undefined;
         try {

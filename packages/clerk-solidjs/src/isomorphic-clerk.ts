@@ -31,20 +31,14 @@ import type {
   WaitlistResource,
   Without
 } from '@clerk/shared/types';
-
-import type { IsomorphicClerkOptions } from './types';
-
 import { IsomorphicClerkMounts } from './isomorphic-clerk/mounts';
+import type { IsomorphicClerkOptions } from './types';
 
 type WithVoidReturn<F extends (...args: any) => any> = (
   ...args: Parameters<F>
-) => ReturnType<F> extends Promise<infer T>
-  ? Promise<T | void>
-  : ReturnType<F> | void;
+) => ReturnType<F> extends Promise<infer T> ? Promise<T | void> : ReturnType<F> | void;
 type WithVoidReturnFunctions<T> = {
-  [K in keyof T]: T[K] extends (...args: any) => any
-    ? WithVoidReturn<T[K]>
-    : T[K];
+  [K in keyof T]: T[K] extends (...args: any) => any ? WithVoidReturn<T[K]> : T[K];
 };
 
 /**
@@ -73,10 +67,7 @@ type IsomorphicLoadedClerk = Without<
  * loaded. Its members are split across the layers in `./isomorphic-clerk/`
  * (queue, core, resources, modals, mounts) to keep each file small.
  */
-export class IsomorphicClerk
-  extends IsomorphicClerkMounts
-  implements IsomorphicLoadedClerk
-{
+export class IsomorphicClerk extends IsomorphicClerkMounts implements IsomorphicLoadedClerk {
   static #instance: IsomorphicClerk | null | undefined;
   /** The providers using `#instance`: separate roots can share it. */
   static #instanceUsers = 0;
@@ -123,10 +114,7 @@ export class IsomorphicClerk
     this.startLoading();
   }
 
-  addListener = (
-    listener: ListenerCallback,
-    options?: ListenerOptions
-  ): UnsubscribeCallback => {
+  addListener = (listener: ListenerCallback, options?: ListenerOptions): UnsubscribeCallback => {
     if (this.clerkjs) {
       return this.clerkjs.addListener(listener, options);
     } else {
@@ -256,9 +244,7 @@ export class IsomorphicClerk
   };
 
   /** Resolves a bot-protection check pending after an SSO redirect. */
-  __internal_resolvePendingProtectCheck = async (
-    flow?: ProtectCheckFlow
-  ): Promise<void> => {
+  __internal_resolvePendingProtectCheck = async (flow?: ProtectCheckFlow): Promise<void> => {
     await this.clerkjs?.__internal_resolvePendingProtectCheck?.(flow);
   };
 
@@ -272,17 +258,12 @@ export class IsomorphicClerk
       if (typeof clerkjs?.__internal_resumeAfterProtectCheck !== 'function') {
         return;
       }
-      void clerkjs
-        .__internal_resumeAfterProtectCheck(params, customNavigate)
-        ?.catch(() => {});
+      void clerkjs.__internal_resumeAfterProtectCheck(params, customNavigate)?.catch(() => {});
     };
     if (this.clerkjs && this.loaded) {
       callback();
     } else {
-      this.premountMethodCalls.set(
-        '__internal_resumeAfterProtectCheck',
-        callback
-      );
+      this.premountMethodCalls.set('__internal_resumeAfterProtectCheck', callback);
     }
   };
 
@@ -292,11 +273,7 @@ export class IsomorphicClerk
     customNavigate?: (to: string) => Promise<unknown>
   ): Promise<unknown> => {
     const callback = () =>
-      this.clerkjs?.__internal_handleResourceCallback(
-        signInOrUp,
-        params,
-        customNavigate
-      );
+      this.clerkjs?.__internal_handleResourceCallback(signInOrUp, params, customNavigate);
     if (this.clerkjs && this.loaded) {
       return callback();
     }
@@ -318,16 +295,12 @@ export class IsomorphicClerk
   };
 
   /** Waits for clerk-js to load, then returns its result or rejection. */
-  handleGoogleOneTapCallback: Clerk['handleGoogleOneTapCallback'] = async (
-    ...args
-  ) => {
+  handleGoogleOneTapCallback: Clerk['handleGoogleOneTapCallback'] = async (...args) => {
     const clerkjs = await this.waitForClerkJS();
     return clerkjs.handleGoogleOneTapCallback(...args);
   };
 
-  handleEmailLinkVerification = async (
-    params: HandleEmailLinkVerificationParams
-  ) => {
+  handleEmailLinkVerification = async (params: HandleEmailLinkVerificationParams) => {
     const callback = () => this.clerkjs?.handleEmailLinkVerification(params);
     if (this.clerkjs && this.loaded) {
       return callback() as Promise<void>;
@@ -336,9 +309,7 @@ export class IsomorphicClerk
     }
   };
 
-  authenticateWithMetamask = async (
-    params?: AuthenticateWithMetamaskParams
-  ) => {
+  authenticateWithMetamask = async (params?: AuthenticateWithMetamaskParams) => {
     const callback = () => this.clerkjs?.authenticateWithMetamask(params);
     if (this.clerkjs && this.loaded) {
       return callback() as Promise<void>;
@@ -347,9 +318,7 @@ export class IsomorphicClerk
     }
   };
 
-  authenticateWithCoinbaseWallet = async (
-    params?: AuthenticateWithCoinbaseWalletParams
-  ) => {
+  authenticateWithCoinbaseWallet = async (params?: AuthenticateWithCoinbaseWalletParams) => {
     const callback = () => this.clerkjs?.authenticateWithCoinbaseWallet(params);
     if (this.clerkjs && this.loaded) {
       return callback() as Promise<void>;
@@ -358,9 +327,7 @@ export class IsomorphicClerk
     }
   };
 
-  authenticateWithOKXWallet = async (
-    params?: AuthenticateWithOKXWalletParams
-  ) => {
+  authenticateWithOKXWallet = async (params?: AuthenticateWithOKXWalletParams) => {
     const callback = () => this.clerkjs?.authenticateWithOKXWallet(params);
     if (this.clerkjs && this.loaded) {
       return callback() as Promise<void>;
@@ -396,9 +363,7 @@ export class IsomorphicClerk
     }
   };
 
-  authenticateWithGoogleOneTap = async (
-    params: AuthenticateWithGoogleOneTapParams
-  ) => {
+  authenticateWithGoogleOneTap = async (params: AuthenticateWithGoogleOneTapParams) => {
     const clerkjs = await this.waitForClerkJS();
     return clerkjs.authenticateWithGoogleOneTap(params);
   };
@@ -414,9 +379,7 @@ export class IsomorphicClerk
     }
   };
 
-  getOrganization = async (
-    organizationId: string
-  ): Promise<OrganizationResource | void> => {
+  getOrganization = async (organizationId: string): Promise<OrganizationResource | void> => {
     const callback = () => this.clerkjs?.getOrganization(organizationId);
     if (this.clerkjs && this.loaded) {
       return callback();
@@ -425,9 +388,7 @@ export class IsomorphicClerk
     }
   };
 
-  joinWaitlist = async (
-    params: JoinWaitlistParams
-  ): Promise<WaitlistResource | void> => {
+  joinWaitlist = async (params: JoinWaitlistParams): Promise<WaitlistResource | void> => {
     const callback = () => this.clerkjs?.joinWaitlist(params);
     if (this.clerkjs && this.loaded) {
       return callback();

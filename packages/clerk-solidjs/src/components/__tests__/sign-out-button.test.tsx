@@ -1,15 +1,6 @@
 import userEvent from '@testing-library/user-event';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '../../__tests__/helpers/dom';
-
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi
-} from 'vitest';
 import { SignOutButton } from '../sign-out-button';
 
 const mockSignOut = vi.fn();

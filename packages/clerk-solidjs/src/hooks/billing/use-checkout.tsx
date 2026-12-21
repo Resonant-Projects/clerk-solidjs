@@ -1,7 +1,4 @@
-import type {
-  __experimental_CheckoutOptions,
-  CheckoutSignalValue
-} from '@clerk/shared/types';
+import type { __experimental_CheckoutOptions, CheckoutSignalValue } from '@clerk/shared/types';
 import type { JSX } from '@solidjs/web';
 import {
   Accessor,
@@ -22,20 +19,14 @@ import { useUser } from '../use-user';
 
 export type UseCheckoutOptions = __experimental_CheckoutOptions;
 
-const CheckoutContext = createContext<Accessor<UseCheckoutOptions> | null>(
-  null
-);
+const CheckoutContext = createContext<Accessor<UseCheckoutOptions> | null>(null);
 
 /** Supplies `useCheckout()`'s options to the components inside it. */
 export const CheckoutProvider = (
   props: UseCheckoutOptions & { children?: JSX.Element }
 ): JSX.Element => {
   const options = omit(props, 'children');
-  return (
-    <CheckoutContext value={() => ({ ...options })}>
-      {props.children}
-    </CheckoutContext>
-  );
+  return <CheckoutContext value={() => ({ ...options })}>{props.children}</CheckoutContext>;
 };
 
 /**
@@ -48,9 +39,7 @@ export const CheckoutProvider = (
  * Render it for a signed-in user, and with `for: 'organization'` only with
  * an active organization; otherwise it throws to the nearest `<Errored>` boundary.
  */
-export const useCheckout = (
-  options?: Accessor<UseCheckoutOptions>
-): CheckoutSignalValue => {
+export const useCheckout = (options?: Accessor<UseCheckoutOptions>): CheckoutSignalValue => {
   useAssertWrappedByClerkProvider('useCheckout');
 
   const contextOptions = useContext(CheckoutContext);
@@ -79,13 +68,7 @@ export const useCheckout = (
 
   const instance = untrack(clerk);
   const read = (): CheckoutSignalValue => {
-    const {
-      for: payer,
-      planId,
-      planPeriod,
-      seatsQuantity,
-      priceId
-    } = untrack(current);
+    const { for: payer, planId, planPeriod, seatsQuantity, priceId } = untrack(current);
     return instance.__experimental_checkout({
       planId,
       planPeriod,
@@ -99,9 +82,7 @@ export const useCheckout = (
   createEffect(guard, () => {});
 
   // A new checkout when the options, the user or the organization change.
-  const key = createMemo(() =>
-    JSON.stringify([current(), user()?.id, organization()?.id])
-  );
+  const key = createMemo(() => JSON.stringify([current(), user()?.id, organization()?.id]));
 
   createEffect(
     () => [loaded(), key()] as const,

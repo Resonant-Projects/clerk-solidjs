@@ -15,7 +15,6 @@ import type {
   UserProfileProps,
   WaitlistProps
 } from '@clerk/shared/types';
-
 import { IsomorphicClerkResources } from './resources';
 
 /** Opening and closing Clerk's modals, queued until clerk-js loads. */
@@ -36,9 +35,7 @@ export abstract class IsomorphicClerkModals extends IsomorphicClerkResources {
     }
   };
 
-  __internal_openReverification = (
-    props?: __internal_UserVerificationModalProps
-  ) => {
+  __internal_openReverification = (props?: __internal_UserVerificationModalProps) => {
     if (this.clerkjs && this.loaded) {
       this.clerkjs.__internal_openReverification(props);
     } else {
@@ -166,9 +163,7 @@ export abstract class IsomorphicClerkModals extends IsomorphicClerkResources {
     }
   };
 
-  __internal_openSubscriptionDetails = (
-    props?: __internal_SubscriptionDetailsProps
-  ) => {
+  __internal_openSubscriptionDetails = (props?: __internal_SubscriptionDetailsProps) => {
     if (this.clerkjs && this.loaded) {
       this.clerkjs.__internal_openSubscriptionDetails(props);
     } else {
@@ -207,9 +202,7 @@ export abstract class IsomorphicClerkModals extends IsomorphicClerkResources {
     }
   };
 
-  __internal_openEnableOrganizationsPrompt = (
-    props: __internal_EnableOrganizationsPromptProps
-  ) => {
+  __internal_openEnableOrganizationsPrompt = (props: __internal_EnableOrganizationsPromptProps) => {
     if (this.clerkjs && this.loaded) {
       this.clerkjs.__internal_openEnableOrganizationsPrompt(props);
     } else {
@@ -229,15 +222,11 @@ export abstract class IsomorphicClerkModals extends IsomorphicClerkResources {
     options: __internal_AttemptToEnableEnvironmentSettingParams
   ): __internal_AttemptToEnableEnvironmentSettingResult | void => {
     // Optional: replaying the queue must not throw on a clerk-js without it.
-    const callback = () =>
-      this.clerkjs?.__internal_attemptToEnableEnvironmentSetting?.(options);
+    const callback = () => this.clerkjs?.__internal_attemptToEnableEnvironmentSetting?.(options);
     if (this.clerkjs && this.loaded) {
       return callback();
     } else {
-      this.premountMethodCalls.set(
-        '__internal_attemptToEnableEnvironmentSetting',
-        callback
-      );
+      this.premountMethodCalls.set('__internal_attemptToEnableEnvironmentSetting', callback);
     }
   };
 

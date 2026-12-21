@@ -10,9 +10,7 @@ const ClerkInstanceContextProvider = (props: {
 }) => {
   return (
     // eslint-disable-next-line solid/reactivity -- ClerkProvider passes one accessor for the provider's lifetime; its value stays reactive.
-    <ClerkInstanceContext value={props.clerk}>
-      {props.children}
-    </ClerkInstanceContext>
+    <ClerkInstanceContext value={props.clerk}>{props.children}</ClerkInstanceContext>
   );
 };
 
@@ -28,8 +26,4 @@ function useClerkInstanceContext() {
   return ctx;
 }
 
-export {
-  ClerkInstanceContext,
-  ClerkInstanceContextProvider,
-  useClerkInstanceContext
-};
+export { ClerkInstanceContext, ClerkInstanceContextProvider, useClerkInstanceContext };

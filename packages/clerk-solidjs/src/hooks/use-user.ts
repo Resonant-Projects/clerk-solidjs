@@ -13,14 +13,10 @@ export function useUser() {
   useAssertWrappedByClerkProvider('useUser');
 
   const user = useUserContext();
-  recordTelemetryOnce(useClerkInstanceContext(), () =>
-    eventMethodCalled('useUser')
-  );
+  recordTelemetryOnce(useClerkInstanceContext(), () => eventMethodCalled('useUser'));
 
   const isLoaded = createMemo(() => user() !== undefined);
-  const isSignedIn = createMemo(() =>
-    user() === undefined ? undefined : user() !== null
-  );
+  const isSignedIn = createMemo(() => (user() === undefined ? undefined : user() !== null));
 
   return {
     isLoaded,
