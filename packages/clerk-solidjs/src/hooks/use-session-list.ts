@@ -11,9 +11,7 @@ export const useSessionList = () => {
 
   const isomorphicClerk = useClerkInstanceContext();
   const client = useClientContext();
-  recordTelemetryOnce(isomorphicClerk, () =>
-    eventMethodCalled('useSessionList')
-  );
+  recordTelemetryOnce(isomorphicClerk, () => eventMethodCalled('useSessionList'));
 
   const isLoaded = createMemo(() => !!client());
   const sessions = createMemo(() => client()?.sessions);

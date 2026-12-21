@@ -13,10 +13,7 @@ afterEach(() => {
   vi.unstubAllEnvs();
 });
 
-const renderPage = (
-  locals: Record<string, unknown>,
-  options?: { nonce?: string }
-) =>
+const renderPage = (locals: Record<string, unknown>, options?: { nonce?: string }) =>
   provideRequestEvent(
     {
       request: new Request('http://localhost:3000/'),
@@ -92,10 +89,7 @@ describe('SolidStart SSR state handoff edge cases', () => {
       __newSubscriptionRedirectUrl: '/billing/complete'
     });
 
-    const html = renderPage(
-      { clerkInitialState: state },
-      { nonce: 'strict-nonce-42' }
-    );
+    const html = renderPage({ clerkInitialState: state }, { nonce: 'strict-nonce-42' });
 
     const { state: parsed, scripts } = readHydratedClerkState(html);
     expect(scripts).toContain('<script nonce="strict-nonce-42">');

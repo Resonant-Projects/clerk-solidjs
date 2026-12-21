@@ -2,10 +2,7 @@ import type { InternalClerkScriptProps } from '@clerk/shared/types';
 import { getPublicEnvVariables } from '../utils/env';
 import { SolidStartClerkProviderProps } from './types';
 
-type SolidStartProviderAndInitialProps = Omit<
-  SolidStartClerkProviderProps,
-  'children'
->;
+type SolidStartProviderAndInitialProps = Omit<SolidStartClerkProviderProps, 'children'>;
 
 export const pickFromClerkInitState = (
   clerkInitState: any
@@ -57,8 +54,7 @@ export const pickFromClerkInitState = (
     signUpForceRedirectUrl: __signUpForceRedirectUrl,
     signInFallbackRedirectUrl: __signInFallbackRedirectUrl,
     signUpFallbackRedirectUrl: __signUpFallbackRedirectUrl,
-    unsafe_disableDevelopmentModeConsoleWarning:
-      __unsafeDisableDevelopmentModeConsoleWarning,
+    unsafe_disableDevelopmentModeConsoleWarning: __unsafeDisableDevelopmentModeConsoleWarning,
     newSubscriptionRedirectUrl: __newSubscriptionRedirectUrl
   };
 };
@@ -67,23 +63,18 @@ export const mergeWithPublicEnvs = (restInitState: any) => {
   const publicEnvVariables = getPublicEnvVariables();
   return {
     ...restInitState,
-    publishableKey:
-      restInitState.publishableKey || publicEnvVariables.publishableKey,
+    publishableKey: restInitState.publishableKey || publicEnvVariables.publishableKey,
     proxyUrl: restInitState.proxyUrl || publicEnvVariables.proxyUrl,
     domain: restInitState.domain || publicEnvVariables.domain,
     isSatellite: restInitState.isSatellite || publicEnvVariables.isSatellite,
     signInUrl: restInitState.signInUrl || publicEnvVariables.signInUrl,
     signUpUrl: restInitState.signUpUrl || publicEnvVariables.signUpUrl,
-    __internal_clerkJSUrl:
-      restInitState.__internal_clerkJSUrl || publicEnvVariables.clerkJsUrl,
+    __internal_clerkJSUrl: restInitState.__internal_clerkJSUrl || publicEnvVariables.clerkJsUrl,
     __internal_clerkJSVersion:
-      restInitState.__internal_clerkJSVersion ||
-      publicEnvVariables.clerkJsVersion,
-    __internal_clerkUIUrl:
-      restInitState.__internal_clerkUIUrl || publicEnvVariables.clerkUIUrl,
+      restInitState.__internal_clerkJSVersion || publicEnvVariables.clerkJsVersion,
+    __internal_clerkUIUrl: restInitState.__internal_clerkUIUrl || publicEnvVariables.clerkUIUrl,
     __internal_clerkUIVersion:
-      restInitState.__internal_clerkUIVersion ||
-      publicEnvVariables.clerkUIVersion,
+      restInitState.__internal_clerkUIVersion || publicEnvVariables.clerkUIVersion,
     prefetchUI: restInitState.prefetchUI ?? publicEnvVariables.prefetchUI,
     newSubscriptionRedirectUrl:
       restInitState.newSubscriptionRedirectUrl ||
@@ -94,9 +85,7 @@ export const mergeWithPublicEnvs = (restInitState: any) => {
       publicEnvVariables.unsafeDisableDevelopmentModeConsoleWarning,
     telemetry: {
       ...restInitState.telemetry,
-      disabled:
-        restInitState.telemetry?.disabled ||
-        publicEnvVariables.telemetryDisabled,
+      disabled: restInitState.telemetry?.disabled || publicEnvVariables.telemetryDisabled,
       debug: restInitState.telemetry?.debug || publicEnvVariables.telemetryDebug
     }
   };

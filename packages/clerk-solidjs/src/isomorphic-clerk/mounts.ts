@@ -18,7 +18,6 @@ import type {
   UserProfileProps,
   WaitlistProps
 } from '@clerk/shared/types';
-
 import { IsomorphicClerkModals } from './modals';
 
 /** Mounting and unmounting Clerk's components, queued until clerk-js loads. */
@@ -87,10 +86,7 @@ export abstract class IsomorphicClerkMounts extends IsomorphicClerkModals {
     }
   };
 
-  mountOrganizationProfile = (
-    node: HTMLDivElement,
-    props?: OrganizationProfileProps
-  ) => {
+  mountOrganizationProfile = (node: HTMLDivElement, props?: OrganizationProfileProps) => {
     if (this.clerkjs && this.loaded) {
       this.clerkjs.mountOrganizationProfile(node, props);
     } else {
@@ -106,10 +102,7 @@ export abstract class IsomorphicClerkMounts extends IsomorphicClerkModals {
     }
   };
 
-  mountCreateOrganization = (
-    node: HTMLDivElement,
-    props?: CreateOrganizationProps
-  ) => {
+  mountCreateOrganization = (node: HTMLDivElement, props?: CreateOrganizationProps) => {
     if (this.clerkjs && this.loaded) {
       this.clerkjs.mountCreateOrganization(node, props);
     } else {
@@ -125,10 +118,7 @@ export abstract class IsomorphicClerkMounts extends IsomorphicClerkModals {
     }
   };
 
-  mountOrganizationSwitcher = (
-    node: HTMLDivElement,
-    props?: OrganizationSwitcherProps
-  ) => {
+  mountOrganizationSwitcher = (node: HTMLDivElement, props?: OrganizationSwitcherProps) => {
     if (this.clerkjs && this.loaded) {
       this.clerkjs.mountOrganizationSwitcher(node, props);
     } else {
@@ -145,22 +135,15 @@ export abstract class IsomorphicClerkMounts extends IsomorphicClerkModals {
   };
 
   __experimental_prefetchOrganizationSwitcher = () => {
-    const callback = () =>
-      this.clerkjs?.__experimental_prefetchOrganizationSwitcher();
+    const callback = () => this.clerkjs?.__experimental_prefetchOrganizationSwitcher();
     if (this.clerkjs && this.loaded) {
       callback();
     } else {
-      this.premountMethodCalls.set(
-        '__experimental_prefetchOrganizationSwitcher',
-        callback
-      );
+      this.premountMethodCalls.set('__experimental_prefetchOrganizationSwitcher', callback);
     }
   };
 
-  mountOrganizationList = (
-    node: HTMLDivElement,
-    props?: OrganizationListProps
-  ) => {
+  mountOrganizationList = (node: HTMLDivElement, props?: OrganizationListProps) => {
     if (this.clerkjs && this.loaded) {
       this.clerkjs.mountOrganizationList(node, props);
     } else {
@@ -176,10 +159,7 @@ export abstract class IsomorphicClerkMounts extends IsomorphicClerkModals {
     }
   };
 
-  mountUserButton = (
-    node: HTMLDivElement,
-    userButtonProps?: UserButtonProps
-  ) => {
+  mountUserButton = (node: HTMLDivElement, userButtonProps?: UserButtonProps) => {
     if (this.clerkjs && this.loaded) {
       this.clerkjs.mountUserButton(node, userButtonProps);
     } else {
@@ -243,10 +223,7 @@ export abstract class IsomorphicClerkMounts extends IsomorphicClerkModals {
     }
   };
 
-  __internal_mountConfigureSSO = (
-    node: HTMLDivElement,
-    props?: ConfigureSSOProps
-  ) => {
+  __internal_mountConfigureSSO = (node: HTMLDivElement, props?: ConfigureSSOProps) => {
     if (this.clerkjs && this.loaded) {
       this.clerkjs.__internal_mountConfigureSSO(node, props);
     } else {
@@ -262,16 +239,10 @@ export abstract class IsomorphicClerkMounts extends IsomorphicClerkModals {
     }
   };
 
-  __internal_mountConfigureDirectorySync = (
-    node: HTMLDivElement,
-    props?: ConfigureSSOProps
-  ) => {
+  __internal_mountConfigureDirectorySync = (node: HTMLDivElement, props?: ConfigureSSOProps) => {
     if (this.clerkjs && this.loaded) {
       // An older clerk-js has no directory sync.
-      if (
-        typeof this.clerkjs.__internal_mountConfigureDirectorySync ===
-        'function'
-      ) {
+      if (typeof this.clerkjs.__internal_mountConfigureDirectorySync === 'function') {
         this.clerkjs.__internal_mountConfigureDirectorySync(node, props);
       }
     } else {
@@ -283,18 +254,14 @@ export abstract class IsomorphicClerkMounts extends IsomorphicClerkModals {
     if (
       this.clerkjs &&
       this.loaded &&
-      typeof this.clerkjs.__internal_unmountConfigureDirectorySync ===
-        'function'
+      typeof this.clerkjs.__internal_unmountConfigureDirectorySync === 'function'
     ) {
       this.clerkjs.__internal_unmountConfigureDirectorySync(node);
     }
     this.premountConfigureDirectorySyncNodes.delete(node);
   };
 
-  __internal_mountOAuthConsent = (
-    node: HTMLDivElement,
-    props?: OAuthConsentProps
-  ) => {
+  __internal_mountOAuthConsent = (node: HTMLDivElement, props?: OAuthConsentProps) => {
     if (this.clerkjs && this.loaded) {
       this.clerkjs.__internal_mountOAuthConsent(node, props);
     } else {
@@ -324,10 +291,7 @@ export abstract class IsomorphicClerkMounts extends IsomorphicClerkModals {
   ) => {
     if (this.clerkjs && this.loaded) {
       // An older clerk-js has no device verification.
-      if (
-        typeof this.clerkjs.__internal_mountOAuthDeviceVerification ===
-        'function'
-      ) {
+      if (typeof this.clerkjs.__internal_mountOAuthDeviceVerification === 'function') {
         this.clerkjs.__internal_mountOAuthDeviceVerification(node, props);
       }
     } else {
@@ -339,18 +303,14 @@ export abstract class IsomorphicClerkMounts extends IsomorphicClerkModals {
     if (
       this.clerkjs &&
       this.loaded &&
-      typeof this.clerkjs.__internal_unmountOAuthDeviceVerification ===
-        'function'
+      typeof this.clerkjs.__internal_unmountOAuthDeviceVerification === 'function'
     ) {
       this.clerkjs.__internal_unmountOAuthDeviceVerification(node);
     }
     this.premountOAuthDeviceVerificationNodes.delete(node);
   };
 
-  mountTaskChooseOrganization = (
-    node: HTMLDivElement,
-    props?: TaskChooseOrganizationProps
-  ) => {
+  mountTaskChooseOrganization = (node: HTMLDivElement, props?: TaskChooseOrganizationProps) => {
     if (this.clerkjs && this.loaded) {
       this.clerkjs.mountTaskChooseOrganization(node, props);
     } else {
@@ -366,10 +326,7 @@ export abstract class IsomorphicClerkMounts extends IsomorphicClerkModals {
     }
   };
 
-  mountTaskResetPassword = (
-    node: HTMLDivElement,
-    props?: TaskResetPasswordProps
-  ) => {
+  mountTaskResetPassword = (node: HTMLDivElement, props?: TaskResetPasswordProps) => {
     if (this.clerkjs && this.loaded) {
       this.clerkjs.mountTaskResetPassword(node, props);
     } else {

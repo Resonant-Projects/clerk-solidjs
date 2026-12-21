@@ -6,10 +6,7 @@ export { useClerk } from './use-clerk';
 export { useSignIn, useSignUp, useWaitlist } from './use-clerk-signal';
 export { useEmailLink } from './use-email-link';
 export { useOAuthConsent } from './use-oauth-consent';
-export type {
-  UseOAuthConsentParams,
-  UseOAuthConsentReturn
-} from './use-oauth-consent';
+export type { UseOAuthConsentParams, UseOAuthConsentReturn } from './use-oauth-consent';
 export { useOAuthDeviceVerification } from './use-oauth-device-verification';
 export type { UseOAuthDeviceVerificationReturn } from './use-oauth-device-verification';
 export { useOrganization } from './use-organization';

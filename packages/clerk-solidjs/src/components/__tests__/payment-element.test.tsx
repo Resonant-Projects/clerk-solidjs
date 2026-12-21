@@ -4,15 +4,8 @@ import { createSignal, flush, Show } from 'solid-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClerkProvider } from '../..';
 import { cleanup, render, screen } from '../../__tests__/helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
-import {
-  PaymentElement,
-  PaymentElementProvider,
-  usePaymentElement
-} from '../../experimental';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
+import { PaymentElement, PaymentElementProvider, usePaymentElement } from '../../experimental';
 import { __setClerkQueryClientForTest } from '../../query/clerk-query-client';
 
 /** Stripe.js's shape, as far as PaymentElement uses it. */
@@ -102,10 +95,7 @@ describe('PaymentElement', () => {
       return <PaymentElement fallback={<p>Loading payment form...</p>} />;
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <PaymentElementProvider>
           <Form />
         </PaymentElementProvider>
@@ -129,9 +119,7 @@ describe('PaymentElement', () => {
 
     fake.ready();
     flush();
-    await vi.waitFor(() =>
-      expect(screen.queryByText('Loading payment form...')).toBeNull()
-    );
+    await vi.waitFor(() => expect(screen.queryByText('Loading payment form...')).toBeNull());
     expect(payment.isFormReady).toBe(true);
 
     await expect(payment.submit()).resolves.toEqual({
@@ -153,10 +141,7 @@ describe('PaymentElement', () => {
       return <PaymentElement />;
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <PaymentElementProvider>
           <Form />
         </PaymentElementProvider>
@@ -187,10 +172,7 @@ describe('PaymentElement', () => {
       totals: { grandTotal: { amount: 1000 } }
     } as any;
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <PaymentElementProvider
           checkout={checkout}
           paymentDescription={description()}
@@ -235,10 +217,7 @@ describe('PaymentElement', () => {
       );
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <PaymentElementProvider>
           <Form />
         </PaymentElementProvider>
@@ -269,10 +248,7 @@ describe('PaymentElement', () => {
       return <PaymentElement />;
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <PaymentElementProvider>
           <Form />
         </PaymentElementProvider>
@@ -285,9 +261,7 @@ describe('PaymentElement', () => {
       () => new Promise((resolve) => (finishReset = resolve)) as any
     );
     const reset = payment.reset();
-    await vi.waitFor(() =>
-      expect(initializePaymentMethod).toHaveBeenCalledTimes(2)
-    );
+    await vi.waitFor(() => expect(initializePaymentMethod).toHaveBeenCalledTimes(2));
 
     const nextUser = {
       id: 'user_2',
@@ -302,37 +276,26 @@ describe('PaymentElement', () => {
       {}
     ];
     await vi.waitFor(() =>
-      expect(queryClient.getQueryData(keyFor('user_2'))).toEqual(
-        initialized('seti_user_2')
-      )
+      expect(queryClient.getQueryData(keyFor('user_2'))).toEqual(initialized('seti_user_2'))
     );
 
     finishReset(initialized('seti_user_1_reset'));
     await reset;
-    expect(queryClient.getQueryData(keyFor('user_2'))).toEqual(
-      initialized('seti_user_2')
-    );
-    expect(queryClient.getQueryData(keyFor('user_1'))).toEqual(
-      initialized('seti_user_1_reset')
-    );
+    expect(queryClient.getQueryData(keyFor('user_2'))).toEqual(initialized('seti_user_2'));
+    expect(queryClient.getQueryData(keyFor('user_1'))).toEqual(initialized('seti_user_1_reset'));
   });
 
   it('keeps the form through a background refetch, even of a new Stripe instance', async () => {
     const { clerkJS, fake, loadStripe, initializePaymentMethod } = setup();
     const other = fakeStripe();
-    loadStripe
-      .mockResolvedValueOnce(fake.stripe)
-      .mockResolvedValue(other.stripe);
+    loadStripe.mockResolvedValueOnce(fake.stripe).mockResolvedValue(other.stripe);
     let payment!: ReturnType<typeof usePaymentElement>;
     const Form = () => {
       payment = usePaymentElement();
       return <PaymentElement />;
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <PaymentElementProvider>
           <Form />
         </PaymentElementProvider>
@@ -365,10 +328,7 @@ describe('PaymentElement', () => {
       organization: { enabled: false }
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <PaymentElementProvider>
           <PaymentElement />
         </PaymentElementProvider>
@@ -388,10 +348,7 @@ describe('PaymentElement', () => {
       __internal_environment: (signedIn as any).__internal_environment
     });
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <PaymentElementProvider>
           <PaymentElement />
         </PaymentElementProvider>

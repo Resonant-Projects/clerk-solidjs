@@ -28,7 +28,6 @@ import type {
   UserProfileProps,
   WaitlistProps
 } from '@clerk/shared/types';
-
 import type { BrowserClerk, HeadlessBrowserClerk } from '../types';
 
 type GenericFunction<TArgs = never> = (...args: TArgs[]) => unknown;
@@ -47,8 +46,7 @@ type MethodCallback = () => Promise<unknown> | unknown;
 export abstract class IsomorphicClerkQueue {
   protected clerkjs: BrowserClerk | HeadlessBrowserClerk | null = null;
   protected preopenOneTap?: null | GoogleOneTapProps = null;
-  protected preopenUserVerification?: null | __internal_UserVerificationProps =
-    null;
+  protected preopenUserVerification?: null | __internal_UserVerificationProps = null;
   protected preopenSignIn?: null | SignInProps = null;
   protected preopenSignUp?: null | SignUpProps = null;
   protected preopenUserProfile?: null | UserProfileProps = null;
@@ -60,24 +58,11 @@ export abstract class IsomorphicClerkQueue {
     null;
   protected preopenCheckout?: null | __internal_CheckoutProps = null;
   protected preopenPlanDetails: null | __internal_PlanDetailsProps = null;
-  protected preopenSubscriptionDetails: null | __internal_SubscriptionDetailsProps =
-    null;
-  protected premountSignInNodes = new Map<
-    HTMLDivElement,
-    SignInProps | undefined
-  >();
-  protected premountSignUpNodes = new Map<
-    HTMLDivElement,
-    SignUpProps | undefined
-  >();
-  protected premountUserProfileNodes = new Map<
-    HTMLDivElement,
-    UserProfileProps | undefined
-  >();
-  protected premountUserButtonNodes = new Map<
-    HTMLDivElement,
-    UserButtonProps | undefined
-  >();
+  protected preopenSubscriptionDetails: null | __internal_SubscriptionDetailsProps = null;
+  protected premountSignInNodes = new Map<HTMLDivElement, SignInProps | undefined>();
+  protected premountSignUpNodes = new Map<HTMLDivElement, SignUpProps | undefined>();
+  protected premountUserProfileNodes = new Map<HTMLDivElement, UserProfileProps | undefined>();
+  protected premountUserButtonNodes = new Map<HTMLDivElement, UserButtonProps | undefined>();
   protected premountOrganizationProfileNodes = new Map<
     HTMLDivElement,
     OrganizationProfileProps | undefined
@@ -94,38 +79,17 @@ export abstract class IsomorphicClerkQueue {
     HTMLDivElement,
     OrganizationListProps | undefined
   >();
-  protected premountMethodCalls = new Map<
-    MethodName<BrowserClerk>,
-    MethodCallback
-  >();
-  protected premountWaitlistNodes = new Map<
-    HTMLDivElement,
-    WaitlistProps | undefined
-  >();
-  protected premountPricingTableNodes = new Map<
-    HTMLDivElement,
-    PricingTableProps | undefined
-  >();
-  protected premountUserAvatarNodes = new Map<
-    HTMLDivElement,
-    UserAvatarProps | undefined
-  >();
-  protected premountAPIKeysNodes = new Map<
-    HTMLDivElement,
-    APIKeysProps | undefined
-  >();
-  protected premountConfigureSSONodes = new Map<
-    HTMLDivElement,
-    ConfigureSSOProps | undefined
-  >();
+  protected premountMethodCalls = new Map<MethodName<BrowserClerk>, MethodCallback>();
+  protected premountWaitlistNodes = new Map<HTMLDivElement, WaitlistProps | undefined>();
+  protected premountPricingTableNodes = new Map<HTMLDivElement, PricingTableProps | undefined>();
+  protected premountUserAvatarNodes = new Map<HTMLDivElement, UserAvatarProps | undefined>();
+  protected premountAPIKeysNodes = new Map<HTMLDivElement, APIKeysProps | undefined>();
+  protected premountConfigureSSONodes = new Map<HTMLDivElement, ConfigureSSOProps | undefined>();
   protected premountConfigureDirectorySyncNodes = new Map<
     HTMLDivElement,
     ConfigureSSOProps | undefined
   >();
-  protected premountOAuthConsentNodes = new Map<
-    HTMLDivElement,
-    OAuthConsentProps | undefined
-  >();
+  protected premountOAuthConsentNodes = new Map<HTMLDivElement, OAuthConsentProps | undefined>();
   protected premountOAuthDeviceVerificationNodes = new Map<
     HTMLDivElement,
     OAuthDeviceVerificationProps | undefined
@@ -138,10 +102,7 @@ export abstract class IsomorphicClerkQueue {
     HTMLDivElement,
     TaskResetPasswordProps | undefined
   >();
-  protected premountTaskSetupMFANodes = new Map<
-    HTMLDivElement,
-    TaskSetupMFAProps | undefined
-  >();
+  protected premountTaskSetupMFANodes = new Map<HTMLDivElement, TaskSetupMFAProps | undefined>();
   // A separate Map of `addListener` method calls to handle multiple listeners.
   protected premountAddListenerCalls = new Map<
     ListenerCallback,
@@ -156,10 +117,7 @@ export abstract class IsomorphicClerkQueue {
   protected replayQueuedCalls(clerkjs: BrowserClerk | HeadlessBrowserClerk) {
     this.premountMethodCalls.forEach((cb) => cb());
     this.premountAddListenerCalls.forEach((listenerHandlers, listener) => {
-      listenerHandlers.nativeUnsubscribe = clerkjs.addListener(
-        listener,
-        listenerHandlers.options
-      );
+      listenerHandlers.nativeUnsubscribe = clerkjs.addListener(listener, listenerHandlers.options);
     });
 
     if (this.preopenSignIn !== null) {
@@ -199,9 +157,7 @@ export abstract class IsomorphicClerkQueue {
     }
 
     if (this.preopenEnableOrganizationsPrompt) {
-      clerkjs.__internal_openEnableOrganizationsPrompt(
-        this.preopenEnableOrganizationsPrompt
-      );
+      clerkjs.__internal_openEnableOrganizationsPrompt(this.preopenEnableOrganizationsPrompt);
     }
 
     if (this.preopenCheckout !== null) {
@@ -213,9 +169,7 @@ export abstract class IsomorphicClerkQueue {
     }
 
     if (this.preopenSubscriptionDetails !== null) {
-      clerkjs.__internal_openSubscriptionDetails(
-        this.preopenSubscriptionDetails
-      );
+      clerkjs.__internal_openSubscriptionDetails(this.preopenSubscriptionDetails);
     }
 
     this.premountSignInNodes.forEach((props, node) => {

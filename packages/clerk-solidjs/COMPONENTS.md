@@ -9,8 +9,8 @@ bot-protection check, then finalizes, transfers between sign-in and sign-up,
 or calls `navigateToSignIn` or `navigateToSignUp` when another step is needed.
 
 ```tsx
-import { useNavigate } from '@solidjs/router';
 import { HandleSSOCallback } from '@resonant-projects/clerk-solidjs';
+import { useNavigate } from '@solidjs/router';
 
 export default function SSOCallback() {
   const navigate = useNavigate();
@@ -81,10 +81,7 @@ API can change in a minor release:
 
 ```tsx
 import { Show } from '@resonant-projects/clerk-solidjs';
-import {
-  CheckoutButton,
-  usePlans
-} from '@resonant-projects/clerk-solidjs/experimental';
+import { CheckoutButton, usePlans } from '@resonant-projects/clerk-solidjs/experimental';
 import { For } from 'solid-js';
 
 const Plans = () => {
@@ -129,20 +126,12 @@ import { UserButton } from '@resonant-projects/clerk-solidjs';
 
 <UserButton userProfileMode="modal">
   <UserButton.MenuItems>
-    <UserButton.Action
-      label="Notifications"
-      labelIcon={<BellIcon />}
-      open="notifications"
-    />
+    <UserButton.Action label="Notifications" labelIcon={<BellIcon />} open="notifications" />
     <UserButton.Link label="Docs" labelIcon={<BookIcon />} href="/docs" />
     <UserButton.Action label="manageAccount" />
     <UserButton.Action label="signOut" />
   </UserButton.MenuItems>
-  <UserButton.UserProfilePage
-    label="Notifications"
-    url="notifications"
-    labelIcon={<BellIcon />}
-  >
+  <UserButton.UserProfilePage label="Notifications" url="notifications" labelIcon={<BellIcon />}>
     <NotificationSettings />
   </UserButton.UserProfilePage>
   <UserButton.UserProfilePage label="account" />
@@ -179,11 +168,7 @@ add props of its own:
 
 ```tsx
 <UserButton __experimental_asProvider showName>
-  <UserButton.UserProfilePage
-    label="Settings"
-    url="settings"
-    labelIcon={<GearIcon />}
-  >
+  <UserButton.UserProfilePage label="Settings" url="settings" labelIcon={<GearIcon />}>
     <Settings />
   </UserButton.UserProfilePage>
   <header class="toolbar">

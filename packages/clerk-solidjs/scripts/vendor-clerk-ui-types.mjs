@@ -11,22 +11,14 @@ import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const packageDir = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '..'
-);
-export const vendoredPath = path.join(
-  packageDir,
-  'src/vendor/clerk-ui-appearance.d.ts'
-);
+const packageDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+export const vendoredPath = path.join(packageDir, 'src/vendor/clerk-ui-appearance.d.ts');
 
 /** The vendored file for the installed @clerk/ui. */
 export const renderVendoredTypes = () => {
   const require = createRequire(path.join(packageDir, 'package.json'));
   const uiDir = path.dirname(require.resolve('@clerk/ui/package.json'));
-  const { version } = JSON.parse(
-    fs.readFileSync(path.join(uiDir, 'package.json'), 'utf8')
-  );
+  const { version } = JSON.parse(fs.readFileSync(path.join(uiDir, 'package.json'), 'utf8'));
   const source = fs
     .readFileSync(path.join(uiDir, 'dist/internal/appearance.d.ts'), 'utf8')
     .replace(/\n\/\/# sourceMappingURL=.*$/, '\n');
@@ -41,9 +33,7 @@ export const renderVendoredTypes = () => {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const expected = renderVendoredTypes();
   if (process.argv.includes('--check')) {
-    const current = fs.existsSync(vendoredPath)
-      ? fs.readFileSync(vendoredPath, 'utf8')
-      : '';
+    const current = fs.existsSync(vendoredPath) ? fs.readFileSync(vendoredPath, 'utf8') : '';
     if (current !== expected) {
       console.error(
         `${path.relative(packageDir, vendoredPath)} is stale. Run node scripts/vendor-clerk-ui-types.mjs.`

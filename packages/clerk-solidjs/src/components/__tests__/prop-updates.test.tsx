@@ -2,10 +2,7 @@ import { createSignal } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ClerkProvider, SignIn } from '../..';
 import { cleanup, render } from '../../__tests__/helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
 
 afterEach(() => {
   cleanup();
@@ -14,8 +11,7 @@ afterEach(() => {
 const updatesWith = (
   clerkJS: ReturnType<typeof createFakeClerkJS>['clerkJS'],
   match: (update: any) => boolean
-) =>
-  clerkJS.__internal_updateProps.mock.calls.filter(([update]) => match(update));
+) => clerkJS.__internal_updateProps.mock.calls.filter(([update]) => match(update));
 
 describe('prop updates reach clerk-js', () => {
   it('sends a changed ClerkProvider appearance to __internal_updateProps', async () => {
@@ -39,10 +35,7 @@ describe('prop updates reach clerk-js', () => {
 
     await vi.waitFor(() =>
       expect(
-        updatesWith(
-          clerkJS,
-          (update) => update.appearance?.variables?.colorPrimary === 'blue'
-        )
+        updatesWith(clerkJS, (update) => update.appearance?.variables?.colorPrimary === 'blue')
       ).toHaveLength(1)
     );
   });
@@ -68,10 +61,7 @@ describe('prop updates reach clerk-js', () => {
 
     await vi.waitFor(() =>
       expect(
-        updatesWith(
-          clerkJS,
-          (update) => update.options?.localization?.locale === 'fr-FR'
-        )
+        updatesWith(clerkJS, (update) => update.options?.localization?.locale === 'fr-FR')
       ).toHaveLength(1)
     );
   });
@@ -95,16 +85,10 @@ describe('prop updates reach clerk-js', () => {
 
     await vi.waitFor(() => {
       expect(
-        updatesWith(
-          clerkJS,
-          (update) => update.appearance?.variables?.colorPrimary === 'green'
-        )
+        updatesWith(clerkJS, (update) => update.appearance?.variables?.colorPrimary === 'green')
       ).toHaveLength(1);
       expect(
-        updatesWith(
-          clerkJS,
-          (update) => update.options?.localization?.locale === 'de-DE'
-        )
+        updatesWith(clerkJS, (update) => update.options?.localization?.locale === 'de-DE')
       ).toHaveLength(1);
     });
     expect(clerkJS.load).not.toHaveBeenCalled();
@@ -115,25 +99,18 @@ describe('prop updates reach clerk-js', () => {
     const [path, setPath] = createSignal('/sign-in');
 
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <SignIn path={path()} routing="path" />
       </ClerkProvider>
     ));
-    await vi.waitFor(() =>
-      expect(clerkJS.mountSignIn).toHaveBeenCalledTimes(1)
-    );
+    await vi.waitFor(() => expect(clerkJS.mountSignIn).toHaveBeenCalledTimes(1));
     const [node, mountedProps] = clerkJS.mountSignIn.mock.calls[0] as any[];
     expect(mountedProps).toEqual({ path: '/sign-in', routing: 'path' });
 
     setPath('/login');
 
     await vi.waitFor(() =>
-      expect(
-        updatesWith(clerkJS, (update) => update.node === node)
-      ).toHaveLength(1)
+      expect(updatesWith(clerkJS, (update) => update.node === node)).toHaveLength(1)
     );
     const [[update]] = updatesWith(clerkJS, (update) => update.node === node);
     expect(update.props).toEqual({ path: '/login', routing: 'path' });

@@ -12,9 +12,7 @@ export function createContextProviderAndHook<T, P extends object>(
 ) {
   const Context = createContext<T | null>(null);
 
-  const ContextProvider = (
-    props: P & { children?: JSX.Element }
-  ): JSX.Element =>
+  const ContextProvider = (props: P & { children?: JSX.Element }): JSX.Element =>
     createComponent(Context, {
       value: factoryFn(props),
       get children() {

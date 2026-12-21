@@ -7,18 +7,8 @@ import type {
   QueryObserverOptions,
   QueryObserverResult
 } from '@tanstack/query-core';
-import {
-  InfiniteQueryObserver,
-  notifyManager,
-  QueryObserver
-} from '@tanstack/query-core';
-import {
-  type Accessor,
-  createRenderEffect,
-  createSignal,
-  onCleanup,
-  untrack
-} from 'solid-js';
+import { InfiniteQueryObserver, notifyManager, QueryObserver } from '@tanstack/query-core';
+import { type Accessor, createRenderEffect, createSignal, onCleanup, untrack } from 'solid-js';
 import { getClerkQueryClient } from './clerk-query-client';
 
 /**
@@ -53,10 +43,9 @@ function createBaseQuery<TResult>(
 
   const initialOptions = untrack(defaulted);
   const observer = new Observer(client, initialOptions);
-  const [result, setResult] = createSignal(
-    observer.getOptimisticResult(initialOptions),
-    { equals: false }
-  );
+  const [result, setResult] = createSignal(observer.getOptimisticResult(initialOptions), {
+    equals: false
+  });
 
   // Read the result when the batched notification is delivered, not when it
   // was queued, so a late notification cannot overwrite a newer result.
@@ -85,9 +74,7 @@ export function createClerkQuery<
   TData = TQueryFnData,
   TQueryKey extends QueryKey = QueryKey
 >(
-  options: Accessor<
-    QueryObserverOptions<TQueryFnData, TError, TData, TQueryFnData, TQueryKey>
-  >
+  options: Accessor<QueryObserverOptions<TQueryFnData, TError, TData, TQueryFnData, TQueryKey>>
 ): Accessor<QueryObserverResult<TData, TError>> {
   return createBaseQuery(options, QueryObserver);
 }
@@ -100,13 +87,7 @@ export function createClerkInfiniteQuery<
   TPageParam = unknown
 >(
   options: Accessor<
-    InfiniteQueryObserverOptions<
-      TQueryFnData,
-      TError,
-      TData,
-      TQueryKey,
-      TPageParam
-    >
+    InfiniteQueryObserverOptions<TQueryFnData, TError, TData, TQueryKey, TPageParam>
   >
 ): Accessor<InfiniteQueryObserverResult<TData, TError>> {
   return createBaseQuery(

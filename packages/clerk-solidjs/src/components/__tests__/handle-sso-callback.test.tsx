@@ -1,11 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup } from '../../__tests__/helpers/dom';
-import {
-  networkError,
-  resource,
-  setup,
-  watchFailures
-} from './handle-sso-callback.fixtures';
+import { networkError, resource, setup, watchFailures } from './handle-sso-callback.fixtures';
 
 afterEach(() => {
   cleanup();
@@ -19,9 +14,7 @@ describe('HandleSSOCallback', () => {
 
     expect(container.querySelector('#clerk-captcha')).not.toBeNull();
     await vi.waitFor(() => expect(props.navigateToApp).toHaveBeenCalled());
-    expect(members.__internal_resolvePendingProtectCheck).toHaveBeenCalledWith(
-      undefined
-    );
+    expect(members.__internal_resolvePendingProtectCheck).toHaveBeenCalledWith(undefined);
     expect(signIn.finalize).toHaveBeenCalledOnce();
     expect(props.navigateToApp).toHaveBeenCalledWith(
       expect.objectContaining({ session: { id: 'sess_1' } })
@@ -47,10 +40,7 @@ describe('HandleSSOCallback', () => {
       signUp.status = 'complete';
       return { error: null };
     });
-    const { props } = setup(
-      resource({ status: 'needs_identifier', isTransferable: true }),
-      signUp
-    );
+    const { props } = setup(resource({ status: 'needs_identifier', isTransferable: true }), signUp);
 
     await vi.waitFor(() => expect(props.navigateToApp).toHaveBeenCalled());
     expect(signUp.create).toHaveBeenCalledWith({ transfer: true });
@@ -138,9 +128,7 @@ describe('HandleSSOCallback', () => {
     });
 
     await vi.waitFor(() => expect(props.navigateToSignUp).toHaveBeenCalled());
-    expect(members.__internal_resolvePendingProtectCheck).toHaveBeenCalledWith(
-      'signUp'
-    );
+    expect(members.__internal_resolvePendingProtectCheck).toHaveBeenCalledWith('signUp');
     expect(props.navigateToSignIn).not.toHaveBeenCalled();
   });
 
@@ -235,9 +223,7 @@ describe('HandleSSOCallback', () => {
       const failures = watchFailures();
       // As clerk-js's finalize() does when there is no created session. No
       // intent in the URL: the failed step decides the page.
-      const missingSession = new Error(
-        'Cannot finalize sign-up without a created session.'
-      );
+      const missingSession = new Error('Cannot finalize sign-up without a created session.');
       const signUp = resource({
         status: 'complete',
         finalize: vi.fn(() => {
@@ -352,13 +338,7 @@ describe('HandleSSOCallback', () => {
     it('sends a sign-in whose session ended instead of activating back to the sign-in page', async () => {
       const failures = watchFailures();
       // On the client, but not signed in: clerk-js signs out.
-      const { props } = setup(
-        signedOutFinalize(),
-        resource(),
-        undefined,
-        ['sess_new'],
-        []
-      );
+      const { props } = setup(signedOutFinalize(), resource(), undefined, ['sess_new'], []);
 
       await vi.waitFor(() => expect(props.navigateToSignIn).toHaveBeenCalled());
       await failures.settle();
@@ -403,12 +383,8 @@ describe('HandleSSOCallback', () => {
       expect(failures.unhandled).toEqual([]);
       const logged = failures.consoleError.mock.calls;
       expect(logged).toEqual([
-        [
-          'Clerk: HandleSSOCallback could not finish the signIn flow: activate failed.'
-        ],
-        [
-          'Clerk: HandleSSOCallback could not finish the signIn flow: navigation failed.'
-        ]
+        ['Clerk: HandleSSOCallback could not finish the signIn flow: activate failed.'],
+        ['Clerk: HandleSSOCallback could not finish the signIn flow: navigation failed.']
       ]);
       expect(JSON.stringify(logged)).not.toContain(marker);
     });

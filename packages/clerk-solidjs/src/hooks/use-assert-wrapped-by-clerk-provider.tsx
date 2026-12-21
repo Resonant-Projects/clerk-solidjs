@@ -1,9 +1,7 @@
 import { useContext } from 'solid-js';
 import { ClerkInstanceContext } from '../contexts/clerk-instance';
 
-export function useAssertWrappedByClerkProvider(
-  displayNameOrFn: string | (() => void)
-): void {
+export function useAssertWrappedByClerkProvider(displayNameOrFn: string | (() => void)): void {
   const ctx = useContext(ClerkInstanceContext);
 
   if (!ctx) {

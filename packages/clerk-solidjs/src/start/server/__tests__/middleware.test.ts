@@ -30,10 +30,7 @@ const signedOutAuth = () => ({
   tokenType: 'session_token'
 });
 
-const requestState = (
-  headers = new Headers(),
-  overrides: Record<string, unknown> = {}
-) => ({
+const requestState = (headers = new Headers(), overrides: Record<string, unknown> = {}) => ({
   status: 'signed-out',
   headers,
   isSignedIn: false,
@@ -82,9 +79,7 @@ describe('clerkMiddleware types', () => {
     const apiKey = () => auth({ acceptsToken: 'api_key' });
     expectTypeOf(session).returns.toHaveProperty('redirectToSignIn');
     expectTypeOf(session).returns.toHaveProperty('userId');
-    expectTypeOf<ReturnType<typeof session>['userId']>().toEqualTypeOf<
-      string | null
-    >();
+    expectTypeOf<ReturnType<typeof session>['userId']>().toEqualTypeOf<string | null>();
     expectTypeOf(apiKey).returns.toHaveProperty('scopes');
   });
 });
@@ -94,10 +89,7 @@ describe('clerkMiddleware request authentication', () => {
     backend.authenticateRequest.mockResolvedValue(requestState(clerkHeaders()));
 
     const event = fetchEvent();
-    const result = await clerkMiddleware(options)(
-      event,
-      async () => new Response()
-    );
+    const result = await clerkMiddleware(options)(event, async () => new Response());
 
     expect(result.status).toBe(200);
     expect(result.headers.get('x-clerk-auth-status')).toBe('signed-out');
@@ -115,21 +107,17 @@ describe('clerkMiddleware request authentication', () => {
 
     expect(event.locals.auth).toMatchObject({ userId: null });
     expect(event.locals.auth.redirectToSignIn).toBeTypeOf('function');
-    expect(event.locals.clerkInitialState.__internal_clerk_state).toMatchObject(
-      {
-        __clerk_ssr_state: signedOutAuth(),
-        __publishableKey: TEST_PUBLISHABLE_KEY
-      }
-    );
+    expect(event.locals.clerkInitialState.__internal_clerk_state).toMatchObject({
+      __clerk_ssr_state: signedOutAuth(),
+      __publishableKey: TEST_PUBLISHABLE_KEY
+    });
   });
 
   it('returns the handshake redirect with its headers', async () => {
     const headers = new Headers();
     headers.set('location', 'https://clerk.example.com/v1/client/handshake');
     headers.append('set-cookie', '__clerk_redirect_count=1');
-    backend.authenticateRequest.mockResolvedValue(
-      requestState(headers, { status: 'handshake' })
-    );
+    backend.authenticateRequest.mockResolvedValue(requestState(headers, { status: 'handshake' }));
 
     const result = (await clerkMiddleware(options)(
       fetchEvent(),
@@ -138,9 +126,7 @@ describe('clerkMiddleware request authentication', () => {
 
     expect(result).toBeInstanceOf(Response);
     expect(result.status).toBe(307);
-    expect(result.headers.get('location')).toBe(
-      'https://clerk.example.com/v1/client/handshake'
-    );
+    expect(result.headers.get('location')).toBe('https://clerk.example.com/v1/client/handshake');
     expect(result.headers.getSetCookie()).toEqual(['__clerk_redirect_count=1']);
   });
 });
@@ -175,10 +161,7 @@ describe('clerkMiddleware response handling', () => {
     backend.authenticateRequest.mockResolvedValue(requestState(clerkHeaders()));
     const shared = new Response(null, { status: 204 });
 
-    const response = (await runRoute(
-      fetchEvent(),
-      async () => shared
-    )) as Response;
+    const response = (await runRoute(fetchEvent(), async () => shared)) as Response;
 
     expect(response).not.toBe(shared);
     expect(response.status).toBe(204);
@@ -190,15 +173,13 @@ describe('clerkMiddleware response handling', () => {
   it('keeps string-keyed extensions on a Response', async () => {
     backend.authenticateRequest.mockResolvedValue(requestState(clerkHeaders()));
     const crossws = { open: vi.fn() };
-    const upgrade = Object.assign(
-      new Response('WebSocket upgrade is required.', { status: 426 }),
-      { crossws }
-    );
+    const upgrade = Object.assign(new Response('WebSocket upgrade is required.', { status: 426 }), {
+      crossws
+    });
 
-    const response = (await runRoute(
-      fetchEvent(),
-      async () => upgrade
-    )) as Response & { crossws?: unknown };
+    const response = (await runRoute(fetchEvent(), async () => upgrade)) as Response & {
+      crossws?: unknown;
+    };
 
     expect(response.status).toBe(426);
     expect(response.crossws).toBe(crossws);
@@ -209,15 +190,11 @@ describe('clerkMiddleware response handling', () => {
     backend.authenticateRequest.mockResolvedValue(requestState(clerkHeaders()));
     // Node 22's Response keeps its state and headers like this.
     const kHeaders = Symbol('headers');
-    const route = Object.assign(
-      new Response('ok', { headers: { 'x-route': 'yes' } }),
-      { [kHeaders]: new Headers({ 'x-route': 'yes' }) }
-    );
+    const route = Object.assign(new Response('ok', { headers: { 'x-route': 'yes' } }), {
+      [kHeaders]: new Headers({ 'x-route': 'yes' })
+    });
 
-    const response = (await runRoute(
-      fetchEvent(),
-      async () => route
-    )) as Response;
+    const response = (await runRoute(fetchEvent(), async () => route)) as Response;
 
     expect(Object.getOwnPropertySymbols(response)).not.toContain(kHeaders);
     expect(response.headers.get('x-route')).toBe('yes');
@@ -227,10 +204,7 @@ describe('clerkMiddleware response handling', () => {
   it('keeps headers on a returned error response', async () => {
     backend.authenticateRequest.mockResolvedValue(requestState(clerkHeaders()));
     const event = fetchEvent();
-    const response = await runRoute(
-      event,
-      () => new Response('route failure', { status: 409 })
-    );
+    const response = await runRoute(event, () => new Response('route failure', { status: 409 }));
     expect(response.status).toBe(409);
     expect(await response.text()).toBe('route failure');
     expect(response.headers.getSetCookie()).toHaveLength(2);
@@ -246,18 +220,14 @@ describe('clerkMiddleware response handling', () => {
 
     expect(response).not.toBe(immutable);
     expect(response.status).toBe(302);
-    expect(response.headers.get('location')).toBe(
-      'https://example.com/elsewhere'
-    );
+    expect(response.headers.get('location')).toBe('https://example.com/elsewhere');
     expect(response.headers.get('x-clerk-auth-status')).toBe('signed-out');
   });
 
   it('keeps headers on a response produced by the Solid renderer', async () => {
     backend.authenticateRequest.mockResolvedValue(requestState(clerkHeaders()));
     const event = fetchEvent();
-    const response = await runRoute(event, () =>
-      createSSRResponse('<html></html>', event)
-    );
+    const response = await runRoute(event, () => createSSRResponse('<html></html>', event));
     expect(await response.text()).toBe('<html></html>');
     expect(response.headers.get('x-clerk-auth-status')).toBe('signed-out');
     expect(response.headers.getSetCookie()).toHaveLength(2);
@@ -279,9 +249,7 @@ describe('clerkMiddleware response handling', () => {
   it('returns the handshake redirect without running the route', async () => {
     const headers = new Headers();
     headers.set('location', 'https://clerk.example.com/v1/client/handshake');
-    backend.authenticateRequest.mockResolvedValue(
-      requestState(headers, { status: 'handshake' })
-    );
+    backend.authenticateRequest.mockResolvedValue(requestState(headers, { status: 'handshake' }));
     const next = vi.fn();
 
     const response = (await runRoute(fetchEvent(), next)) as Response;
@@ -344,12 +312,8 @@ describe('clerkMiddleware options', () => {
       async () => new Response()
     );
 
-    expect(backend.authenticateRequest.mock.calls[0]![1].apiUrl).toBe(
-      'https://api.custom.example'
-    );
-    expect(backend.clientOptions.at(-1)!.apiUrl).toBe(
-      'https://api.custom.example'
-    );
+    expect(backend.authenticateRequest.mock.calls[0]![1].apiUrl).toBe('https://api.custom.example');
+    expect(backend.clientOptions.at(-1)!.apiUrl).toBe('https://api.custom.example');
   });
 
   it('builds the client with an apiVersion passed in, which authenticateRequest cannot change', async () => {
@@ -375,9 +339,10 @@ describe('clerkMiddleware options', () => {
     vi.stubEnv('CLERK_SECRET_KEY', 'sk_test_second');
     await middleware(fetchEvent(), async () => new Response());
 
-    expect(
-      backend.authenticateRequest.mock.calls.map(([, o]) => o.secretKey)
-    ).toEqual(['sk_test_first', 'sk_test_second']);
+    expect(backend.authenticateRequest.mock.calls.map(([, o]) => o.secretKey)).toEqual([
+      'sk_test_first',
+      'sk_test_second'
+    ]);
   });
 
   it('takes options from a callback, per request', async () => {

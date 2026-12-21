@@ -59,16 +59,8 @@ afterEach(() => {
 const outcomes: [string, () => Response | Promise<Response>, number][] = [
   ['a Response', () => new Response('ok'), 200],
   ['a 4xx Response', () => new Response('no', { status: 403 }), 403],
-  [
-    'a redirect',
-    () => Response.redirect('http://localhost:3000/elsewhere', 302),
-    302
-  ],
-  [
-    'a rendered document',
-    () => createSSRResponse('<html></html>', getRequestEvent()),
-    200
-  ],
+  ['a redirect', () => Response.redirect('http://localhost:3000/elsewhere', 302), 302],
+  ['a rendered document', () => createSSRResponse('<html></html>', getRequestEvent()), 200],
   [
     'a thrown response',
     () => {
@@ -89,23 +81,18 @@ const outcomes: [string, () => Response | Promise<Response>, number][] = [
 ];
 
 describe('clerkMiddleware in the start-mode request pipeline', () => {
-  it.each(outcomes)(
-    'adds Clerk headers exactly once to %s',
-    async (_name, route, status) => {
-      backend.authenticateRequest.mockResolvedValue(signedOut());
-      const handle = startHandler(clerkMiddleware(options), route);
-      const response = await handle(
-        new Request('http://localhost:3000/api/thing')
-      );
+  it.each(outcomes)('adds Clerk headers exactly once to %s', async (_name, route, status) => {
+    backend.authenticateRequest.mockResolvedValue(signedOut());
+    const handle = startHandler(clerkMiddleware(options), route);
+    const response = await handle(new Request('http://localhost:3000/api/thing'));
 
-      expect(response.status).toBe(status);
-      expect(response.headers.get('x-clerk-auth-status')).toBe('signed-out');
-      expect(response.headers.getSetCookie()).toEqual([
-        '__session=a; Path=/',
-        '__client_uat=0; Path=/'
-      ]);
-    }
-  );
+    expect(response.status).toBe(status);
+    expect(response.headers.get('x-clerk-auth-status')).toBe('signed-out');
+    expect(response.headers.getSetCookie()).toEqual([
+      '__session=a; Path=/',
+      '__client_uat=0; Path=/'
+    ]);
+  });
 });
 
 describe("clerkMiddleware's Content-Security-Policy", () => {
@@ -122,10 +109,7 @@ describe("clerkMiddleware's Content-Security-Policy", () => {
   it.each([
     ['a Response', () => new Response('page')],
     ['a 4xx Response', () => new Response('no', { status: 403 })],
-    [
-      'a rendered document',
-      () => createSSRResponse('<html></html>', getRequestEvent())
-    ]
+    ['a rendered document', () => createSSRResponse('<html></html>', getRequestEvent())]
   ])('replaces a policy the route staged, for %s', async (_name, result) => {
     backend.authenticateRequest.mockResolvedValue(signedOut());
     const handle = startHandler(
@@ -146,11 +130,7 @@ describe("clerkMiddleware's Content-Security-Policy", () => {
 
   it.each([
     ['staged', 'a Response', () => new Response('page')],
-    [
-      'staged',
-      'a rendered document',
-      () => createSSRResponse('<html></html>', getRequestEvent())
-    ],
+    ['staged', 'a rendered document', () => createSSRResponse('<html></html>', getRequestEvent())],
     [
       'on its Response',
       'a Response',
@@ -162,32 +142,29 @@ describe("clerkMiddleware's Content-Security-Policy", () => {
           }
         })
     ]
-  ])(
-    "keeps the route's other reporting groups, %s, for %s",
-    async (where, _name, result) => {
-      backend.authenticateRequest.mockResolvedValue(signedOut());
-      const route = () => {
-        if (where === 'staged') {
-          (getRequestEvent() as ClerkRequestEvent).response.headers.set(
-            'reporting-endpoints',
-            'nel="https://nel.example.com/report", csp-endpoint="https://old.example.com/csp"'
-          );
-        }
-        return result();
-      };
-      const handle = startHandler(
-        clerkMiddleware({
-          ...options,
-          contentSecurityPolicy: { reportTo: 'https://report.example.com/csp' }
-        }),
-        route
-      );
+  ])("keeps the route's other reporting groups, %s, for %s", async (where, _name, result) => {
+    backend.authenticateRequest.mockResolvedValue(signedOut());
+    const route = () => {
+      if (where === 'staged') {
+        (getRequestEvent() as ClerkRequestEvent).response.headers.set(
+          'reporting-endpoints',
+          'nel="https://nel.example.com/report", csp-endpoint="https://old.example.com/csp"'
+        );
+      }
+      return result();
+    };
+    const handle = startHandler(
+      clerkMiddleware({
+        ...options,
+        contentSecurityPolicy: { reportTo: 'https://report.example.com/csp' }
+      }),
+      route
+    );
 
-      const response = await handle(new Request('http://localhost:3000/page'));
+    const response = await handle(new Request('http://localhost:3000/page'));
 
-      expect(response.headers.get('reporting-endpoints')).toBe(
-        'nel="https://nel.example.com/report", csp-endpoint="https://report.example.com/csp"'
-      );
-    }
-  );
+    expect(response.headers.get('reporting-endpoints')).toBe(
+      'nel="https://nel.example.com/report", csp-endpoint="https://report.example.com/csp"'
+    );
+  });
 });

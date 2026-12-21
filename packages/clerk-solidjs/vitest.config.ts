@@ -1,5 +1,5 @@
-import solid from '@solidjs/vite-plugin';
 import { createRequire } from 'module';
+import solid from '@solidjs/vite-plugin';
 import { defineConfig } from 'vitest/config';
 
 const require = createRequire(import.meta.url);
@@ -14,10 +14,7 @@ const define = {
 // Tests that render on the server (`*.ssr.test.tsx`) and server-only code
 // (`src/start/server`) run in node with Solid's SSR compiler. Everything else
 // runs in jsdom with the DOM compiler.
-const nodeTests = [
-  'src/**/*.ssr.test.{ts,tsx}',
-  'src/start/server/**/*.test.{ts,tsx}'
-];
+const nodeTests = ['src/**/*.ssr.test.{ts,tsx}', 'src/start/server/**/*.test.{ts,tsx}'];
 
 export default defineConfig({
   test: {

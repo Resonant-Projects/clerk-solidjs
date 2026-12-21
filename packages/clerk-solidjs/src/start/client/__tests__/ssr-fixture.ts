@@ -6,11 +6,10 @@ export const readHydratedClerkState = (html: string) => {
   const scope = {
     _$HY: { r: {} as Record<string, ClerkState> }
   };
-  const scripts = [...html.matchAll(/<script\b[^>]*>(.*?)<\/script>/gs)].filter(
-    (script) => script[1].includes(key)
+  const scripts = [...html.matchAll(/<script\b[^>]*>(.*?)<\/script>/gs)].filter((script) =>
+    script[1].includes(key)
   );
-  for (const script of scripts)
-    runInNewContext(script[1], Object.assign(scope, { self: scope }));
+  for (const script of scripts) runInNewContext(script[1], Object.assign(scope, { self: scope }));
   const states = Object.entries(scope._$HY.r)
     .filter(([entry]) => entry.startsWith(`${key}:`))
     .map(([, state]) => state);

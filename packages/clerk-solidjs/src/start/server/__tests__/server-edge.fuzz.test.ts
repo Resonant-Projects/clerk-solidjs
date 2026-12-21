@@ -21,9 +21,7 @@ const { privateKey, publicKey } = generateKeyPairSync('rsa', {
 });
 const jwtKey = publicKey.export({ type: 'spki', format: 'pem' }) as string;
 const b64 = (value: unknown) =>
-  Buffer.from(
-    typeof value === 'string' ? value : JSON.stringify(value)
-  ).toString('base64url');
+  Buffer.from(typeof value === 'string' ? value : JSON.stringify(value)).toString('base64url');
 const now = () => Math.floor(Date.now() / 1000);
 
 const signToken = (
@@ -62,23 +60,14 @@ const rejectsWithReason = async (promise: Promise<unknown>) => {
 
 describe('fuzzed tokens into verifyToken()', () => {
   it('verifies the unmutated baseline token', async () => {
-    await expect(
-      verifyToken(signToken(validHeader()), { jwtKey })
-    ).resolves.toMatchObject({ sub: 'user_test' });
+    await expect(verifyToken(signToken(validHeader()), { jwtKey })).resolves.toMatchObject({
+      sub: 'user_test'
+    });
   });
 
   it('rejects structurally malformed tokens with a TokenVerificationError (300 seeds)', async () => {
     const rng = mulberry32(0xc1e4);
-    const JSON_NON_OBJECTS = [
-      'null',
-      '1',
-      '"s"',
-      '[]',
-      'true',
-      '[{}]',
-      '{',
-      ''
-    ];
+    const JSON_NON_OBJECTS = ['null', '1', '"s"', '[]', 'true', '[{}]', '{', ''];
     for (let i = 0; i < 300; i++) {
       const valid = signToken(validHeader()).split('.');
       const parts = [...valid];
@@ -106,9 +95,7 @@ describe('fuzzed tokens into verifyToken()', () => {
           const index = int(rng, 3);
           parts[index] += pick(
             rng,
-            index === 2
-              ? [' ', '\t', '%3D', '.']
-              : ['=', '==', ' ', '\t', '%3D']
+            index === 2 ? [' ', '\t', '%3D', '.'] : ['=', '==', ' ', '\t', '%3D']
           );
         }
       }
@@ -121,9 +108,9 @@ describe('fuzzed tokens into verifyToken()', () => {
   it('accepts base64 `=` padding on the signature, which decodes to the same bytes', async () => {
     const token = signToken(validHeader());
     for (const pad of ['=', '==']) {
-      await expect(
-        verifyToken(`${token}${pad}`, { jwtKey })
-      ).resolves.toMatchObject({ sub: 'user_test' });
+      await expect(verifyToken(`${token}${pad}`, { jwtKey })).resolves.toMatchObject({
+        sub: 'user_test'
+      });
     }
     await rejectsWithReason(verifyToken(`${token}A=`, { jwtKey }));
   });
@@ -184,9 +171,7 @@ describe('fuzzed tokens into verifyToken()', () => {
         ['RS256', 'RS384', 'RS512'].includes(alg as string) &&
         (typ === 'JWT' || typ === undefined) &&
         cat === SESSION_CATEGORY;
-      expect(result === 'ok', JSON.stringify({ alg, typ, cat, result })).toBe(
-        expectOk
-      );
+      expect(result === 'ok', JSON.stringify({ alg, typ, cat, result })).toBe(expectOk);
     }
     expect(outcomes.has('no-reason')).toBe(false);
   });
@@ -211,10 +196,7 @@ describe('fuzzed tokens into verifyToken()', () => {
         () => 'ok',
         (e: unknown) => (e as { reason?: string }).reason
       );
-      expect(
-        result === 'ok',
-        JSON.stringify({ field, skewS, offset, result })
-      ).toBe(shouldPass);
+      expect(result === 'ok', JSON.stringify({ field, skewS, offset, result })).toBe(shouldPass);
     }
   });
 
@@ -231,29 +213,24 @@ describe('fuzzed tokens into verifyToken()', () => {
     ];
     for (let i = 0; i < 150; i++) {
       const azp = int(rng, 5) ? pick(rng, ORIGINS) : undefined;
-      const parties = int(rng, 4)
-        ? ORIGINS.filter(() => rng() < 0.3)
-        : undefined;
-      const result = await verifyToken(
-        signToken(validHeader(), azp === undefined ? {} : { azp }),
-        { jwtKey, authorizedParties: parties }
-      ).then(
+      const parties = int(rng, 4) ? ORIGINS.filter(() => rng() < 0.3) : undefined;
+      const result = await verifyToken(signToken(validHeader(), azp === undefined ? {} : { azp }), {
+        jwtKey,
+        authorizedParties: parties
+      }).then(
         () => 'ok',
         (e: unknown) => (e as { reason?: string }).reason
       );
       // With parties set, a token without azp fails closed.
       const expectOk = !parties?.length || (!!azp && parties.includes(azp));
-      expect(result === 'ok', JSON.stringify({ azp, parties, result })).toBe(
-        expectOk
-      );
+      expect(result === 'ok', JSON.stringify({ azp, parties, result })).toBe(expectOk);
     }
   });
 });
 
 const LIVE_PUBLISHABLE_KEY = `pk_live_${Buffer.from('clerk.example.com$').toString('base64')}`;
 const isDevHandshakeError = (error: unknown) =>
-  error instanceof Error &&
-  /Handshake token verification failed/.test(error.message);
+  error instanceof Error && /Handshake token verification failed/.test(error.message);
 
 const runMiddleware = async (
   url: string,
@@ -264,8 +241,7 @@ const runMiddleware = async (
   const event = requestEvent(url, { headers });
   const response = await clerkMiddleware({
     publishableKey,
-    secretKey:
-      publishableKey === TEST_PUBLISHABLE_KEY ? 'sk_test_fake' : 'sk_live_fake',
+    secretKey: publishableKey === TEST_PUBLISHABLE_KEY ? 'sk_test_fake' : 'sk_live_fake',
     jwtKey,
     debug
   })(event, async () => new Response());
@@ -290,14 +266,7 @@ const fuzzRequest = (rng: Rng) => {
     .filter((char) => char >= ' ' && char <= 'ÿ')
     .join('');
   const headers: Record<string, string> = {};
-  const scheme = pick(rng, [
-    'Bearer ',
-    'bearer ',
-    'Basic ',
-    'Token ',
-    '',
-    'Bearer  '
-  ]);
+  const scheme = pick(rng, ['Bearer ', 'bearer ', 'Basic ', 'Token ', '', 'Bearer  ']);
   if (int(rng, 3)) headers.authorization = `${scheme}${token}`;
   if (int(rng, 2)) {
     const name = pick(rng, [
@@ -309,12 +278,8 @@ const fuzzRequest = (rng: Rng) => {
     ]);
     headers.cookie = `${name}=${encodeURIComponent(token)}; other=${word(rng, 0, 8)}`;
   }
-  if (int(rng, 2))
-    headers['sec-fetch-dest'] = pick(rng, ['document', 'empty', 'iframe']);
-  const path = word(rng, 0, 20, `${ALNUM}-_./%~`).replace(
-    /%(?![0-9a-f]{2})/gi,
-    ''
-  );
+  if (int(rng, 2)) headers['sec-fetch-dest'] = pick(rng, ['document', 'empty', 'iframe']);
+  const path = word(rng, 0, 20, `${ALNUM}-_./%~`).replace(/%(?![0-9a-f]{2})/gi, '');
   const query = int(rng, 2)
     ? `?${pick(rng, ['__clerk_handshake', '__clerk_db_jwt', 'redirect_url', 'q'])}=${encodeURIComponent(word(rng, 0, 20, NOISE))}`
     : '';
@@ -327,52 +292,45 @@ describe('fuzzed requests into clerkMiddleware()', () => {
   it.each([
     ['development', TEST_PUBLISHABLE_KEY],
     ['production', LIVE_PUBLISHABLE_KEY]
-  ])(
-    'fails closed to signed-out on a %s instance (250 seeds)',
-    async (instance, key) => {
-      const rng = mulberry32(0x3d1e);
-      const seen = { thrown: 0, redirected: 0, signedOut: 0 };
-      for (let i = 0; i < 250; i++) {
-        const { url, headers } = fuzzRequest(rng);
-        const context = JSON.stringify({ instance, url, headers });
-        const result = await runMiddleware(url, headers, false, key).catch(
-          (error: unknown) => error
-        );
-        if (!('event' in (result as object))) {
-          // @clerk/backend throws on a malformed handshake token in development
-          // only, so the developer sees it; the request never authenticates.
-          expect(instance, context).toBe('development');
-          expect(url, context).toContain('__clerk_handshake=');
-          expect(isDevHandshakeError(result), String(result)).toBe(true);
-          seen.thrown++;
-          continue;
-        }
-        const { event, response } = result as Awaited<
-          ReturnType<typeof runMiddleware>
-        >;
-        if (response.status !== 200) {
-          // A handshake: a redirect to Clerk, never an authenticated page.
-          expect(response.status, context).toBe(307);
-          expect(event.locals.auth, context).toBeUndefined();
-          seen.redirected++;
-          continue;
-        }
-        expect(event.locals.auth, context).toMatchObject({
-          isAuthenticated: false,
-          userId: null,
-          sessionId: null
-        });
-        const state = clerkLocals(event.locals)[CLERK_LOCALS]!.requestState;
-        expect(state.status, context).toBe('signed-out');
-        seen.signedOut++;
+  ])('fails closed to signed-out on a %s instance (250 seeds)', async (instance, key) => {
+    const rng = mulberry32(0x3d1e);
+    const seen = { thrown: 0, redirected: 0, signedOut: 0 };
+    for (let i = 0; i < 250; i++) {
+      const { url, headers } = fuzzRequest(rng);
+      const context = JSON.stringify({ instance, url, headers });
+      const result = await runMiddleware(url, headers, false, key).catch((error: unknown) => error);
+      if (!('event' in (result as object))) {
+        // @clerk/backend throws on a malformed handshake token in development
+        // only, so the developer sees it; the request never authenticates.
+        expect(instance, context).toBe('development');
+        expect(url, context).toContain('__clerk_handshake=');
+        expect(isDevHandshakeError(result), String(result)).toBe(true);
+        seen.thrown++;
+        continue;
       }
-      // Every branch is exercised: signed-out, handshake redirect, and (in
-      // development only) the thrown handshake error.
-      expect(seen.signedOut).toBeGreaterThan(100);
-      expect(seen.redirected).toBeGreaterThan(0);
-      expect(seen.thrown > 0).toBe(instance === 'development');
+      const { event, response } = result as Awaited<ReturnType<typeof runMiddleware>>;
+      if (response.status !== 200) {
+        // A handshake: a redirect to Clerk, never an authenticated page.
+        expect(response.status, context).toBe(307);
+        expect(event.locals.auth, context).toBeUndefined();
+        seen.redirected++;
+        continue;
+      }
+      expect(event.locals.auth, context).toMatchObject({
+        isAuthenticated: false,
+        userId: null,
+        sessionId: null
+      });
+      const state = clerkLocals(event.locals)[CLERK_LOCALS]!.requestState;
+      expect(state.status, context).toBe('signed-out');
+      seen.signedOut++;
     }
-  );
+    // Every branch is exercised: signed-out, handshake redirect, and (in
+    // development only) the thrown handshake error.
+    expect(seen.signedOut).toBeGreaterThan(100);
+    expect(seen.redirected).toBeGreaterThan(0);
+    expect(seen.thrown > 0).toBe(instance === 'development');
+  });
 
   it('never logs a token, cookie value or Clerk query value with debug on (120 seeds)', async () => {
     const rng = mulberry32(0xdeb6);

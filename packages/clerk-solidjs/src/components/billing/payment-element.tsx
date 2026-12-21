@@ -31,10 +31,7 @@ type StripePaymentElement = {
   destroy: () => void;
 };
 type StripeElements = {
-  create: (
-    type: 'payment',
-    options: Record<string, unknown>
-  ) => StripePaymentElement;
+  create: (type: 'payment', options: Record<string, unknown>) => StripePaymentElement;
   update: (options: Record<string, unknown>) => void;
 };
 type Stripe = {
@@ -86,29 +83,20 @@ type PaymentElementContextValue = {
   props: PaymentElementProviderProps;
   stripe: Accessor<Stripe | null | undefined>;
   elements: Accessor<StripeElements | undefined>;
-  initializedPaymentMethod: Accessor<
-    BillingInitializedPaymentMethodResource | undefined
-  >;
-  initializePaymentMethod: () => Promise<
-    BillingInitializedPaymentMethodResource | undefined
-  >;
+  initializedPaymentMethod: Accessor<BillingInitializedPaymentMethodResource | undefined>;
+  initializePaymentMethod: () => Promise<BillingInitializedPaymentMethodResource | undefined>;
   isReady: Accessor<boolean>;
   setReady: (ready: boolean) => void;
 };
 
-const PaymentElementContext = createContext<PaymentElementContextValue | null>(
-  null
-);
+const PaymentElementContext = createContext<PaymentElementContextValue | null>(null);
 
 /**
  * The options in `next` that differ from `previous`, or `undefined` if none
  * do, as Stripe's React binding sends them to `update()`. They are plain
  * data, so JSON compares them.
  */
-const changedOptions = (
-  next: Record<string, unknown>,
-  previous: Record<string, unknown>
-) => {
+const changedOptions = (next: Record<string, unknown>, previous: Record<string, unknown>) => {
   let changed: Record<string, unknown> | undefined;
   for (const key of Object.keys(next)) {
     if (JSON.stringify(next[key]) !== JSON.stringify(previous[key])) {
@@ -121,9 +109,7 @@ const changedOptions = (
 const usePaymentElementContext = (name: string) => {
   const context = useContext(PaymentElementContext);
   if (!context) {
-    throw new Error(
-      `Clerk: ${name} can only be used inside <PaymentElementProvider>.`
-    );
+    throw new Error(`Clerk: ${name} can only be used inside <PaymentElementProvider>.`);
   }
   return context;
 };
@@ -134,9 +120,7 @@ const usePaymentElementContext = (name: string) => {
  * provider does. Stripe.js comes from Clerk; nothing loads until billing is
  * on and a user is signed in.
  */
-export const PaymentElementProvider = (
-  props: PaymentElementProviderProps
-): JSX.Element => {
+export const PaymentElementProvider = (props: PaymentElementProviderProps): JSX.Element => {
   const clerk = useIsomorphicClerkContext();
   const user = useUserContext();
   const organization = useOrganizationContext();
@@ -145,8 +129,7 @@ export const PaymentElementProvider = (
     authenticated: true
   }));
 
-  const resource = () =>
-    props.for === 'organization' ? organization() : user();
+  const resource = () => (props.for === 'organization' ? organization() : user());
 
   const stripeLibs = createClerkQuery(() => ({
     queryKey: ['clerk-stripe-sdk'],
@@ -161,17 +144,11 @@ export const PaymentElementProvider = (
   }));
 
   const initializeKey = () =>
-    [
-      'billing-payment-method-initialize',
-      true,
-      { resourceId: resource()?.id },
-      {}
-    ] as const;
+    ['billing-payment-method-initialize', true, { resourceId: resource()?.id }, {}] as const;
 
   const initialized = createClerkQuery(() => ({
     queryKey: initializeKey(),
-    queryFn: async () =>
-      resource()?.initializePaymentMethod({ gateway: 'stripe' }),
+    queryFn: async () => resource()?.initializePaymentMethod({ gateway: 'stripe' }),
     enabled: !!resource()?.id && billingEnabled(),
     staleTime: 60_000,
     refetchOnWindowFocus: false
@@ -180,27 +157,21 @@ export const PaymentElementProvider = (
   const initializedPaymentMethod = () => initialized().data ?? undefined;
 
   const stripePublishableKey = () =>
-    clerk().__internal_environment?.commerceSettings.billing
-      .stripePublishableKey ?? undefined;
+    clerk().__internal_environment?.commerceSettings.billing.stripePublishableKey ?? undefined;
 
   const stripeQuery = createClerkQuery(() => {
     const libs = stripeLibs().data;
     const externalGatewayId = initializedPaymentMethod()?.externalGatewayId;
     const publishableKey = stripePublishableKey();
     return {
-      queryKey: [
-        'stripe-sdk',
-        { externalGatewayId, stripePublishableKey: publishableKey }
-      ],
+      queryKey: ['stripe-sdk', { externalGatewayId, stripePublishableKey: publishableKey }],
       queryFn: () =>
         libs && externalGatewayId && publishableKey
           ? libs.loadStripe(publishableKey, {
               stripeAccount: externalGatewayId
             })
           : null,
-      enabled:
-        !!(libs && externalGatewayId && publishableKey) &&
-        billingEnabledSignedIn(),
+      enabled: !!(libs && externalGatewayId && publishableKey) && billingEnabledSignedIn(),
       staleTime: 60_000,
       refetchOnWindowFocus: false
     };
@@ -210,9 +181,7 @@ export const PaymentElementProvider = (
   // Memos, so a refetch that changes only the query's state recreates
   // nothing: createClerkQuery publishes every result.
   const hasStripe = createMemo(() => !!loadedStripe());
-  const clientSecret = createMemo(
-    () => initializedPaymentMethod()?.externalClientSecret
-  );
+  const clientSecret = createMemo(() => initializedPaymentMethod()?.externalClientSecret);
 
   const locale = () => {
     try {
@@ -288,16 +257,13 @@ export const PaymentElementProvider = (
  * Stripe's payment form for the payer, inside `<PaymentElementProvider>`.
  * `fallback` shows until Stripe has rendered it.
  */
-export const PaymentElement = (props: {
-  fallback?: JSX.Element;
-}): JSX.Element => {
+export const PaymentElement = (props: { fallback?: JSX.Element }): JSX.Element => {
   const context = usePaymentElementContext('PaymentElement');
   const clerk = useIsomorphicClerkContext();
   let node: HTMLDivElement | undefined;
 
   const applePay = () => {
-    const checkout = context.props.checkout as
-      BillingCheckoutResource | undefined;
+    const checkout = context.props.checkout as BillingCheckoutResource | undefined;
     if (!checkout?.totals || !checkout.plan) return undefined;
     const display = untrack(clerk).__internal_environment?.displayConfig;
     return {
@@ -308,12 +274,9 @@ export const PaymentElement = (props: {
             ? display?.organizationProfileUrl || ''
             : display?.userProfileUrl || '',
         regularBilling: {
-          amount:
-            checkout.totals.totalDueNow?.amount ||
-            checkout.totals.grandTotal.amount,
+          amount: checkout.totals.totalDueNow?.amount || checkout.totals.grandTotal.amount,
           label: checkout.plan.name,
-          recurringPaymentIntervalUnit:
-            checkout.planPeriod === 'annual' ? 'year' : 'month'
+          recurringPaymentIntervalUnit: checkout.planPeriod === 'annual' ? 'year' : 'month'
         }
       }
     };
@@ -328,8 +291,7 @@ export const PaymentElement = (props: {
   // One payment element per Elements. Later option changes go through
   // update(), as in Stripe's React binding: destroying the element would
   // discard what the user has typed.
-  const [mounted, setMounted] =
-    createSignal<ReturnType<StripeElements['create']>>();
+  const [mounted, setMounted] = createSignal<ReturnType<StripeElements['create']>>();
   let current: Record<string, unknown>;
   createEffect(context.elements, (elements) => {
     if (!elements || !node) return;
@@ -358,10 +320,7 @@ export const PaymentElement = (props: {
   return (
     <>
       <Show when={!context.isReady()}>{props.fallback}</Show>
-      <div
-        ref={(el) => (node = el)}
-        style={{ display: context.isReady() ? undefined : 'none' }}
-      />
+      <div ref={(el) => (node = el)} style={{ display: context.isReady() ? undefined : 'none' }} />
     </>
   );
 };
@@ -397,10 +356,7 @@ export type UsePaymentElementReturn = {
 export const usePaymentElement = (): UsePaymentElementReturn => {
   const context = usePaymentElementContext('usePaymentElement');
   const isProviderReady = () =>
-    !!(
-      context.stripe() &&
-      context.initializedPaymentMethod()?.externalClientSecret
-    );
+    !!(context.stripe() && context.initializedPaymentMethod()?.externalClientSecret);
 
   const submit: UsePaymentElementReturn['submit'] = async () => {
     const stripe = context.stripe();

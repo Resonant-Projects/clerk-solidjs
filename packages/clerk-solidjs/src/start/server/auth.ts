@@ -1,9 +1,5 @@
 import type { AuthObject } from '@clerk/backend';
-import type {
-  AuthOptions,
-  ClerkRequest,
-  GetAuthFnNoRequest
-} from '@clerk/backend/internal';
+import type { AuthOptions, ClerkRequest, GetAuthFnNoRequest } from '@clerk/backend/internal';
 import {
   constants,
   createRedirect,
@@ -11,12 +7,8 @@ import {
   TokenType
 } from '@clerk/backend/internal';
 import { getRequestEvent } from '@solidjs/web';
-
 import { errorThrower } from '../../errors/error-thrower';
-import {
-  authCalledOutsideRequest,
-  clerkMiddlewareNotConfigured
-} from '../../errors/messages';
+import { authCalledOutsideRequest, clerkMiddlewareNotConfigured } from '../../errors/messages';
 import { CLERK_LOCALS, clerkLocals } from './locals';
 import type { AnyRequestState, SessionAuthObjectWithRedirect } from './types';
 
@@ -43,10 +35,7 @@ const defaultReturnBackUrl = (clerkRequest: ClerkRequest): string => {
   const current = getRequestEvent()?.request;
   if (current && current.url !== clerkRequest.url) {
     const { pathname, search, hash } = new URL(current.url);
-    return new URL(
-      `${pathname}${search}${hash}`,
-      clerkRequest.clerkUrl
-    ).toString();
+    return new URL(`${pathname}${search}${hash}`, clerkRequest.clerkUrl).toString();
   }
   if (isServerFunctionRequest(clerkRequest)) {
     const referer = clerkRequest.headers.get('referer');
@@ -66,21 +55,15 @@ const defaultReturnBackUrl = (clerkRequest: ClerkRequest): string => {
  *
  * @internal
  */
-export const createAuthenticate = (
-  clerkRequest: ClerkRequest,
-  requestState: AnyRequestState
-) => {
-  const addRedirects = (
-    authObject: AuthObject
-  ): SessionAuthObjectWithRedirect | AuthObject => {
+export const createAuthenticate = (clerkRequest: ClerkRequest, requestState: AnyRequestState) => {
+  const addRedirects = (authObject: AuthObject): SessionAuthObjectWithRedirect | AuthObject => {
     if (authObject.tokenType !== TokenType.SessionToken) return authObject;
     const redirectTo =
       (kind: 'redirectToSignIn' | 'redirectToSignUp') =>
       (options: { returnBackUrl?: string | URL | null } = {}) => {
         const devBrowserToken =
-          clerkRequest.clerkUrl.searchParams.get(
-            constants.QueryParameters.DevBrowser
-          ) || clerkRequest.cookies.get(constants.Cookies.DevBrowser);
+          clerkRequest.clerkUrl.searchParams.get(constants.QueryParameters.DevBrowser) ||
+          clerkRequest.cookies.get(constants.Cookies.DevBrowser);
         return createRedirect({
           redirectAdapter: redirectResponse,
           devBrowserToken,

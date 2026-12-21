@@ -23,26 +23,24 @@ export type AuthState = Pick<
 
 type AuthContextValue = { [K in keyof AuthState]: Accessor<AuthState[K]> };
 
-export const [AuthContextProvider, useAuthContext] =
-  createContextProviderAndHook(
-    'AuthContext',
-    (props: { auth: Accessor<AuthState> }): AuthContextValue => {
-      // One memo per field, so consumers re-run only when their field changes
-      // rather than on every Clerk update.
-      const field = <K extends keyof AuthState>(key: K) =>
-        createMemo(() => props.auth()[key]);
+export const [AuthContextProvider, useAuthContext] = createContextProviderAndHook(
+  'AuthContext',
+  (props: { auth: Accessor<AuthState> }): AuthContextValue => {
+    // One memo per field, so consumers re-run only when their field changes
+    // rather than on every Clerk update.
+    const field = <K extends keyof AuthState>(key: K) => createMemo(() => props.auth()[key]);
 
-      return {
-        userId: field('userId'),
-        sessionId: field('sessionId'),
-        sessionStatus: field('sessionStatus'),
-        sessionClaims: field('sessionClaims'),
-        factorVerificationAge: field('factorVerificationAge'),
-        actor: field('actor'),
-        orgId: field('orgId'),
-        orgRole: field('orgRole'),
-        orgSlug: field('orgSlug'),
-        orgPermissions: field('orgPermissions')
-      };
-    }
-  );
+    return {
+      userId: field('userId'),
+      sessionId: field('sessionId'),
+      sessionStatus: field('sessionStatus'),
+      sessionClaims: field('sessionClaims'),
+      factorVerificationAge: field('factorVerificationAge'),
+      actor: field('actor'),
+      orgId: field('orgId'),
+      orgRole: field('orgRole'),
+      orgSlug: field('orgSlug'),
+      orgPermissions: field('orgPermissions')
+    };
+  }
+);

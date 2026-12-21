@@ -1,7 +1,4 @@
-import {
-  createCheckAuthorization,
-  resolveAuthState
-} from '@clerk/shared/authorization';
+import { createCheckAuthorization, resolveAuthState } from '@clerk/shared/authorization';
 import { eventMethodCalled } from '@clerk/shared/telemetry';
 import type {
   CheckAuthorizationWithCustomPermissions,
@@ -32,9 +29,7 @@ type HasParams = Parameters<CheckAuthorizationWithCustomPermissions>[0];
  * const { isSignedIn, userId, has } = useAuth();
  * const canManage = () => has({ permission: 'org:sys_memberships:manage' });
  */
-export const useAuth = (
-  options?: UseAuthOptions | Accessor<UseAuthOptions | undefined>
-) => {
+export const useAuth = (options?: UseAuthOptions | Accessor<UseAuthOptions | undefined>) => {
   useAssertWrappedByClerkProvider('useAuth');
 
   const auth = useAuthContext();
@@ -43,10 +38,8 @@ export const useAuth = (
   const getToken: GetToken = createGetToken(isomorphicClerk);
   const signOut: SignOut = createSignOut(isomorphicClerk);
 
-  const resolvedOptions = () =>
-    typeof options === 'function' ? options() : options;
-  const treatPendingAsSignedOut = () =>
-    resolvedOptions()?.treatPendingAsSignedOut ?? true;
+  const resolvedOptions = () => (typeof options === 'function' ? options() : options);
+  const treatPendingAsSignedOut = () => resolvedOptions()?.treatPendingAsSignedOut ?? true;
 
   recordTelemetryOnce(isomorphicClerk, () =>
     eventMethodCalled('useAuth', {

@@ -14,10 +14,7 @@ import {
   UserButton
 } from '../..';
 import { cleanup, render, screen } from '../../__tests__/helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
 
 const setup = () => {
   const { clerkJS } = createFakeClerkJS();
@@ -63,21 +60,18 @@ describe('Rung 4 host components', () => {
     expect(members.mountUserAvatar.mock.calls[0]![1]).toMatchObject({
       rounded: true
     });
-    expect(
-      members.__internal_mountOAuthConsent.mock.calls[0]![1]
-    ).toMatchObject({ scope: 'openid' });
-    expect(
-      (members.mountAPIKeys.mock.calls[0]![0] as HTMLElement).dataset
-        .clerkComponent
-    ).toBe('ApiKeys');
+    expect(members.__internal_mountOAuthConsent.mock.calls[0]![1]).toMatchObject({
+      scope: 'openid'
+    });
+    expect((members.mountAPIKeys.mock.calls[0]![0] as HTMLElement).dataset.clerkComponent).toBe(
+      'ApiKeys'
+    );
 
     unmount();
     expect(members.unmountAPIKeys).toHaveBeenCalled();
     expect(members.unmountUserAvatar).toHaveBeenCalled();
     expect(members.__internal_unmountOAuthConsent).toHaveBeenCalled();
-    expect(
-      members.__internal_unmountOAuthDeviceVerification
-    ).toHaveBeenCalled();
+    expect(members.__internal_unmountOAuthDeviceVerification).toHaveBeenCalled();
   });
 
   it('PricingTable keeps its fallback until Clerk marks it ready, and updates its props', async () => {
@@ -92,9 +86,7 @@ describe('Rung 4 host components', () => {
       </ClerkProvider>
     ));
 
-    await vi.waitFor(() =>
-      expect(members.mountPricingTable).toHaveBeenCalled()
-    );
+    await vi.waitFor(() => expect(members.mountPricingTable).toHaveBeenCalled());
     const [node] = members.mountPricingTable.mock.calls[0]! as [HTMLElement];
     // clerk-js marks the node it was given, as @clerk/react expects. Rendered,
     // but the plans have not loaded:
@@ -104,9 +96,7 @@ describe('Rung 4 host components', () => {
     expect(screen.getByText('Loading plans...')).toBeTruthy();
 
     node.dataset.componentStatus = 'ready';
-    await vi.waitFor(() =>
-      expect(screen.queryByText('Loading plans...')).toBeNull()
-    );
+    await vi.waitFor(() => expect(screen.queryByText('Loading plans...')).toBeNull());
 
     setUrl('/second');
     await vi.waitFor(() =>
@@ -125,16 +115,12 @@ describe('Rung 4 host components', () => {
     const { clerkJS, members } = setup();
     render(() => (
       <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS}>
-        <InviteMembersButton
-          appearance={{ variables: { colorPrimary: 'red' } }}
-        />
+        <InviteMembersButton appearance={{ variables: { colorPrimary: 'red' } }} />
       </ClerkProvider>
     ));
 
     screen.getByRole('button', { name: 'Invite members' }).click();
-    await vi.waitFor(() =>
-      expect(members.openInviteMembers).toHaveBeenCalled()
-    );
+    await vi.waitFor(() => expect(members.openInviteMembers).toHaveBeenCalled());
     expect(members.openInviteMembers).toHaveBeenCalledWith({
       appearance: { variables: { colorPrimary: 'red' } },
       getContainer: undefined
@@ -166,9 +152,7 @@ describe('UNSAFE_PortalProvider', () => {
     expect(getContainer()).toBe(container);
     // Outside the provider, Clerk's default container.
     await vi.waitFor(() => expect(members.mountUserAvatar).toHaveBeenCalled());
-    expect(members.mountUserAvatar.mock.calls[0]![1]).not.toHaveProperty(
-      'getContainer'
-    );
+    expect(members.mountUserAvatar.mock.calls[0]![1]).not.toHaveProperty('getContainer');
 
     screen.getByRole('button', { name: /sign in/i }).click();
     await vi.waitFor(() => expect(members.openSignIn).toHaveBeenCalled());

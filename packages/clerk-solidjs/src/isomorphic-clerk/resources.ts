@@ -15,11 +15,9 @@ import type {
   State
 } from '@clerk/shared/types';
 import { logErrorInDevMode } from '@clerk/shared/utils';
-
+import type { IsomorphicClerk } from '../isomorphic-clerk';
 import { StateProxy } from '../state-proxy';
 import type { ClerkJSInternals } from '../types';
-
-import type { IsomorphicClerk } from '../isomorphic-clerk';
 import { IsomorphicClerkCore } from './core';
 
 /** The URL builders, the resources clerk-js holds, and `setActive`. */
@@ -45,9 +43,7 @@ export abstract class IsomorphicClerkResources extends IsomorphicClerkCore {
     }
   };
 
-  buildAfterSignInUrl = (
-    ...args: Parameters<Clerk['buildAfterSignInUrl']>
-  ): string | void => {
+  buildAfterSignInUrl = (...args: Parameters<Clerk['buildAfterSignInUrl']>): string | void => {
     const callback = () => this.clerkjs?.buildAfterSignInUrl(...args) || '';
     if (this.clerkjs && this.loaded) {
       return callback();
@@ -56,9 +52,7 @@ export abstract class IsomorphicClerkResources extends IsomorphicClerkCore {
     }
   };
 
-  buildAfterSignUpUrl = (
-    ...args: Parameters<Clerk['buildAfterSignUpUrl']>
-  ): string | void => {
+  buildAfterSignUpUrl = (...args: Parameters<Clerk['buildAfterSignUpUrl']>): string | void => {
     const callback = () => this.clerkjs?.buildAfterSignUpUrl(...args) || '';
     if (this.clerkjs && this.loaded) {
       return callback();
@@ -77,15 +71,11 @@ export abstract class IsomorphicClerkResources extends IsomorphicClerkCore {
   };
 
   buildAfterMultiSessionSingleSignOutUrl = (): string | void => {
-    const callback = () =>
-      this.clerkjs?.buildAfterMultiSessionSingleSignOutUrl() || '';
+    const callback = () => this.clerkjs?.buildAfterMultiSessionSingleSignOutUrl() || '';
     if (this.clerkjs && this.loaded) {
       return callback();
     } else {
-      this.premountMethodCalls.set(
-        'buildAfterMultiSessionSingleSignOutUrl',
-        callback
-      );
+      this.premountMethodCalls.set('buildAfterMultiSessionSingleSignOutUrl', callback);
     }
   };
 
@@ -126,8 +116,7 @@ export abstract class IsomorphicClerkResources extends IsomorphicClerkCore {
   };
 
   buildNewSubscriptionRedirectUrl = (): string | void => {
-    const callback = () =>
-      this.clerkjs?.buildNewSubscriptionRedirectUrl() || '';
+    const callback = () => this.clerkjs?.buildNewSubscriptionRedirectUrl() || '';
     if (this.clerkjs && this.loaded) {
       return callback();
     } else {
@@ -213,9 +202,7 @@ export abstract class IsomorphicClerkResources extends IsomorphicClerkCore {
    * defaults before that and on the server.
    */
   get __internal_state(): State {
-    return this.loaded && this.clerkjs
-      ? this.clerkjs.__internal_state
-      : this.#stateProxy;
+    return this.loaded && this.clerkjs ? this.clerkjs.__internal_state : this.#stateProxy;
   }
 
   get billing(): BillingNamespace | undefined {
@@ -226,9 +213,7 @@ export abstract class IsomorphicClerkResources extends IsomorphicClerkCore {
    * A checkout's signal: clerk-js's once it has loaded, and the stand-in's
    * defaults before that and on the server.
    */
-  __experimental_checkout = (
-    options: __experimental_CheckoutOptions
-  ): CheckoutSignalValue =>
+  __experimental_checkout = (options: __experimental_CheckoutOptions): CheckoutSignalValue =>
     this.loaded && this.clerkjs
       ? this.clerkjs.__experimental_checkout(options)
       : this.#stateProxy.checkoutSignal(options);
@@ -257,9 +242,7 @@ export abstract class IsomorphicClerkResources extends IsomorphicClerkCore {
     return this.clerkjs?.__internal_country;
   }
 
-  __internal_setEnvironment = (
-    env: EnvironmentJSON
-  ): Promise<void> | undefined => {
+  __internal_setEnvironment = (env: EnvironmentJSON): Promise<void> | undefined => {
     return this.#clerkjsInternals?.__internal_setEnvironment?.(env);
   };
 
@@ -297,9 +280,7 @@ export abstract class IsomorphicClerkResources extends IsomorphicClerkCore {
       return this.clerkjs.setActive(params);
     } else {
       return Promise.reject(
-        new Error(
-          'setActive() cannot run because no Clerk instance is available.'
-        )
+        new Error('setActive() cannot run because no Clerk instance is available.')
       );
     }
   };

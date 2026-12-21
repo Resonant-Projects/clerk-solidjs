@@ -8,10 +8,7 @@ import { expectTypeOf } from 'expect-type';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ClerkProvider, useOrganization } from '../..';
 import { cleanup, render } from '../../__tests__/helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
 
 afterEach(() => {
   cleanup();
@@ -45,9 +42,7 @@ const signedIn = (organization: Partial<OrganizationResource>) => {
 describe('useOrganization resource fields', () => {
   it('exposes the self-serve Directory Sync setting from clerk-js', async () => {
     expectTypeOf<
-      NonNullable<
-        ReturnType<ReturnType<typeof useOrganization>['organization']>
-      >
+      NonNullable<ReturnType<ReturnType<typeof useOrganization>['organization']>>
     >().toHaveProperty('selfServeDirectorySyncEnabled');
 
     const fixtures = signedIn({
@@ -62,10 +57,7 @@ describe('useOrganization resource fields', () => {
       return null;
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <Probe />
       </ClerkProvider>
     ));

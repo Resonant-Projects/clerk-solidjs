@@ -14,10 +14,9 @@ import {
   trTR,
   ukUA
 } from '@clerk/localizations';
+import type { SignInProps } from '@clerk/shared/types';
 import { dark } from '@clerk/ui/themes';
 import { expectTypeOf } from 'expect-type';
-
-import type { SignInProps } from '@clerk/shared/types';
 import { describe, it } from 'vitest';
 import type { ClerkProvider } from '../clerk';
 
@@ -112,12 +111,8 @@ describe('ClerkProvider', () => {
     });
 
     it('does not expose internal script props', () => {
-      expectTypeOf<ClerkProviderProps>().not.toHaveProperty(
-        '__internal_clerkJSUrl'
-      );
-      expectTypeOf<ClerkProviderProps>().not.toHaveProperty(
-        '__internal_clerkUIVersion'
-      );
+      expectTypeOf<ClerkProviderProps>().not.toHaveProperty('__internal_clerkJSUrl');
+      expectTypeOf<ClerkProviderProps>().not.toHaveProperty('__internal_clerkUIVersion');
     });
   });
 
@@ -155,9 +150,7 @@ describe('ClerkProvider', () => {
     });
 
     it('types appearance on component props too', () => {
-      expectTypeOf<NonNullable<SignInProps['appearance']>>().toHaveProperty(
-        'theme'
-      );
+      expectTypeOf<NonNullable<SignInProps['appearance']>>().toHaveProperty('theme');
     });
   });
 

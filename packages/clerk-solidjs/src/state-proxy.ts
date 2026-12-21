@@ -13,7 +13,6 @@ import type {
   WaitlistErrors,
   WaitlistResource
 } from '@clerk/shared/types';
-
 import { errorThrower } from './errors/error-thrower';
 import type { IsomorphicClerk } from './isomorphic-clerk';
 
@@ -162,8 +161,7 @@ export class StateProxy implements State {
 
   private buildSignInProxy() {
     const gateProperty = this.gateProperty.bind(this);
-    const target = () =>
-      this.state.signInSignal().signIn ?? this.client.signIn.__internal_future;
+    const target = () => this.state.signInSignal().signIn ?? this.client.signIn.__internal_future;
 
     return {
       errors: defaultSignInErrors(),
@@ -192,11 +190,7 @@ export class StateProxy implements State {
           return gateProperty(target, 'supportedSecondFactors', []);
         },
         get secondFactorVerification() {
-          return gateProperty(
-            target,
-            'secondFactorVerification',
-            emptyVerification()
-          );
+          return gateProperty(target, 'secondFactorVerification', emptyVerification());
         },
         get clientTrustState() {
           return gateProperty(target, 'clientTrustState', undefined);
@@ -211,11 +205,7 @@ export class StateProxy implements State {
           return gateProperty(target, 'userData', {});
         },
         get firstFactorVerification() {
-          return gateProperty(
-            target,
-            'firstFactorVerification',
-            emptyVerification()
-          );
+          return gateProperty(target, 'firstFactorVerification', emptyVerification());
         },
         get canBeDiscarded() {
           return gateProperty(target, 'canBeDiscarded', false);
@@ -231,28 +221,24 @@ export class StateProxy implements State {
         reset: this.gateMethod(target, 'reset'),
         submitProtectCheck: this.gateMethod(target, 'submitProtectCheck'),
 
-        emailCode: this.wrapMethods(() => target().emailCode, [
-          'sendCode',
-          'verifyCode'
-        ] as const),
+        emailCode: this.wrapMethods(() => target().emailCode, ['sendCode', 'verifyCode'] as const),
         emailLink: this.wrapStruct(
           () => target().emailLink,
           ['sendLink', 'waitForVerification'] as const,
           ['verification'] as const,
           { verification: null }
         ),
-        resetPasswordEmailCode: this.wrapMethods(
-          () => target().resetPasswordEmailCode,
-          ['sendCode', 'verifyCode', 'submitPassword'] as const
-        ),
-        resetPasswordPhoneCode: this.wrapMethods(
-          () => target().resetPasswordPhoneCode,
-          ['sendCode', 'verifyCode', 'submitPassword'] as const
-        ),
-        phoneCode: this.wrapMethods(() => target().phoneCode, [
+        resetPasswordEmailCode: this.wrapMethods(() => target().resetPasswordEmailCode, [
           'sendCode',
-          'verifyCode'
+          'verifyCode',
+          'submitPassword'
         ] as const),
+        resetPasswordPhoneCode: this.wrapMethods(() => target().resetPasswordPhoneCode, [
+          'sendCode',
+          'verifyCode',
+          'submitPassword'
+        ] as const),
+        phoneCode: this.wrapMethods(() => target().phoneCode, ['sendCode', 'verifyCode'] as const),
         mfa: this.wrapMethods(() => target().mfa, [
           'sendPhoneCode',
           'verifyPhoneCode',
@@ -272,8 +258,7 @@ export class StateProxy implements State {
   private buildSignUpProxy() {
     const gateProperty = this.gateProperty.bind(this);
     const gateMethod = this.gateMethod.bind(this);
-    const target = () =>
-      this.state.signUpSignal().signUp ?? this.client.signUp.__internal_future;
+    const target = () => this.state.signUpSignal().signUp ?? this.client.signUp.__internal_future;
 
     return {
       errors: defaultSignUpErrors(),
@@ -416,9 +401,7 @@ export class StateProxy implements State {
     };
   }
 
-  private buildCheckoutProxy(
-    params: __experimental_CheckoutOptions
-  ): CheckoutSignalValue {
+  private buildCheckoutProxy(params: __experimental_CheckoutOptions): CheckoutSignalValue {
     const gateProperty = this.gateProperty.bind(this);
     const targetCheckout = () => this.checkout(params);
     const target = () => targetCheckout().checkout;
@@ -431,11 +414,7 @@ export class StateProxy implements State {
       fetchStatus: 'idle' as const,
       checkout: {
         get status() {
-          return gateProperty(
-            target,
-            'status',
-            'needs_initialization'
-          ) as 'needs_initialization';
+          return gateProperty(target, 'status', 'needs_initialization') as 'needs_initialization';
         },
         get externalClientSecret() {
           return gateProperty(target, 'externalClientSecret', null) as null;
@@ -471,22 +450,10 @@ export class StateProxy implements State {
           return gateProperty(target, 'needsPaymentMethod', null) as null;
         },
 
-        start: this.gateMethod<ReturnType<typeof target>, 'start'>(
-          target,
-          'start'
-        ),
-        update: this.gateMethod<ReturnType<typeof target>, 'update'>(
-          target,
-          'update'
-        ),
-        confirm: this.gateMethod<ReturnType<typeof target>, 'confirm'>(
-          target,
-          'confirm'
-        ),
-        finalize: this.gateMethod<ReturnType<typeof target>, 'finalize'>(
-          target,
-          'finalize'
-        )
+        start: this.gateMethod<ReturnType<typeof target>, 'start'>(target, 'start'),
+        update: this.gateMethod<ReturnType<typeof target>, 'update'>(target, 'update'),
+        confirm: this.gateMethod<ReturnType<typeof target>, 'confirm'>(target, 'confirm'),
+        finalize: this.gateMethod<ReturnType<typeof target>, 'finalize'>(target, 'finalize')
       }
     };
   }
@@ -533,10 +500,7 @@ export class StateProxy implements State {
     return getTarget()[key];
   }
 
-  private gateMethod<T extends object, K extends keyof T & string>(
-    getTarget: () => T,
-    key: K
-  ) {
+  private gateMethod<T extends object, K extends keyof T & string>(getTarget: () => T, key: K) {
     type F = Extract<T[K], (...args: unknown[]) => unknown>;
     return (async (...args: Parameters<F>): Promise<ReturnType<F>> => {
       if (!inBrowser()) {
@@ -548,10 +512,7 @@ export class StateProxy implements State {
         await this.waitForClerk(key);
       }
       const t = getTarget();
-      return (t[key] as (...args: Parameters<F>) => ReturnType<F>).apply(
-        t,
-        args
-      );
+      return (t[key] as (...args: Parameters<F>) => ReturnType<F>).apply(t, args);
     }) as F;
   }
 
@@ -563,10 +524,9 @@ export class StateProxy implements State {
   private waitForClerk(method: string): Promise<void> {
     const clerk = this.isomorphicClerk;
     const failed = () =>
-      new ClerkRuntimeError(
-        `Clerk failed to load, so ${method}() could not run.`,
-        { code: 'clerk_js_failed_to_load' }
-      );
+      new ClerkRuntimeError(`Clerk failed to load, so ${method}() could not run.`, {
+        code: 'clerk_js_failed_to_load'
+      });
     return new Promise<void>((resolve, reject) => {
       if (clerk.status === 'error') {
         reject(failed());
@@ -586,13 +546,14 @@ export class StateProxy implements State {
     });
   }
 
-  private wrapMethods<
-    T extends object,
-    K extends readonly (keyof T & string)[]
-  >(getTarget: () => T, keys: K): Pick<T, K[number]> {
-    return Object.fromEntries(
-      keys.map((k) => [k, this.gateMethod(getTarget, k)])
-    ) as Pick<T, K[number]>;
+  private wrapMethods<T extends object, K extends readonly (keyof T & string)[]>(
+    getTarget: () => T,
+    keys: K
+  ): Pick<T, K[number]> {
+    return Object.fromEntries(keys.map((k) => [k, this.gateMethod(getTarget, k)])) as Pick<
+      T,
+      K[number]
+    >;
   }
 
   private wrapStruct<
@@ -615,8 +576,7 @@ export class StateProxy implements State {
     }
     for (const g of getters) {
       Object.defineProperty(out, g, {
-        get: () =>
-          this.gateProperty(getTarget, g as any, (fallbacks as any)[g]),
+        get: () => this.gateProperty(getTarget, g as any, (fallbacks as any)[g]),
         enumerable: true
       });
     }

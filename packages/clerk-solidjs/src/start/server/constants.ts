@@ -1,5 +1,4 @@
 import { apiUrlFromPublishableKey } from '@clerk/shared/apiUrlFromPublishableKey';
-
 import { getEnvVariable, getPublicEnvVariables } from '../utils/env';
 
 /**
@@ -37,9 +36,7 @@ export const commonEnvs = (context?: Record<string, any>) => {
     MACHINE_SECRET_KEY: get('CLERK_MACHINE_SECRET_KEY'),
     ENCRYPTION_KEY: get('CLERK_ENCRYPTION_KEY'),
     CLERK_JWT_KEY: get('CLERK_JWT_KEY'),
-    API_URL:
-      get('CLERK_API_URL') ||
-      apiUrlFromPublishableKey(publicEnvs.publishableKey),
+    API_URL: get('CLERK_API_URL') || apiUrlFromPublishableKey(publicEnvs.publishableKey),
 
     // The same name the start-mode ClerkProvider reports in the browser.
     SDK_METADATA: {

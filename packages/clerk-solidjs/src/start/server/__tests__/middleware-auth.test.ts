@@ -29,10 +29,7 @@ const signedOutAuth = () => ({
   tokenType: 'session_token'
 });
 
-const requestState = (
-  headers = new Headers(),
-  overrides: Record<string, unknown> = {}
-) => ({
+const requestState = (headers = new Headers(), overrides: Record<string, unknown> = {}) => ({
   status: 'signed-out',
   headers,
   isSignedIn: false,
@@ -72,11 +69,7 @@ describe('auth()', () => {
   };
 
   /** Runs the middleware, then `fn` inside the same request. */
-  const inRequest = async <T>(
-    state: object,
-    fn: () => T,
-    init?: RequestInit
-  ) => {
+  const inRequest = async <T>(state: object, fn: () => T, init?: RequestInit) => {
     backend.authenticateRequest.mockResolvedValue(state);
     const event = fetchEvent('http://localhost:3000/api/data', init);
     await clerkMiddleware(options)(event, async () => new Response());
@@ -124,27 +117,18 @@ describe('auth()', () => {
   });
 
   it('gives the session object redirects to sign-in and sign-up that come back here', async () => {
-    const { redirectToSignIn, redirectToSignUp } = await inRequest(
-      requestState(),
-      () => auth()
-    );
+    const { redirectToSignIn, redirectToSignUp } = await inRequest(requestState(), () => auth());
 
     const toSignIn = redirectToSignIn();
     expect(toSignIn.status).toBe(307);
     const signInTarget = new URL(toSignIn.headers.get('location')!);
-    expect(signInTarget.origin + signInTarget.pathname).toBe(
-      'https://example.com/sign-in'
-    );
-    expect(signInTarget.searchParams.get('redirect_url')).toBe(
-      'http://localhost:3000/api/data'
-    );
+    expect(signInTarget.origin + signInTarget.pathname).toBe('https://example.com/sign-in');
+    expect(signInTarget.searchParams.get('redirect_url')).toBe('http://localhost:3000/api/data');
 
     const toSignUp = redirectToSignUp({ returnBackUrl: '/welcome' });
     const signUpTarget = new URL(toSignUp.headers.get('location')!);
     expect(signUpTarget.pathname).toBe('/sign-up');
-    expect(signUpTarget.searchParams.get('redirect_url')).toBe(
-      'http://localhost:3000/welcome'
-    );
+    expect(signUpTarget.searchParams.get('redirect_url')).toBe('http://localhost:3000/welcome');
   });
 
   it('sends a server function called from a page back to that page, not /_server', async () => {
@@ -158,13 +142,9 @@ describe('auth()', () => {
     });
     await clerkMiddleware(options)(event, async () => new Response());
 
-    const fromServerFunction = provideRequestEvent(event, () =>
-      auth().redirectToSignIn()
-    );
+    const fromServerFunction = provideRequestEvent(event, () => auth().redirectToSignIn());
     expect(
-      new URL(fromServerFunction.headers.get('location')!).searchParams.get(
-        'redirect_url'
-      )
+      new URL(fromServerFunction.headers.get('location')!).searchParams.get('redirect_url')
     ).toBe('http://localhost:3000/protected?tab=2');
   });
 
@@ -188,13 +168,9 @@ describe('auth()', () => {
         headers: new Headers(event.request.headers)
       })
     };
-    const fromSingleFlight = provideRequestEvent(pageEvent, () =>
-      auth().redirectToSignIn()
-    );
+    const fromSingleFlight = provideRequestEvent(pageEvent, () => auth().redirectToSignIn());
     expect(
-      new URL(fromSingleFlight.headers.get('location')!).searchParams.get(
-        'redirect_url'
-      )
+      new URL(fromSingleFlight.headers.get('location')!).searchParams.get('redirect_url')
     ).toBe('http://localhost:3000/protected?tab=2');
   });
 
@@ -217,14 +193,10 @@ describe('auth()', () => {
         headers: proxied
       })
     };
-    const redirect = provideRequestEvent(pageEvent, () =>
-      auth().redirectToSignIn()
+    const redirect = provideRequestEvent(pageEvent, () => auth().redirectToSignIn());
+    expect(new URL(redirect.headers.get('location')!).searchParams.get('redirect_url')).toBe(
+      'https://app.example.com/protected?tab=2'
     );
-    expect(
-      new URL(redirect.headers.get('location')!).searchParams.get(
-        'redirect_url'
-      )
-    ).toBe('https://app.example.com/protected?tab=2');
   });
 
   it('explains what is missing outside a request or without the middleware', () => {
@@ -254,21 +226,16 @@ describe('the state handed to the browser', () => {
     });
 
     await provideRequestEvent(event, () =>
-      clerkMiddleware({ publishableKey: TEST_PUBLISHABLE_KEY })(
-        event,
-        async () => new Response()
-      )
+      clerkMiddleware({ publishableKey: TEST_PUBLISHABLE_KEY })(event, async () => new Response())
     );
 
     expect(backend.clientOptions.at(-1)).toMatchObject({
       secretKey: 'sk_test_from_binding'
     });
-    expect(event.locals.clerkInitialState.__internal_clerk_state).toMatchObject(
-      {
-        __newSubscriptionRedirectUrl: '/billing/bound',
-        __unsafeDisableDevelopmentModeConsoleWarning: true
-      }
-    );
+    expect(event.locals.clerkInitialState.__internal_clerk_state).toMatchObject({
+      __newSubscriptionRedirectUrl: '/billing/bound',
+      __unsafeDisableDevelopmentModeConsoleWarning: true
+    });
   });
 
   it('keeps the Cloudflare bindings in a single-flight render, whose request is new', async () => {
@@ -301,9 +268,8 @@ describe('the state handed to the browser', () => {
     const event = fetchEvent();
     await clerkMiddleware(options)(event, async () => new Response());
 
-    expect(
-      event.locals.clerkInitialState.__internal_clerk_state
-        .__newSubscriptionRedirectUrl
-    ).toBe('/billing/done');
+    expect(event.locals.clerkInitialState.__internal_clerk_state.__newSubscriptionRedirectUrl).toBe(
+      '/billing/done'
+    );
   });
 });

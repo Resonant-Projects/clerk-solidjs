@@ -1,13 +1,5 @@
 import userEvent from '@testing-library/user-event';
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi
-} from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '../../__tests__/helpers/dom';
 import { SignInWithMetamaskButton } from '../sign-in-with-metamask-button';
 

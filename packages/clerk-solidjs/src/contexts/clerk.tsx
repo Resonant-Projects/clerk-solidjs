@@ -15,17 +15,13 @@ const publishableKeyFromEnv = () =>
   getEnvVariable('CLERK_PUBLISHABLE_KEY') ||
   undefined;
 
-function ClerkProviderBase<TUi extends Ui = Ui>(
-  props: ClerkProviderProps<TUi>
-): JSX.Element {
+function ClerkProviderBase<TUi extends Ui = Ui>(props: ClerkProviderProps<TUi>): JSX.Element {
   const rest = omit(props, 'initialState', 'children');
 
   // A prop of `undefined` falls back to the env; an empty string does not, so
   // a framework that passes `''` for an unset variable still gets the error.
   const publishableKey = () =>
-    rest.publishableKey === undefined
-      ? publishableKeyFromEnv()
-      : rest.publishableKey;
+    rest.publishableKey === undefined ? publishableKeyFromEnv() : rest.publishableKey;
 
   // Validated during render, so a missing or malformed key also fails on the
   // server instead of only after the first client render.
@@ -48,10 +44,7 @@ function ClerkProviderBase<TUi extends Ui = Ui>(
   }) as unknown as IsomorphicClerkOptions;
 
   return (
-    <ClerkContextProvider
-      initialState={props.initialState}
-      isomorphicClerkOptions={options}
-    >
+    <ClerkContextProvider initialState={props.initialState} isomorphicClerkOptions={options}>
       {props.children}
     </ClerkContextProvider>
   );
@@ -62,9 +55,7 @@ function ClerkProviderBase<TUi extends Ui = Ui>(
  * does: separate roots and islands each get their own, and nothing is
  * counted across requests on the server.
  */
-const ClerkProvider = (<TUi extends Ui = Ui>(
-  props: ClerkProviderProps<TUi>
-): JSX.Element => {
+const ClerkProvider = (<TUi extends Ui = Ui>(props: ClerkProviderProps<TUi>): JSX.Element => {
   if (useContext(ClerkInstanceContext)) {
     errorThrower.throw(multipleClerkProvidersError);
   }

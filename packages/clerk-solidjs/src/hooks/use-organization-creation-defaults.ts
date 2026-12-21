@@ -43,15 +43,13 @@ export function useOrganizationCreationDefaults(
   const { loaded } = useClerkLoadState();
   const user = useUserContext();
 
-  recordTelemetryOnce(clerk, () =>
-    eventMethodCalled('useOrganizationCreationDefaults')
-  );
+  recordTelemetryOnce(clerk, () => eventMethodCalled('useOrganizationCreationDefaults'));
 
   const query = createClerkQuery(() => {
     const currentUser = user();
     const featureEnabled =
-      clerk().__internal_environment?.organizationSettings
-        ?.organizationCreationDefaults?.enabled ?? false;
+      clerk().__internal_environment?.organizationSettings?.organizationCreationDefaults?.enabled ??
+      false;
     const queryKey = createCacheKeys({
       stablePrefix: STABLE_KEYS.ORGANIZATION_CREATION_DEFAULTS_KEY,
       authenticated: !!currentUser,
@@ -61,11 +59,7 @@ export function useOrganizationCreationDefaults(
     return {
       queryKey,
       queryFn: () => currentUser!.getOrganizationCreationDefaults(),
-      enabled:
-        !!currentUser &&
-        (params().enabled ?? true) &&
-        featureEnabled &&
-        loaded(),
+      enabled: !!currentUser && (params().enabled ?? true) && featureEnabled && loaded(),
       // Only the same user's previous defaults, and only while cached.
       placeholderData:
         (params().keepPreviousData ?? true)

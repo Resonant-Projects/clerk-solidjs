@@ -41,10 +41,7 @@ export const poppyDiscoveryResponse = async (
   if (url.pathname === POPPY_JSON_PATH) {
     if (typeof poppy === 'object' && poppy.apis?.length) {
       const apis = new Map(poppy.apis.map((api) => [api.url, api]));
-      return Response.json(
-        { ...metadata, apis: [...apis.values()] },
-        { headers }
-      );
+      return Response.json({ ...metadata, apis: [...apis.values()] }, { headers });
     }
     return Response.json(metadata, { headers });
   }

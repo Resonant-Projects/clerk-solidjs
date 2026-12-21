@@ -9,10 +9,7 @@ import {
   SignUpButton
 } from '../..';
 import { cleanup, render, screen } from '../../__tests__/helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
 
 const createClerkJS = () => {
   const { clerkJS } = createFakeClerkJS();
@@ -35,8 +32,7 @@ const renderInProvider = (clerkJS: ClerkJS, ui: () => JSX.Element) =>
     </ClerkProvider>
   ));
 
-const loaded = (clerkJS: ClerkJS) =>
-  vi.waitFor(() => expect(clerkJS.loaded).toBe(true));
+const loaded = (clerkJS: ClerkJS) => vi.waitFor(() => expect(clerkJS.loaded).toBe(true));
 
 afterEach(() => {
   cleanup();
@@ -91,12 +87,7 @@ describe('Clerk buttons', () => {
 
     finishSaving();
     await vi.waitFor(() =>
-      expect(order).toEqual([
-        'save started',
-        'save finished',
-        'button onClick',
-        'signOut'
-      ])
+      expect(order).toEqual(['save started', 'save finished', 'button onClick', 'signOut'])
     );
   });
 
@@ -163,15 +154,11 @@ describe('Clerk buttons', () => {
     expect(clerkJS.redirectToSignIn).not.toHaveBeenCalled();
     expect(childClick).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining(
-        '<SignUpButton> sets class only on its default button'
-      )
+      expect.stringContaining('<SignUpButton> sets class only on its default button')
     );
-    expect(
-      warn.mock.calls.some(([message]) =>
-        String(message).includes('SignInButton')
-      )
-    ).toBe(false);
+    expect(warn.mock.calls.some(([message]) => String(message).includes('SignInButton'))).toBe(
+      false
+    );
     warn.mockRestore();
   });
 
@@ -349,9 +336,7 @@ describe('Clerk buttons', () => {
 
   it('reject more than one child', () => {
     const clerkJS = createClerkJS();
-    const consoleError = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => {});
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     expect(() =>
       renderInProvider(clerkJS, () => (

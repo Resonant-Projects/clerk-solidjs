@@ -44,8 +44,7 @@ describe('hook telemetry', () => {
         handlers.add(handler);
         if (opts?.notify) handler(status);
       },
-      off: (_event: 'status', handler: (status: ClerkStatus) => void) =>
-        handlers.delete(handler)
+      off: (_event: 'status', handler: (status: ClerkStatus) => void) => handlers.delete(handler)
     });
     clerkJS.load.mockImplementation(async () => {
       clerkJS.loaded = true;
@@ -66,10 +65,7 @@ describe('hook telemetry', () => {
       return null;
     };
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <Hooks />
       </ClerkProvider>
     ));
@@ -94,13 +90,12 @@ describe('hook telemetry', () => {
       'useWaitlist'
     ]);
     expect(events.every((event) => event.event === 'METHOD_CALLED')).toBe(true);
-    expect(
-      events.find((event) => event.payload.method === 'useAuth').payload
-    ).toMatchObject({ treatPendingAsSignedOut: false });
+    expect(events.find((event) => event.payload.method === 'useAuth').payload).toMatchObject({
+      treatPendingAsSignedOut: false
+    });
     // As @clerk/shared 4.54.0's useReverification reports its options.
     expect(
-      events.find((event) => event.payload.method === 'useReverification')
-        .payload
+      events.find((event) => event.payload.method === 'useReverification').payload
     ).toMatchObject({
       onNeedsReverification: false,
       passReverificationResult: false,
@@ -108,9 +103,9 @@ describe('hook telemetry', () => {
     });
     // The Core 3 hooks report the API version, as @clerk/react's do.
     for (const method of ['useSignIn', 'useSignUp', 'useWaitlist']) {
-      expect(
-        events.find((event) => event.payload.method === method).payload
-      ).toMatchObject({ apiVersion: '2025-11' });
+      expect(events.find((event) => event.payload.method === method).payload).toMatchObject({
+        apiVersion: '2025-11'
+      });
     }
   });
 });

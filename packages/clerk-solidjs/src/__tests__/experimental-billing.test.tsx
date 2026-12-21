@@ -17,11 +17,7 @@ import {
 } from '../experimental';
 import { __setClerkQueryClientForTest } from '../query/clerk-query-client';
 import { cleanup, render, screen } from './helpers/dom';
-import {
-  createFakeClerkJS,
-  createFakeState,
-  TEST_PUBLISHABLE_KEY
-} from './helpers/fake-clerk-js';
+import { createFakeClerkJS, createFakeState, TEST_PUBLISHABLE_KEY } from './helpers/fake-clerk-js';
 
 const billingEnvironment = (user = true, organization = true) => ({
   __internal_environment: {
@@ -68,9 +64,7 @@ const renderInProvider = (clerkJS: unknown, ui: () => JSX.Element) =>
   ));
 
 beforeEach(() => {
-  __setClerkQueryClientForTest(
-    new QueryClient({ defaultOptions: { queries: { retry: false } } })
-  );
+  __setClerkQueryClientForTest(new QueryClient({ defaultOptions: { queries: { retry: false } } }));
 });
 
 afterEach(() => {
@@ -99,9 +93,7 @@ describe('billing buttons', () => {
     screen.getByRole('button', { name: 'Plan details' }).click();
     screen.getByRole('button', { name: 'Subscription details' }).click();
 
-    await vi.waitFor(() =>
-      expect(drawers.__internal_openSubscriptionDetails).toHaveBeenCalled()
-    );
+    await vi.waitFor(() => expect(drawers.__internal_openSubscriptionDetails).toHaveBeenCalled());
     expect(drawers.__internal_openCheckout).toHaveBeenCalledWith(
       expect.objectContaining({ planId: 'plan_pro', planPeriod: 'month' })
     );
@@ -124,9 +116,7 @@ describe('billing buttons', () => {
       </Errored>
     ));
 
-    expect(
-      await screen.findByText(/rendered only when the user is signed in/)
-    ).toBeTruthy();
+    expect(await screen.findByText(/rendered only when the user is signed in/)).toBeTruthy();
   });
 
   it('require an active organization for for="organization"', async () => {
@@ -137,9 +127,7 @@ describe('billing buttons', () => {
       </Errored>
     ));
 
-    expect(
-      await screen.findByText(/check for an active organization/)
-    ).toBeTruthy();
+    expect(await screen.findByText(/check for an active organization/)).toBeTruthy();
   });
 });
 
@@ -203,9 +191,7 @@ describe('billing hooks', () => {
       return null;
     });
 
-    await vi.waitFor(() =>
-      expect(subscription.data()).toEqual({ id: 'sub_1', status: 'active' })
-    );
+    await vi.waitFor(() => expect(subscription.data()).toEqual({ id: 'sub_1', status: 'active' }));
     expect(getSubscription).toHaveBeenCalledWith({ orgId: undefined });
 
     status = 'past_due';
@@ -231,9 +217,7 @@ describe('billing for an organization with none active', () => {
       orgMethods = usePaymentMethods(() => ({ for: 'organization' }));
       return null;
     });
-    await vi.waitFor(() =>
-      expect(userSubscription.data()).toEqual({ id: 'sub_user' })
-    );
+    await vi.waitFor(() => expect(userSubscription.data()).toEqual({ id: 'sub_user' }));
     await vi.waitFor(() => expect(userMethods.data()).toHaveLength(1));
 
     expect(orgSubscription.data()).toBeUndefined();
@@ -248,9 +232,7 @@ describe('useSubscription across accounts', () => {
     const getSubscription = vi
       .fn()
       .mockResolvedValueOnce({ id: 'sub_user_1' })
-      .mockImplementationOnce(
-        () => new Promise((resolve) => (finishSecond = resolve))
-      );
+      .mockImplementationOnce(() => new Promise((resolve) => (finishSecond = resolve)));
     const user = {
       id: 'user_1',
       organizationMemberships: []
@@ -272,9 +254,7 @@ describe('useSubscription across accounts', () => {
       subscription = useSubscription(() => ({ keepPreviousData: true }));
       return null;
     });
-    await vi.waitFor(() =>
-      expect(subscription.data()).toEqual({ id: 'sub_user_1' })
-    );
+    await vi.waitFor(() => expect(subscription.data()).toEqual({ id: 'sub_user_1' }));
 
     const nextUser = {
       id: 'user_2',
@@ -293,9 +273,7 @@ describe('useSubscription across accounts', () => {
     expect(subscription.data()).toBeUndefined();
 
     finishSecond({ id: 'sub_user_2' });
-    await vi.waitFor(() =>
-      expect(subscription.data()).toEqual({ id: 'sub_user_2' })
-    );
+    await vi.waitFor(() => expect(subscription.data()).toEqual({ id: 'sub_user_2' }));
   });
 });
 
@@ -333,9 +311,7 @@ describe('useCheckout', () => {
       )
     );
     await vi.waitFor(() =>
-      expect(screen.getByTestId('status').textContent).toBe(
-        'needs_initialization'
-      )
+      expect(screen.getByTestId('status').textContent).toBe('needs_initialization')
     );
 
     checkoutValue = {

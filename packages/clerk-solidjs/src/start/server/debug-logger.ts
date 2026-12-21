@@ -30,18 +30,14 @@ export const createDebugLogger = (name: string, enabled: boolean) => {
   return {
     debug: (...args: Array<Entry | (() => Entry)>) => {
       if (!enabled) return;
-      entries.push(
-        args.map((arg) => (typeof arg === 'function' ? arg() : arg))
-      );
+      entries.push(args.map((arg) => (typeof arg === 'function' ? arg() : arg)));
     },
     commit: () => {
       if (!enabled) return;
       console.log(`[clerk debug start: ${name}]`);
       for (const entry of entries) {
         const output = entry
-          .map((part) =>
-            typeof part === 'string' ? part : JSON.stringify(part, null, 2)
-          )
+          .map((part) => (typeof part === 'string' ? part : JSON.stringify(part, null, 2)))
           .join(' ');
         // One call per entry, so hosts that cap a log line's size (Vercel and
         // Netlify at 4 KB) keep the rest.
@@ -131,10 +127,7 @@ const redactField = (field: string, value: unknown, depth: number): unknown => {
   }
   if (typeof value === 'object' && isPlainObject(value)) {
     return Object.fromEntries(
-      Object.entries(value).map(([key, item]) => [
-        key,
-        redactField(key, item, depth + 1)
-      ])
+      Object.entries(value).map(([key, item]) => [key, redactField(key, item, depth + 1)])
     );
   }
   return typeof value === 'function' ? '[function]' : '…';
@@ -157,8 +150,7 @@ const safeDecode = (value: string) => {
   }
 };
 
-const isClerkParam = (name: string) =>
-  name.startsWith('__clerk') || name.startsWith('__dev');
+const isClerkParam = (name: string) => name.startsWith('__clerk') || name.startsWith('__dev');
 
 /**
  * Headers logged with their values, because they carry no credentials and

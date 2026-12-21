@@ -15,10 +15,7 @@ import type { ClerkProviderProps } from '..';
 import { ClerkProvider, useOrganization } from '..';
 import * as errors from '../errors';
 import { cleanup, render } from './helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from './helpers/fake-clerk-js';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from './helpers/fake-clerk-js';
 
 afterEach(() => {
   cleanup();
@@ -45,9 +42,9 @@ describe('@clerk/shared 4.53.0: ClerkAPIError.meta.lockoutExpiresInSeconds', () 
 
     expect(raw.errors[0]?.code).toBe('user_locked');
     expect(raw.errors[0]?.meta?.lockoutExpiresInSeconds).toBe(1800);
-    expectTypeOf<
-      NonNullable<ClerkAPIError['meta']>['lockoutExpiresInSeconds']
-    >().toEqualTypeOf<number | undefined>();
+    expectTypeOf<NonNullable<ClerkAPIError['meta']>['lockoutExpiresInSeconds']>().toEqualTypeOf<
+      number | undefined
+    >();
   });
 
   it('leaves lockoutExpiresInSeconds undefined when lockout has no expiry', () => {
@@ -69,9 +66,9 @@ describe('@clerk/shared 4.53.0: ClerkAPIError.meta.lockoutExpiresInSeconds', () 
 
 describe('@clerk/shared 4.53.0: localization.unstable__errors.verification_failed', () => {
   it('accepts unstable__errors.verification_failed in ClerkProviderProps and LocalizationResource types', () => {
-    expectTypeOf<
-      NonNullable<LocalizationResource['unstable__errors']>
-    >().toHaveProperty('verification_failed');
+    expectTypeOf<NonNullable<LocalizationResource['unstable__errors']>>().toHaveProperty(
+      'verification_failed'
+    );
 
     expectTypeOf({
       publishableKey: TEST_PUBLISHABLE_KEY,
@@ -128,19 +125,13 @@ describe('@clerk/shared 4.53.0: localization.unstable__errors.verification_faile
 
 describe('@clerk/shared 4.52.0: OrganizationResource access-policy methods via useOrganization()', () => {
   it('types experimental access-policy methods on useOrganization().organization()', () => {
-    type Org = NonNullable<
-      ReturnType<ReturnType<typeof useOrganization>['organization']>
-    >;
+    type Org = NonNullable<ReturnType<ReturnType<typeof useOrganization>['organization']>>;
 
     expectTypeOf<Org>().toHaveProperty('getAccessPolicies');
     expectTypeOf<Org>().toHaveProperty('getAccessPolicy');
     expectTypeOf<Org>().toHaveProperty('createAccessPolicy');
-    expectTypeOf<Org>().toHaveProperty(
-      'prepareAccessPolicyOwnershipVerification'
-    );
-    expectTypeOf<Org>().toHaveProperty(
-      'attemptAccessPolicyOwnershipVerification'
-    );
+    expectTypeOf<Org>().toHaveProperty('prepareAccessPolicyOwnershipVerification');
+    expectTypeOf<Org>().toHaveProperty('attemptAccessPolicyOwnershipVerification');
   });
 
   it('exposes and invokes access-policy methods from useOrganization().organization()', async () => {
@@ -206,10 +197,7 @@ describe('@clerk/shared 4.52.0: OrganizationResource access-policy methods via u
     };
 
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <Probe />
       </ClerkProvider>
     ));
@@ -218,22 +206,21 @@ describe('@clerk/shared 4.52.0: OrganizationResource access-policy methods via u
     const org = result.organization()!;
     expect(org).toBe(organization);
 
-    await expect(
-      org.getAccessPolicies({ initialPage: 1, pageSize: 10 })
-    ).resolves.toEqual({ data: [policy], total_count: 1 });
+    await expect(org.getAccessPolicies({ initialPage: 1, pageSize: 10 })).resolves.toEqual({
+      data: [policy],
+      total_count: 1
+    });
     expect(getAccessPolicies).toHaveBeenCalledWith({
       initialPage: 1,
       pageSize: 10
     });
 
-    await expect(org.getAccessPolicy({ policyId: 'oap_1' })).resolves.toBe(
-      policy
-    );
+    await expect(org.getAccessPolicy({ policyId: 'oap_1' })).resolves.toBe(policy);
     expect(getAccessPolicy).toHaveBeenCalledWith({ policyId: 'oap_1' });
 
-    await expect(
-      org.createAccessPolicy({ name: 'Verified domains only' } as any)
-    ).resolves.toBe(policy);
+    await expect(org.createAccessPolicy({ name: 'Verified domains only' } as any)).resolves.toBe(
+      policy
+    );
     expect(createAccessPolicy).toHaveBeenCalledWith({
       name: 'Verified domains only'
     });

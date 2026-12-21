@@ -2,18 +2,9 @@ import type { WaitlistProps } from '@clerk/shared/types';
 import type { JSX } from '@solidjs/web';
 import { expectTypeOf } from 'expect-type';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import {
-  ClerkProvider,
-  OrganizationSwitcher,
-  SignIn,
-  UserButton,
-  Waitlist
-} from '../..';
+import { ClerkProvider, OrganizationSwitcher, SignIn, UserButton, Waitlist } from '../..';
 import { cleanup, render, screen } from '../../__tests__/helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
 
 /** clerk-js that renders a component's content when it mounts. */
 const createClerkJS = () => {
@@ -76,9 +67,7 @@ describe('UI component fallback and pre-load rendering', () => {
         path: '/sign-in'
       })
     );
-    await vi.waitFor(() =>
-      expect(screen.queryByText('loading sign-in')).toBeNull()
-    );
+    await vi.waitFor(() => expect(screen.queryByText('loading sign-in')).toBeNull());
     expect(host!.textContent).toBe('clerk content');
   });
 
@@ -91,9 +80,7 @@ describe('UI component fallback and pre-load rendering', () => {
       </>
     ));
 
-    await vi.waitFor(() =>
-      expect(clerkJS.mountOrganizationSwitcher).toHaveBeenCalled()
-    );
+    await vi.waitFor(() => expect(clerkJS.mountOrganizationSwitcher).toHaveBeenCalled());
     // UserButton rendered content; OrganizationSwitcher has not yet.
     await vi.waitFor(() => expect(screen.queryByText('avatar')).toBeNull());
     expect(screen.getByText('switcher')).toBeTruthy();
@@ -106,9 +93,7 @@ describe('UI component fallback and pre-load rendering', () => {
   });
 
   it('type Waitlist with WaitlistProps', () => {
-    expectTypeOf<Parameters<typeof Waitlist>[0]>().toMatchTypeOf<
-      Partial<WaitlistProps>
-    >();
+    expectTypeOf<Parameters<typeof Waitlist>[0]>().toMatchTypeOf<Partial<WaitlistProps>>();
     expectTypeOf({
       afterJoinWaitlistUrl: '/joined',
       signInUrl: '/sign-in'

@@ -10,10 +10,7 @@ import type {
 } from '../..';
 import { ClerkProvider, useReverification } from '../..';
 import { cleanup, render } from '../../__tests__/helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
 
 // `prefill`, from @clerk/shared 4.54.0's useReverification. clerk-js's modal
 // saves `resetPassword.password` when the user resets a breached password to
@@ -21,10 +18,7 @@ import {
 
 type PasswordParams = { newPassword: string; signOutOfOtherSessions?: boolean };
 
-const passwordPrefill = (
-  _userId: string,
-  params: PasswordParams
-): ReverificationPrefill => ({
+const passwordPrefill = (_userId: string, params: PasswordParams): ReverificationPrefill => ({
   passwordReset: {
     newPassword: params.newPassword,
     signOutOfOtherSessions: Boolean(params.signOutOfOtherSessions)
@@ -57,10 +51,7 @@ const wrap = (
 };
 
 const needsReverification = () =>
-  vi
-    .fn()
-    .mockResolvedValueOnce(reverificationError('strict'))
-    .mockResolvedValueOnce('saved');
+  vi.fn().mockResolvedValueOnce(reverificationError('strict')).mockResolvedValueOnce('saved');
 
 afterEach(() => {
   cleanup();
@@ -157,9 +148,7 @@ describe('useReverification with prefill', () => {
 
     void update('user_1');
     await vi.waitFor(() => expect(openReverification).toHaveBeenCalled());
-    expect(openReverification.mock.calls[0][0]).not.toHaveProperty(
-      'resetPassword'
-    );
+    expect(openReverification.mock.calls[0][0]).not.toHaveProperty('resetPassword');
   });
 });
 

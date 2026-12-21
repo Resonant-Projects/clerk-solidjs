@@ -14,9 +14,7 @@ export const useSession = () => {
   useAssertWrappedByClerkProvider('useSession');
 
   const session = useSessionContext();
-  recordTelemetryOnce(useClerkInstanceContext(), () =>
-    eventMethodCalled('useSession')
-  );
+  recordTelemetryOnce(useClerkInstanceContext(), () => eventMethodCalled('useSession'));
 
   const isLoaded = createMemo(() => session() !== undefined);
   const isSignedIn = createMemo(() => {

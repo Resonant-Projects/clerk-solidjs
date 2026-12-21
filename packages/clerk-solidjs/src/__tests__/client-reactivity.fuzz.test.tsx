@@ -6,14 +6,10 @@ import type {
 } from '@clerk/shared/types';
 import { createSignal, For, untrack } from 'solid-js';
 import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from './helpers/dom';
-
 import { ClerkProvider, Show } from '..';
 import type { ShowProps } from '../components/control-components';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from './helpers/fake-clerk-js';
+import { cleanup, render, screen } from './helpers/dom';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from './helpers/fake-clerk-js';
 import { int, mulberry32, pick } from './helpers/fuzz';
 
 const organization = { id: 'org_1', slug: 'acme' } as OrganizationResource;
@@ -46,10 +42,7 @@ const resources = (state: AuthState) => {
   if (state === 'out') return { session: null, user: null, organization: null };
   const withOrg = state !== 'active-no-org';
   return {
-    session: session(
-      state === 'pending' ? 'pending' : 'active',
-      withOrg ? 'org_1' : undefined
-    ),
+    session: session(state === 'pending' ? 'pending' : 'active', withOrg ? 'org_1' : undefined),
     user,
     organization: withOrg ? organization : null
   };
@@ -103,9 +96,7 @@ const expected = (
   state: AuthState,
   treatPendingAsSignedOut: boolean | undefined
 ) => {
-  const signedIn =
-    state !== 'out' &&
-    !(state === 'pending' && treatPendingAsSignedOut !== false);
+  const signedIn = state !== 'out' && !(state === 'pending' && treatPendingAsSignedOut !== false);
   if (condition === SIGNED_OUT) return !signedIn;
   return signedIn && condition.holds(state !== 'active-no-org');
 };
@@ -142,10 +133,7 @@ describe('<Show> under fuzzed auth sequences', () => {
         return <p>in-{index}</p>;
       };
       render(() => (
-        <ClerkProvider
-          publishableKey={TEST_PUBLISHABLE_KEY}
-          Clerk={clerkJS as any}
-        >
+        <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
           <p>mounted</p>
           <For each={slots()}>
             {(slot, index) => (
@@ -168,9 +156,7 @@ describe('<Show> under fuzzed auth sequences', () => {
           const authorized = expected(slot.condition, state, slot.treatPending);
           const context = `seed ${seed} step ${step} slot ${index} ${slot.condition.label} pending=${String(slot.treatPending)} state=${state}`;
           expect(!!screen.queryByText(`in-${index}`), context).toBe(authorized);
-          expect(!!screen.queryByText(`out-${index}`), context).toBe(
-            !authorized
-          );
+          expect(!!screen.queryByText(`out-${index}`), context).toBe(!authorized);
         });
       };
       check(0);
@@ -206,10 +192,7 @@ describe('<Show> under fuzzed auth sequences', () => {
     const [condition, setCondition] = createSignal<Condition>(CONDITIONS[0]!);
     const [treatPending, setTreatPending] = createSignal<boolean | undefined>();
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
         <Show
           when={condition().when}
           treatPendingAsSignedOut={treatPending()}

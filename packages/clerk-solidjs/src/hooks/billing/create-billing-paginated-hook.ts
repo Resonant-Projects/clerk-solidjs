@@ -13,20 +13,14 @@ import { useOrganizationContext } from '../../contexts/organization';
 import { useUserContext } from '../../contexts/user';
 import type { IsomorphicClerk } from '../../isomorphic-clerk';
 import { createCacheKeys, type ResourceCacheStableKey } from '../../query/keys';
-import type {
-  PagesOrInfiniteOptions,
-  PaginatedHookConfig,
-  PaginatedResources
-} from '../../types';
+import type { PagesOrInfiniteOptions, PaginatedHookConfig, PaginatedResources } from '../../types';
 import { useAssertWrappedByClerkProvider } from '../use-assert-wrapped-by-clerk-provider';
 import { createSafeValues, usePagesOrInfinite } from '../use-pages-or-infinite';
 import { recordTelemetryOnce } from '../utils';
 import { useBillingIsEnabled } from './use-billing-is-enabled';
 
 type Fetcher<TResource, TParams> =
-  | ((
-      params: TParams & { orgId?: string }
-    ) => Promise<ClerkPaginatedResponse<TResource>>)
+  | ((params: TParams & { orgId?: string }) => Promise<ClerkPaginatedResponse<TResource>>)
   | undefined;
 
 type BillingHookConfig<TResource extends ClerkResource, TParams> = {
@@ -68,18 +62,10 @@ export interface BillingHookParams extends PaginatedHookConfig<
 export function createBillingPaginatedHook<
   TResource extends ClerkResource,
   TParams extends PagesOrInfiniteOptions
->({
-  hookName,
-  resourceType,
-  fetcher,
-  options
-}: BillingHookConfig<TResource, TParams>) {
+>({ hookName, resourceType, fetcher, options }: BillingHookConfig<TResource, TParams>) {
   return function useBillingHook<T extends BillingHookParams>(
     params?: Accessor<T>
-  ): PaginatedResources<
-    TResource,
-    T extends { infinite: true } ? true : false
-  > {
+  ): PaginatedResources<TResource, T extends { infinite: true } ? true : false> {
     useAssertWrappedByClerkProvider(hookName);
 
     const clerk = useIsomorphicClerkContext();
@@ -110,9 +96,7 @@ export function createBillingPaginatedHook<
         ({
           initialPage: safeValues().initialPage,
           pageSize: safeValues().pageSize,
-          ...(authenticated && payer() === 'organization'
-            ? { orgId: organization()?.id }
-            : {})
+          ...(authenticated && payer() === 'organization' ? { orgId: organization()?.id } : {})
         }) as unknown as TParams
     );
 
@@ -140,16 +124,11 @@ export function createBillingPaginatedHook<
               userId: user()?.id,
               // `null` with no active organization, so the organization's
               // list is never the user's cache entry.
-              ...(payer() === 'organization'
-                ? { orgId: organization()?.id ?? null }
-                : {})
+              ...(payer() === 'organization' ? { orgId: organization()?.id ?? null } : {})
             }
           : { for: payer() },
         untracked: { args: hookParams() }
       })
-    })) as PaginatedResources<
-      TResource,
-      T extends { infinite: true } ? true : false
-    >;
+    })) as PaginatedResources<TResource, T extends { infinite: true } ? true : false>;
   };
 }

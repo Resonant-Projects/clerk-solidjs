@@ -23,8 +23,6 @@ describe("./start/server's browser stub", () => {
 
   it('keeps the reverification helpers, which run anywhere', () => {
     expect(stub.reverificationError).toBe(server.reverificationError);
-    expect(stub.reverificationErrorResponse).toBe(
-      server.reverificationErrorResponse
-    );
+    expect(stub.reverificationErrorResponse).toBe(server.reverificationErrorResponse);
   });
 });

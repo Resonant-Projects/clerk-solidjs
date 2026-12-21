@@ -3,9 +3,7 @@ import { TEST_PUBLISHABLE_KEY } from '../../../__tests__/helpers/fake-clerk-js';
 import type { ClerkState } from '../types';
 
 /** The init state clerkMiddleware stores for a signed-in request. */
-export const signedInInitState = (
-  overrides: Partial<ClerkState['__internal_clerk_state']> = {}
-) =>
+export const signedInInitState = (overrides: Partial<ClerkState['__internal_clerk_state']> = {}) =>
   ({
     __internal_clerk_state: {
       __clerk_ssr_state: {

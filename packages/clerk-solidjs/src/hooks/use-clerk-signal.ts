@@ -60,27 +60,21 @@ type SignalValues = {
  * defaults and whose methods wait for clerk-js. Once loaded, it follows
  * clerk-js's signal through `__internal_effect` until the owner is disposed.
  */
-const useClerkSignal = <K extends keyof SignalValues>(
-  name: K
-): SignalValues[K] => {
+const useClerkSignal = <K extends keyof SignalValues>(name: K): SignalValues[K] => {
   useAssertWrappedByClerkProvider(hookNames[name]);
 
   const clerk = useIsomorphicClerkContext();
   const { loaded } = useClerkLoadState();
 
-  recordTelemetryOnce(clerk, () =>
-    eventMethodCalled(hookNames[name], { apiVersion: '2025-11' })
-  );
+  recordTelemetryOnce(clerk, () => eventMethodCalled(hookNames[name], { apiVersion: '2025-11' }));
 
   // `clerk()` also tracks Clerk's status; the bridge follows `loaded` only.
   const instance = untrack(clerk);
-  const read = () =>
-    instance.__internal_state[signalKeys[name]]() as SignalValues[K];
+  const read = () => instance.__internal_state[signalKeys[name]]() as SignalValues[K];
 
-  const [value, setValue] = createSignal<SignalValues[keyof SignalValues]>(
-    read(),
-    { equals: false }
-  );
+  const [value, setValue] = createSignal<SignalValues[keyof SignalValues]>(read(), {
+    equals: false
+  });
 
   createEffect(loaded, (isLoaded) => {
     // Swap the stand-in for clerk-js's value once it has loaded.
@@ -101,12 +95,7 @@ const useClerkSignal = <K extends keyof SignalValues>(
     const current = value() as Record<K, object | null>;
     return (
       current[name] ??
-      (
-        (standIn ??= new StateProxy(instance))[signalKeys[name]]() as Record<
-          K,
-          object
-        >
-      )[name]
+      ((standIn ??= new StateProxy(instance))[signalKeys[name]]() as Record<K, object>)[name]
     );
   };
 
@@ -165,5 +154,4 @@ export const useSignUp = (): SignUpSignalValue => useClerkSignal('signUp');
  * The waitlist hook: `{ waitlist, errors, fetchStatus }`, from clerk-js's
  * signals. Join with `waitlist.join({ emailAddress })`.
  */
-export const useWaitlist = (): WaitlistSignalValue =>
-  useClerkSignal('waitlist');
+export const useWaitlist = (): WaitlistSignalValue => useClerkSignal('waitlist');

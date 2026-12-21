@@ -2,11 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ClerkProvider, Show, SignInButton, UserButton, useSignIn } from '..';
 import * as legacy from '../legacy';
 import { cleanup, render, screen } from './helpers/dom';
-import {
-  createFakeClerkJS,
-  createFakeState,
-  TEST_PUBLISHABLE_KEY
-} from './helpers/fake-clerk-js';
+import { createFakeClerkJS, createFakeState, TEST_PUBLISHABLE_KEY } from './helpers/fake-clerk-js';
 
 // The 4.0 snippets in MIGRATION.md, so they keep type-checking.
 
@@ -29,10 +25,7 @@ const SignInForm = (props: {
   };
 
   return (
-    <button
-      disabled={state.fetchStatus === 'fetching'}
-      onClick={() => void submit()}
-    >
+    <button disabled={state.fetchStatus === 'fetching'} onClick={() => void submit()}>
       {errors.fields.identifier?.message ?? 'Sign in'}
     </button>
   );
@@ -77,15 +70,8 @@ describe('MIGRATION.md', () => {
     const { clerkJS } = createFakeClerkJS();
     Object.assign(clerkJS, { __internal_state: createFakeState().state });
     render(() => (
-      <ClerkProvider
-        publishableKey={TEST_PUBLISHABLE_KEY}
-        Clerk={clerkJS as any}
-      >
-        <SignInForm
-          identifier="a@example.com"
-          password="x"
-          navigate={() => {}}
-        />
+      <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={clerkJS as any}>
+        <SignInForm identifier="a@example.com" password="x" navigate={() => {}} />
         <ControlComponents />
       </ClerkProvider>
     ));

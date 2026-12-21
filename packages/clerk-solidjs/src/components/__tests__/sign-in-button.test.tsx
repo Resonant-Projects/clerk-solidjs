@@ -1,13 +1,5 @@
 import userEvent from '@testing-library/user-event';
-import {
-  afterAll,
-  beforeAll,
-  beforeEach,
-  describe,
-  expect,
-  it,
-  vi
-} from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen } from '../../__tests__/helpers/dom';
 import { SignInButton } from '../sign-in-button';
 

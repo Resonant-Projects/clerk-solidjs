@@ -42,9 +42,7 @@ export type UseOAuthConsentReturn = {
  * const consent = useOAuthConsent(() => ({ oauthClientId: clientId(), scope: 'openid' }));
  * <Show when={consent.data()}>{(info) => <h1>{info().oauthApplicationName}</h1>}</Show>
  */
-export function useOAuthConsent(
-  params: Accessor<UseOAuthConsentParams>
-): UseOAuthConsentReturn {
+export function useOAuthConsent(params: Accessor<UseOAuthConsentParams>): UseOAuthConsentReturn {
   useAssertWrappedByClerkProvider('useOAuthConsent');
 
   const clerk = useIsomorphicClerkContext();
@@ -63,10 +61,7 @@ export function useOAuthConsent(
   });
 
   const enabled = () =>
-    !!user() &&
-    request().oauthClientId.length > 0 &&
-    (params().enabled ?? true) &&
-    loaded();
+    !!user() && request().oauthClientId.length > 0 && (params().enabled ?? true) && loaded();
 
   const query = createClerkQuery(() => {
     const isEnabled = enabled();
@@ -80,16 +75,12 @@ export function useOAuthConsent(
     return {
       queryKey,
       // The args this key was built from.
-      queryFn: ({ queryKey }) =>
-        clerk().oauthApplication!.getConsentInfo(queryKey[3].args),
+      queryFn: ({ queryKey }) => clerk().oauthApplication!.getConsentInfo(queryKey[3].args),
       enabled: isEnabled,
       // Only the same user's previous info, and only while it is cached.
       placeholderData:
         (params().keepPreviousData ?? true) && isEnabled
-          ? keepPreviousDataOf<OAuthConsentInfo>(
-              getClerkQueryClient(),
-              queryKey
-            )
+          ? keepPreviousDataOf<OAuthConsentInfo>(getClerkQueryClient(), queryKey)
           : undefined
     };
   });

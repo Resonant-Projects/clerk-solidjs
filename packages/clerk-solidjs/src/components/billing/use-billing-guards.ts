@@ -10,10 +10,7 @@ import { useAuth } from '../../hooks/use-auth';
  *
  * @internal
  */
-export const useBillingGuards = (
-  component: string,
-  payer: () => ForPayerType | undefined
-) => {
+export const useBillingGuards = (component: string, payer: () => ForPayerType | undefined) => {
   const auth = useAuth();
   return createMemo(() => {
     if (auth.userId() === null) {

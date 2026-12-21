@@ -30,9 +30,7 @@ const createClerkJS = () => {
       clerkJS.loaded = true;
     }),
     addListener: vi.fn(),
-    handleRedirectCallback: vi.fn<(...args: unknown[]) => Promise<unknown>>(
-      async () => undefined
-    ),
+    handleRedirectCallback: vi.fn<(...args: unknown[]) => Promise<unknown>>(async () => undefined),
     handleGoogleOneTapCallback: vi.fn<(...args: unknown[]) => Promise<unknown>>(
       async () => undefined
     )
@@ -90,9 +88,7 @@ describe('IsomorphicClerk handleRedirectCallback', () => {
     const error = new Error('callback failed');
     clerkJS.handleRedirectCallback.mockRejectedValueOnce(error);
 
-    await expect(isomorphicClerk.handleRedirectCallback(params)).rejects.toBe(
-      error
-    );
+    await expect(isomorphicClerk.handleRedirectCallback(params)).rejects.toBe(error);
   });
 
   it('passes customNavigate to clerk-js', async () => {
@@ -101,10 +97,7 @@ describe('IsomorphicClerk handleRedirectCallback', () => {
 
     await isomorphicClerk.handleRedirectCallback(params, customNavigate);
 
-    expect(clerkJS.handleRedirectCallback).toHaveBeenCalledExactlyOnceWith(
-      params,
-      customNavigate
-    );
+    expect(clerkJS.handleRedirectCallback).toHaveBeenCalledExactlyOnceWith(params, customNavigate);
   });
 
   it('shares one clerk-js call between concurrent calls', async () => {
@@ -125,9 +118,7 @@ describe('IsomorphicClerk handleRedirectCallback', () => {
     const { clerkJS, isomorphicClerk } = await loadedClerk();
     clerkJS.handleRedirectCallback.mockRejectedValueOnce(new Error('first'));
 
-    await expect(
-      isomorphicClerk.handleRedirectCallback(params)
-    ).rejects.toThrow('first');
+    await expect(isomorphicClerk.handleRedirectCallback(params)).rejects.toThrow('first');
     await isomorphicClerk.handleRedirectCallback(params);
 
     expect(clerkJS.handleRedirectCallback).toHaveBeenCalledTimes(2);
@@ -144,10 +135,7 @@ describe('IsomorphicClerk handleRedirectCallback', () => {
     expect(clerkJS.handleRedirectCallback).not.toHaveBeenCalled();
     await load();
     await expect(call).resolves.toBe('done');
-    expect(clerkJS.handleRedirectCallback).toHaveBeenCalledExactlyOnceWith(
-      params,
-      customNavigate
-    );
+    expect(clerkJS.handleRedirectCallback).toHaveBeenCalledExactlyOnceWith(params, customNavigate);
   });
 });
 
@@ -169,20 +157,14 @@ describe('IsomorphicClerk handleGoogleOneTapCallback', () => {
     const error = new Error('one tap failed');
     clerkJS.handleGoogleOneTapCallback.mockRejectedValueOnce(error);
 
-    await expect(
-      isomorphicClerk.handleGoogleOneTapCallback(signIn, params)
-    ).rejects.toBe(error);
+    await expect(isomorphicClerk.handleGoogleOneTapCallback(signIn, params)).rejects.toBe(error);
   });
 
   it('passes customNavigate to clerk-js', async () => {
     const { clerkJS, isomorphicClerk } = await loadedClerk();
     const customNavigate = vi.fn(async () => {});
 
-    await isomorphicClerk.handleGoogleOneTapCallback(
-      signIn,
-      params,
-      customNavigate
-    );
+    await isomorphicClerk.handleGoogleOneTapCallback(signIn, params, customNavigate);
 
     expect(clerkJS.handleGoogleOneTapCallback).toHaveBeenCalledExactlyOnceWith(
       signIn,

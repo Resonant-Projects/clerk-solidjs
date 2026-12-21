@@ -1,6 +1,5 @@
 import type { ClerkClient, ClerkOptions } from '@clerk/backend';
 import { createClerkClient } from '@clerk/backend';
-
 import { commonEnvs } from './constants';
 
 /**

@@ -1,9 +1,6 @@
 import { inBrowser } from '@clerk/shared/browser';
 import { clerkEvents, createClerkEventBus } from '@clerk/shared/clerkEventBus';
-import {
-  ALLOWED_PROTOCOLS,
-  windowNavigate
-} from '@clerk/shared/internal/clerk-js/windowNavigate';
+import { ALLOWED_PROTOCOLS, windowNavigate } from '@clerk/shared/internal/clerk-js/windowNavigate';
 import {
   loadClerkJSScript,
   loadClerkUIScript,
@@ -19,7 +16,6 @@ import type {
   SDKMetadata
 } from '@clerk/shared/types';
 import { handleValueOrFn } from '@clerk/shared/utils';
-
 import { errorThrower } from '../errors/error-thrower';
 import { unsupportedNonBrowserDomainOrProxyUrlFunction } from '../errors/messages';
 import { installGlobalPolyfill } from '../polyfills';
@@ -32,7 +28,6 @@ import type {
   IsomorphicClerkOptions
 } from '../types';
 import { isConstructor } from '../utils';
-
 import { IsomorphicClerkQueue } from './queue';
 
 /**
@@ -113,9 +108,7 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
    * An option clerk-js was loaded with. Before it loads, and on the server,
    * the option this instance was created with.
    */
-  public __internal_getOption<K extends keyof ClerkOptions>(
-    key: K
-  ): ClerkOptions[K] | undefined {
+  public __internal_getOption<K extends keyof ClerkOptions>(key: K): ClerkOptions[K] | undefined {
     return this.clerkjs?.__internal_getOption
       ? this.clerkjs.__internal_getOption(key)
       : (this.options as ClerkOptions)[key];
@@ -125,10 +118,7 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
    * Navigates the window. An older clerk-js lacks this, so navigate here
    * with the same protocol allowlist rather than do nothing.
    */
-  public __internal_windowNavigate: Clerk['__internal_windowNavigate'] = (
-    to,
-    opts
-  ) => {
+  public __internal_windowNavigate: Clerk['__internal_windowNavigate'] = (to, opts) => {
     const clerkjs = this.clerkjs;
     if (typeof clerkjs?.__internal_windowNavigate === 'function') {
       clerkjs.__internal_windowNavigate(to, opts);
@@ -139,10 +129,7 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
     }
     const allowedProtocols = opts?.useStaticAllowlistOnly
       ? ALLOWED_PROTOCOLS
-      : [
-          ...ALLOWED_PROTOCOLS,
-          ...(this.options.allowedRedirectProtocols ?? [])
-        ];
+      : [...ALLOWED_PROTOCOLS, ...(this.options.allowedRedirectProtocols ?? [])];
     windowNavigate(to, { allowedProtocols });
   };
 
@@ -172,10 +159,7 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
     this.#sdkMetadata = options?.sdkMetadata ?? SDK_METADATA;
 
     this.#eventBus.emit(clerkEvents.Status, 'loading');
-    this.#eventBus.prioritizedOn(
-      clerkEvents.Status,
-      (status) => (this.#status = status)
-    );
+    this.#eventBus.prioritizedOn(clerkEvents.Status, (status) => (this.#status = status));
   }
 
   /**
@@ -203,9 +187,7 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
 
   /** The Clerk instance the app passed, or a new one from its constructor. */
   #instantiate(clerk: NonNullable<ClerkProp>) {
-    return isConstructor<
-      BrowserClerkConstructor | HeadlessBrowserClerkConstructor
-    >(clerk)
+    return isConstructor<BrowserClerkConstructor | HeadlessBrowserClerkConstructor>(clerk)
       ? new clerk(this.#publishableKey, {
           proxyUrl: this.proxyUrl,
           domain: this.domain
@@ -255,20 +237,14 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
   }
 
   get isStandardBrowser() {
-    return (
-      this.clerkjs?.isStandardBrowser || this.options.standardBrowser || false
-    );
+    return this.clerkjs?.isStandardBrowser || this.options.standardBrowser || false;
   }
 
   get isSatellite() {
     // This getter can run in environments where window is not available.
     // There it is false, and a function value throws.
     if (typeof window !== 'undefined' && window.location) {
-      return handleValueOrFn(
-        this.options.isSatellite,
-        new URL(window.location.href),
-        false
-      );
+      return handleValueOrFn(this.options.isSatellite, new URL(window.location.href), false);
     }
     if (typeof this.options.isSatellite === 'function') {
       return errorThrower.throw(unsupportedNonBrowserDomainOrProxyUrlFunction);
@@ -287,9 +263,7 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
     });
   }
 
-  async loadClerkJS(): Promise<
-    HeadlessBrowserClerk | BrowserClerk | undefined
-  > {
+  async loadClerkJS(): Promise<HeadlessBrowserClerk | BrowserClerk | undefined> {
     if (this.mode !== 'browser' || this.#loaded) {
       return;
     }
@@ -310,11 +284,8 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
         // Clerk Core 3 ships the prebuilt components separately from clerk-js.
         // Load them when the app uses the CDN build, or when it bundles ClerkUI itself.
         const shouldLoadUi =
-          (this.options.standardBrowser !== false && !this.Clerk) ||
-          !!this.options.ui?.ClerkUI;
-        const ClerkUI = shouldLoadUi
-          ? await this.#getClerkUIEntryChunk()
-          : undefined;
+          (this.options.standardBrowser !== false && !this.Clerk) || !!this.options.ui?.ClerkUI;
+        const ClerkUI = shouldLoadUi ? await this.#getClerkUIEntryChunk() : undefined;
         await clerk.load({
           ...this.options,
           sdkMetadata: this.#sdkMetadata,
@@ -354,9 +325,7 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
     }
 
     if (!globalThis.Clerk) {
-      throw new Error(
-        'Failed to download latest ClerkJS. Contact support@clerk.com.'
-      );
+      throw new Error('Failed to download latest ClerkJS. Contact support@clerk.com.');
     }
 
     return globalThis.Clerk;
@@ -389,9 +358,7 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
     });
 
     if (!globalThis.__internal_ClerkUICtor) {
-      throw new Error(
-        'Failed to download latest Clerk UI. Contact support@clerk.com.'
-      );
+      throw new Error('Failed to download latest Clerk UI. Contact support@clerk.com.');
     }
 
     return globalThis.__internal_ClerkUICtor;
@@ -430,9 +397,7 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
     this.loadedListeners = [];
   };
 
-  private hydrateClerkJS = (
-    clerkjs: BrowserClerk | HeadlessBrowserClerk | undefined
-  ) => {
+  private hydrateClerkJS = (clerkjs: BrowserClerk | HeadlessBrowserClerk | undefined) => {
     if (!clerkjs) {
       throw new Error('Failed to hydrate latest Clerk JS');
     }
@@ -451,8 +416,7 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
       // a listener removing itself does not make this skip the next one, and
       // skip any listener an earlier notification has removed (a disposed
       // <ClerkLoading>, say), so it is not subscribed again.
-      const live =
-        this.#eventBus.internal.retrieveListeners(clerkEvents.Status) ?? [];
+      const live = this.#eventBus.internal.retrieveListeners(clerkEvents.Status) ?? [];
       [...live].forEach((listener) => {
         if (!live.includes(listener)) return;
         clerkjs.on(clerkEvents.Status, listener, { notify: true });

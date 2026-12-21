@@ -45,10 +45,7 @@ it("useSignIn() reads clientTrustState as undefined before Clerk loads, then fol
     return <p data-testid="trust">{signIn.clientTrustState ?? 'undefined'}</p>;
   };
   render(() => (
-    <ClerkProvider
-      publishableKey={TEST_PUBLISHABLE_KEY}
-      Clerk={fake.clerkJS as any}
-    >
+    <ClerkProvider publishableKey={TEST_PUBLISHABLE_KEY} Clerk={fake.clerkJS as any}>
       <Form />
     </ClerkProvider>
   ));

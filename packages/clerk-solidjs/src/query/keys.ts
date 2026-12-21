@@ -20,21 +20,11 @@ export const STABLE_KEYS = {
   STATEMENTS_KEY: 'billing-statements'
 } as const;
 
-export type ResourceCacheStableKey =
-  (typeof STABLE_KEYS)[keyof typeof STABLE_KEYS];
+export type ResourceCacheStableKey = (typeof STABLE_KEYS)[keyof typeof STABLE_KEYS];
 
 export type CacheKeys<Args> = {
-  queryKey: readonly [
-    ResourceCacheStableKey,
-    boolean,
-    Record<string, unknown>,
-    { args: Args }
-  ];
-  invalidationKey: readonly [
-    ResourceCacheStableKey,
-    boolean,
-    Record<string, unknown>
-  ];
+  queryKey: readonly [ResourceCacheStableKey, boolean, Record<string, unknown>, { args: Args }];
+  invalidationKey: readonly [ResourceCacheStableKey, boolean, Record<string, unknown>];
   stableKey: ResourceCacheStableKey;
   authenticated: boolean;
 };
@@ -46,22 +36,12 @@ export function createCacheKeys<Args>(params: {
   untracked: { args: Args };
 }): CacheKeys<Args> {
   return {
-    queryKey: [
-      params.stablePrefix,
-      params.authenticated,
-      params.tracked,
-      params.untracked
-    ],
-    invalidationKey: [
-      params.stablePrefix,
-      params.authenticated,
-      params.tracked
-    ],
+    queryKey: [params.stablePrefix, params.authenticated, params.tracked, params.untracked],
+    invalidationKey: [params.stablePrefix, params.authenticated, params.tracked],
     stableKey: params.stablePrefix,
     authenticated: params.authenticated
   };
 }
 
 /** Infinite queries live under the same prefix with an `-inf` suffix. */
-export const withInfiniteKey = <T extends string>(key: T) =>
-  [key, `${key}-inf`] as const;
+export const withInfiniteKey = <T extends string>(key: T) => [key, `${key}-inf`] as const;

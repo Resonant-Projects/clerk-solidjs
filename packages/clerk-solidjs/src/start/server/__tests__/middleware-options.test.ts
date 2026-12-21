@@ -41,10 +41,7 @@ const signedOutAuth = () => ({
   debug: () => ({ secretKey: 'sk_test' })
 });
 
-const requestState = (
-  headers = new Headers(),
-  overrides: Record<string, unknown> = {}
-) => ({
+const requestState = (headers = new Headers(), overrides: Record<string, unknown> = {}) => ({
   status: 'signed-out',
   headers,
   isSignedIn: false,
@@ -110,10 +107,7 @@ describe('frontendApiProxy', () => {
     const response = await clerkMiddleware({
       ...options,
       frontendApiProxy: { enabled: true, path: '/clerk-fapi' }
-    })(
-      fetchEvent('http://localhost:3000/clerk-fapi/v1/environment'),
-      async () => new Response()
-    );
+    })(fetchEvent('http://localhost:3000/clerk-fapi/v1/environment'), async () => new Response());
 
     expect(await (response as Response).text()).toBe('ok');
     expect(backend.proxy.mock.calls[0][1].proxyPath).toBe('/clerk-fapi');
@@ -128,18 +122,13 @@ describe('frontendApiProxy', () => {
     expect(backend.authenticateRequest.mock.calls[0][1].proxyUrl).toBe(
       'http://localhost:3000/__clerk'
     );
-    expect(backend.clientOptions.at(-1)?.proxyUrl).toBe(
-      'http://localhost:3000/__clerk'
-    );
+    expect(backend.clientOptions.at(-1)?.proxyUrl).toBe('http://localhost:3000/__clerk');
 
     await clerkMiddleware({
       ...options,
       proxyUrl: 'https://proxy.example.com/clerk',
       frontendApiProxy: { enabled: true }
-    })(
-      fetchEvent('http://localhost:3000/dashboard'),
-      async () => new Response()
-    );
+    })(fetchEvent('http://localhost:3000/dashboard'), async () => new Response());
     expect(backend.authenticateRequest.mock.calls[1][1].proxyUrl).toBe(
       'https://proxy.example.com/clerk'
     );
@@ -225,13 +214,8 @@ describe('contentSecurityPolicy', () => {
       contentSecurityPolicy: {}
     })(crossOrigin, async () => new Response());
     expect(
-      directive(
-        crossOriginResponse.headers.get('content-security-policy'),
-        'connect-src'
-      )
-    ).toEqual(
-      expect.arrayContaining(['clerk.example.com', 'https://proxy.example.com'])
-    );
+      directive(crossOriginResponse.headers.get('content-security-policy'), 'connect-src')
+    ).toEqual(expect.arrayContaining(['clerk.example.com', 'https://proxy.example.com']));
 
     const sameOrigin = fetchEvent();
     const response = await clerkMiddleware({
@@ -239,9 +223,9 @@ describe('contentSecurityPolicy', () => {
       frontendApiProxy: { enabled: true },
       contentSecurityPolicy: {}
     })(sameOrigin, async () => new Response());
-    expect(
-      directive(response.headers.get('content-security-policy'), 'connect-src')
-    ).toContain('http://localhost:3000');
+    expect(directive(response.headers.get('content-security-policy'), 'connect-src')).toContain(
+      'http://localhost:3000'
+    );
   });
 
   it('puts a new nonce in locals and the policy in strict mode', async () => {
@@ -260,13 +244,8 @@ describe('contentSecurityPolicy', () => {
     expect(nonce).toMatch(/^[A-Za-z0-9+/]{22}==$/);
     expect(second.locals.clerkNonce).not.toBe(nonce);
     expect(first.nonce).toBe(nonce);
-    const scripts = directive(
-      response.headers.get('content-security-policy'),
-      'script-src'
-    );
-    expect(scripts).toEqual(
-      expect.arrayContaining(["'strict-dynamic'", `'nonce-${nonce}'`])
-    );
+    const scripts = directive(response.headers.get('content-security-policy'), 'script-src');
+    expect(scripts).toEqual(expect.arrayContaining(["'strict-dynamic'", `'nonce-${nonce}'`]));
     expect(scripts).not.toContain('https:');
     expect(scripts).not.toContain('http:');
   });
@@ -311,12 +290,8 @@ describe('contentSecurityPolicy', () => {
 
     const headers = response.headers as Headers;
     expect(headers.get('content-security-policy')).toBeNull();
-    expect(headers.get('content-security-policy-report-only')).toContain(
-      'report-to csp-endpoint'
-    );
-    expect(headers.get('reporting-endpoints')).toBe(
-      'csp-endpoint="https://example.com/csp"'
-    );
+    expect(headers.get('content-security-policy-report-only')).toContain('report-to csp-endpoint');
+    expect(headers.get('reporting-endpoints')).toBe('csp-endpoint="https://example.com/csp"');
   });
 
   it('quotes the keywords of every directive, including those only one directive takes', async () => {
@@ -343,9 +318,7 @@ describe('contentSecurityPolicy', () => {
     expect(directive(policy, 'script-src')).toEqual(
       expect.arrayContaining(["'wasm-unsafe-eval'", "'report-sample'"])
     );
-    expect(directive(policy, 'require-trusted-types-for')).toEqual([
-      "'script'"
-    ]);
+    expect(directive(policy, 'require-trusted-types-for')).toEqual(["'script'"]);
     expect(directive(policy, 'trusted-types')).toEqual([
       'appPolicy',
       'report-sample',
@@ -383,9 +356,7 @@ describe('contentSecurityPolicy', () => {
 
     const policy = response.headers.get('content-security-policy');
     const scriptSrc = directive(policy, 'script-src');
-    expect(scriptSrc).toEqual(
-      expect.arrayContaining(keywords.map((keyword) => `'${keyword}'`))
-    );
+    expect(scriptSrc).toEqual(expect.arrayContaining(keywords.map((keyword) => `'${keyword}'`)));
     for (const keyword of keywords) expect(scriptSrc).not.toContain(keyword);
   });
 
@@ -397,11 +368,7 @@ describe('contentSecurityPolicy', () => {
       ...options,
       contentSecurityPolicy: {
         directives: {
-          'script-src': [
-            'WASM-UNSAFE-EVAL',
-            "'Unsafe-Hashes'",
-            "'sha256-AbC='"
-          ],
+          'script-src': ['WASM-UNSAFE-EVAL', "'Unsafe-Hashes'", "'sha256-AbC='"],
           'object-src': ['NONE'],
           'require-trusted-types-for': ['SCRIPT'],
           // Policy names are case-sensitive.
@@ -412,21 +379,12 @@ describe('contentSecurityPolicy', () => {
 
     const policy = response.headers.get('content-security-policy');
     expect(directive(policy, 'script-src')).toEqual(
-      expect.arrayContaining([
-        "'wasm-unsafe-eval'",
-        "'unsafe-hashes'",
-        "'sha256-AbC='"
-      ])
+      expect.arrayContaining(["'wasm-unsafe-eval'", "'unsafe-hashes'", "'sha256-AbC='"])
     );
     expect(directive(policy, 'script-src')).not.toContain('WASM-UNSAFE-EVAL');
     expect(directive(policy, 'object-src')).toEqual(["'none'"]);
-    expect(directive(policy, 'require-trusted-types-for')).toEqual([
-      "'script'"
-    ]);
-    expect(directive(policy, 'trusted-types')).toEqual([
-      'NONE',
-      'Allow-Duplicates'
-    ]);
+    expect(directive(policy, 'require-trusted-types-for')).toEqual(["'script'"]);
+    expect(directive(policy, 'trusted-types')).toEqual(['NONE', 'Allow-Duplicates']);
   });
 
   it("has one report-to directive, Clerk's group, with reportTo and a report-to directive", async () => {

@@ -1,8 +1,4 @@
-import type {
-  CustomMenuItem,
-  CustomPage,
-  LoadedClerk
-} from '@clerk/shared/types';
+import type { CustomMenuItem, CustomPage, LoadedClerk } from '@clerk/shared/types';
 import type { JSX } from '@solidjs/web';
 import { createContext, createSignal, flush, For, useContext } from 'solid-js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -31,9 +27,7 @@ type FakeClerk = ReturnType<typeof createFakeClerk>;
 const renderWithClerk = (clerk: FakeClerk, ui: () => JSX.Element) =>
   render(() => (
     <ClerkInstanceContextProvider clerk={() => clerk as any}>
-      <ClerkLoadStateContext
-        value={{ status: () => 'ready', loaded: () => true }}
-      >
+      <ClerkLoadStateContext value={{ status: () => 'ready', loaded: () => true }}>
         {ui()}
       </ClerkLoadStateContext>
     </ClerkInstanceContextProvider>
@@ -48,9 +42,7 @@ const latestProps = (clerk: FakeClerk, mount: keyof FakeClerk) => {
   return (clerk[mount] as any).mock.calls[0][1];
 };
 
-const Icon = (props: { name: string }) => (
-  <svg data-testid={`icon-${props.name}`} />
-);
+const Icon = (props: { name: string }) => <svg data-testid={`icon-${props.name}`} />;
 
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -64,34 +56,16 @@ describe('<UserButton.MenuItems />', () => {
     renderWithClerk(clerk, () => (
       <UserButton>
         <UserButton.MenuItems>
-          <UserButton.Action
-            label="Help"
-            labelIcon={<Icon name="help" />}
-            onClick={onClick}
-          />
-          <UserButton.Action
-            label="Profile"
-            labelIcon={<Icon name="profile" />}
-            open="profile"
-          />
-          <UserButton.Link
-            label="Docs"
-            labelIcon={<Icon name="docs" />}
-            href="/docs"
-          />
+          <UserButton.Action label="Help" labelIcon={<Icon name="help" />} onClick={onClick} />
+          <UserButton.Action label="Profile" labelIcon={<Icon name="profile" />} open="profile" />
+          <UserButton.Link label="Docs" labelIcon={<Icon name="docs" />} href="/docs" />
           <UserButton.Action label="signOut" />
         </UserButton.MenuItems>
       </UserButton>
     ));
 
-    const items = latestProps(clerk, 'mountUserButton')
-      .customMenuItems as CustomMenuItem[];
-    expect(items.map((item) => item.label)).toEqual([
-      'Help',
-      'Profile',
-      'Docs',
-      'signOut'
-    ]);
+    const items = latestProps(clerk, 'mountUserButton').customMenuItems as CustomMenuItem[];
+    expect(items.map((item) => item.label)).toEqual(['Help', 'Profile', 'Docs', 'signOut']);
     expect(items[0]!.onClick).toBe(onClick);
     expect(items[1]!.open).toBe('/profile');
     expect(items[2]!.href).toBe('/docs');
@@ -102,34 +76,25 @@ describe('<UserButton.MenuItems />', () => {
   it('renders an icon into the node Clerk provides, with app context', () => {
     const clerk = createFakeClerk();
     const Theme = createContext('none');
-    const ThemedIcon = () => (
-      <span data-testid="themed-icon">{useContext(Theme)}</span>
-    );
+    const ThemedIcon = () => <span data-testid="themed-icon">{useContext(Theme)}</span>;
 
     renderWithClerk(clerk, () => (
       <Theme value="dark">
         <UserButton>
           <UserButton.MenuItems>
-            <UserButton.Action
-              label="Help"
-              labelIcon={<ThemedIcon />}
-              onClick={() => {}}
-            />
+            <UserButton.Action label="Help" labelIcon={<ThemedIcon />} onClick={() => {}} />
           </UserButton.MenuItems>
         </UserButton>
       </Theme>
     ));
 
-    const [item] = latestProps(clerk, 'mountUserButton')
-      .customMenuItems as CustomMenuItem[];
+    const [item] = latestProps(clerk, 'mountUserButton').customMenuItems as CustomMenuItem[];
     const node = document.createElement('div');
     document.body.appendChild(node);
 
     item!.mountIcon!(node);
     flush();
-    expect(node.querySelector('[data-testid="themed-icon"]')?.textContent).toBe(
-      'dark'
-    );
+    expect(node.querySelector('[data-testid="themed-icon"]')?.textContent).toBe('dark');
 
     item!.unmountIcon!(node);
     flush();
@@ -144,21 +109,15 @@ describe('<UserButton.MenuItems />', () => {
     renderWithClerk(clerk, () => (
       <UserButton>
         <UserButton.MenuItems>
-          <UserButton.Action
-            label={label()}
-            labelIcon={<Icon name="help" />}
-            onClick={() => {}}
-          />
+          <UserButton.Action label={label()} labelIcon={<Icon name="help" />} onClick={() => {}} />
         </UserButton.MenuItems>
       </UserButton>
     ));
 
-    const before = latestProps(clerk, 'mountUserButton')
-      .customMenuItems as CustomMenuItem[];
+    const before = latestProps(clerk, 'mountUserButton').customMenuItems as CustomMenuItem[];
     setLabel('Support');
     flush();
-    const after = latestProps(clerk, 'mountUserButton')
-      .customMenuItems as CustomMenuItem[];
+    const after = latestProps(clerk, 'mountUserButton').customMenuItems as CustomMenuItem[];
 
     expect(after[0]!.label).toBe('Support');
     expect(before[0]!.label).toBe('Help');
@@ -175,16 +134,12 @@ describe('<UserButton.MenuItems />', () => {
       </UserButton>
     ));
 
-    expect(latestProps(clerk, 'mountUserButton')).not.toHaveProperty(
-      'children'
-    );
+    expect(latestProps(clerk, 'mountUserButton')).not.toHaveProperty('children');
   });
 
   it('logs in development when an action has no target', () => {
     vi.stubEnv('NODE_ENV', 'development');
-    const consoleError = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => {});
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     const clerk = createFakeClerk();
 
     renderWithClerk(clerk, () => (
@@ -198,23 +153,17 @@ describe('<UserButton.MenuItems />', () => {
     ));
 
     const messages = consoleError.mock.calls.map((call) => String(call[0]));
-    expect(
-      messages.some((m) =>
-        m.includes('either an onClick function or an open string')
-      )
-    ).toBe(true);
-    expect(
-      messages.some((m) => m.includes('can only accept <UserButton.Action />'))
-    ).toBe(true);
+    expect(messages.some((m) => m.includes('either an onClick function or an open string'))).toBe(
+      true
+    );
+    expect(messages.some((m) => m.includes('can only accept <UserButton.Action />'))).toBe(true);
     expect(latestProps(clerk, 'mountUserButton').customMenuItems).toEqual([]);
     consoleError.mockRestore();
   });
 
   it('logs in development when a menu item renders outside UserButton', () => {
     vi.stubEnv('NODE_ENV', 'development');
-    const consoleError = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => {});
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 
     const { container } = render(() => <UserButton.Action label="signOut" />);
 
@@ -240,22 +189,14 @@ describe('custom profile pages', () => {
           <p data-testid="page-body">Notification settings</p>
         </UserButton.UserProfilePage>
         <UserButton.UserProfilePage label="account" />
-        <UserButton.UserProfileLink
-          label="Home"
-          url="/"
-          labelIcon={<Icon name="home" />}
-        />
+        <UserButton.UserProfileLink label="Home" url="/" labelIcon={<Icon name="home" />} />
       </UserButton>
     ));
 
     const props = latestProps(clerk, 'mountUserButton');
     const pages = props.userProfileProps.customPages as CustomPage[];
     expect(props.userProfileProps.appearance).toEqual({});
-    expect(pages.map((page) => page.label)).toEqual([
-      'Notifications',
-      'account',
-      'Home'
-    ]);
+    expect(pages.map((page) => page.label)).toEqual(['Notifications', 'account', 'Home']);
     expect(pages[1]).toEqual({ label: 'account' });
     expect(pages[2]!.mount).toBeUndefined();
 
@@ -278,18 +219,13 @@ describe('custom profile pages', () => {
     renderWithClerk(clerk, () => (
       <UserProfile>
         <UserProfile.Page label="security" />
-        <UserProfile.Page
-          label="Household"
-          url="household"
-          labelIcon={<Icon name="users" />}
-        >
+        <UserProfile.Page label="Household" url="household" labelIcon={<Icon name="users" />}>
           <p>Household</p>
         </UserProfile.Page>
       </UserProfile>
     ));
 
-    const pages = latestProps(clerk, 'mountUserProfile')
-      .customPages as CustomPage[];
+    const pages = latestProps(clerk, 'mountUserProfile').customPages as CustomPage[];
     expect(pages.map((page) => page.label)).toEqual(['security', 'Household']);
   });
 
@@ -303,16 +239,13 @@ describe('custom profile pages', () => {
     ));
 
     expect(
-      latestProps(clerk, 'mountOrganizationSwitcher').organizationProfileProps
-        .customPages
+      latestProps(clerk, 'mountOrganizationSwitcher').organizationProfileProps.customPages
     ).toEqual([{ label: 'members' }]);
   });
 
   it('logs in development when a custom page misses props', () => {
     vi.stubEnv('NODE_ENV', 'development');
-    const consoleError = vi
-      .spyOn(console, 'error')
-      .mockImplementation(() => {});
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
     const clerk = createFakeClerk();
 
     renderWithClerk(clerk, () => (
@@ -349,8 +282,7 @@ describe('custom pages edge cases', () => {
       </UserProfile>
     ));
 
-    const pages = latestProps(clerk, 'mountUserProfile')
-      .customPages as CustomPage[];
+    const pages = latestProps(clerk, 'mountUserProfile').customPages as CustomPage[];
     expect(pages.map((page) => page.label)).toEqual(['Home', 'account']);
     expect(pages[1]).toEqual({ label: 'account' });
   });
@@ -388,11 +320,7 @@ describe('custom pages edge cases', () => {
     renderWithClerk(clerk, () => (
       <UserButton>
         <UserButton.MenuItems>
-          <UserButton.Action
-            label="Help"
-            labelIcon={icon()}
-            onClick={() => {}}
-          />
+          <UserButton.Action label="Help" labelIcon={icon()} onClick={() => {}} />
         </UserButton.MenuItems>
       </UserButton>
     ));
@@ -400,8 +328,7 @@ describe('custom pages edge cases', () => {
     expect(latestProps(clerk, 'mountUserButton').customMenuItems).toEqual([]);
     setIcon(<Icon name="help" />);
     flush();
-    const items = latestProps(clerk, 'mountUserButton')
-      .customMenuItems as CustomMenuItem[];
+    const items = latestProps(clerk, 'mountUserButton').customMenuItems as CustomMenuItem[];
     expect(items.map((item) => item.label)).toEqual(['Help']);
   });
 
@@ -416,25 +343,16 @@ describe('custom pages edge cases', () => {
 
     renderWithClerk(clerk, () => (
       <UserProfile>
-        <UserProfile.Page
-          label="First"
-          url="first"
-          labelIcon={<CountingIcon />}
-        >
+        <UserProfile.Page label="First" url="first" labelIcon={<CountingIcon />}>
           <p>First</p>
         </UserProfile.Page>
-        <UserProfile.Page
-          label={siblingLabel()}
-          url="second"
-          labelIcon={<Icon name="two" />}
-        >
+        <UserProfile.Page label={siblingLabel()} url="second" labelIcon={<Icon name="two" />}>
           <p>Second</p>
         </UserProfile.Page>
       </UserProfile>
     ));
 
-    const [first] = latestProps(clerk, 'mountUserProfile')
-      .customPages as CustomPage[];
+    const [first] = latestProps(clerk, 'mountUserProfile').customPages as CustomPage[];
     const node = document.createElement('div');
     document.body.appendChild(node);
     first!.mountIcon!(node as HTMLDivElement);
@@ -458,25 +376,16 @@ describe('custom pages edge cases', () => {
 
     renderWithClerk(clerk, () => (
       <UserProfile>
-        <UserProfile.Page
-          label="First"
-          url="first"
-          labelIcon={<Icon name="one" />}
-        >
+        <UserProfile.Page label="First" url="first" labelIcon={<Icon name="one" />}>
           <Body />
         </UserProfile.Page>
-        <UserProfile.Page
-          label={siblingLabel()}
-          url="second"
-          labelIcon={<Icon name="two" />}
-        >
+        <UserProfile.Page label={siblingLabel()} url="second" labelIcon={<Icon name="two" />}>
           <p>Second</p>
         </UserProfile.Page>
       </UserProfile>
     ));
 
-    const [first] = latestProps(clerk, 'mountUserProfile')
-      .customPages as CustomPage[];
+    const [first] = latestProps(clerk, 'mountUserProfile').customPages as CustomPage[];
     const node = document.createElement('div');
     document.body.appendChild(node);
     first!.mount!(node as HTMLDivElement);
@@ -485,8 +394,7 @@ describe('custom pages edge cases', () => {
 
     setSiblingLabel('Renamed');
     flush();
-    const pages = latestProps(clerk, 'mountUserProfile')
-      .customPages as CustomPage[];
+    const pages = latestProps(clerk, 'mountUserProfile').customPages as CustomPage[];
     expect(pages[1]!.label).toBe('Renamed');
     expect(pages[0]!.mount).toBe(first!.mount);
     expect(node.querySelector('[data-testid="first-body"]')).not.toBeNull();
@@ -500,18 +408,13 @@ describe('custom pages edge cases', () => {
 
     renderWithClerk(clerk, () => (
       <UserProfile>
-        <UserProfile.Page
-          label="Messages"
-          url="messages"
-          labelIcon={<Icon name="msg" />}
-        >
+        <UserProfile.Page label="Messages" url="messages" labelIcon={<Icon name="msg" />}>
           {message()}
         </UserProfile.Page>
       </UserProfile>
     ));
 
-    const [page] = latestProps(clerk, 'mountUserProfile')
-      .customPages as CustomPage[];
+    const [page] = latestProps(clerk, 'mountUserProfile').customPages as CustomPage[];
     const node = document.createElement('div');
     document.body.appendChild(node);
     page!.mount!(node as HTMLDivElement);
@@ -532,11 +435,7 @@ describe('custom pages edge cases', () => {
       <UserProfile>
         <For each={pages()}>
           {(page) => (
-            <UserProfile.Page
-              label="Notes"
-              url="notes"
-              labelIcon={<Icon name="notes" />}
-            >
+            <UserProfile.Page label="Notes" url="notes" labelIcon={<Icon name="notes" />}>
               <p>{page.body}</p>
             </UserProfile.Page>
           )}
@@ -544,8 +443,7 @@ describe('custom pages edge cases', () => {
       </UserProfile>
     ));
 
-    const [page] = latestProps(clerk, 'mountUserProfile')
-      .customPages as CustomPage[];
+    const [page] = latestProps(clerk, 'mountUserProfile').customPages as CustomPage[];
     const node = document.createElement('div');
     document.body.appendChild(node);
     page!.mount!(node as HTMLDivElement);

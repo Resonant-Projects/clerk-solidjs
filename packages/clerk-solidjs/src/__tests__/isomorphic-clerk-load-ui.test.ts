@@ -30,8 +30,7 @@ const createClerkJS = () => {
   return clerkJS;
 };
 
-const loadOptions = (clerkJS: ReturnType<typeof createClerkJS>) =>
-  clerkJS.load.mock.calls[0]?.[0];
+const loadOptions = (clerkJS: ReturnType<typeof createClerkJS>) => clerkJS.load.mock.calls[0]?.[0];
 
 const ClerkUICtor = vi.fn() as any;
 
@@ -90,9 +89,7 @@ describe('IsomorphicClerk Core 3 loading', () => {
   it('names this package in clerk-js loading errors', () => {
     new IsomorphicClerk({ publishableKey: 'pk_test_XXX' });
 
-    expect(scripts.setClerkJSLoadingErrorPackageName).toHaveBeenCalledWith(
-      PACKAGE_NAME
-    );
+    expect(scripts.setClerkJSLoadingErrorPackageName).toHaveBeenCalledWith(PACKAGE_NAME);
   });
 
   it('opens and mounts the Core 3 components called for before clerk-js loads', async () => {
@@ -140,24 +137,16 @@ describe('IsomorphicClerk Core 3 loading', () => {
     });
     expect(members.mountAPIKeys).toHaveBeenCalledTimes(1);
     expect(members.mountAPIKeys).toHaveBeenCalledWith(keys, { perPage: 5 });
-    expect(members.__internal_mountConfigureSSO).toHaveBeenCalledWith(
-      sso,
-      undefined
-    );
-    expect(members.__internal_mountConfigureDirectorySync).toHaveBeenCalledWith(
-      sync,
-      undefined
-    );
+    expect(members.__internal_mountConfigureSSO).toHaveBeenCalledWith(sso, undefined);
+    expect(members.__internal_mountConfigureDirectorySync).toHaveBeenCalledWith(sync, undefined);
     expect(members.__internal_mountOAuthConsent).toHaveBeenCalledWith(consent, {
       scope: 'openid'
     });
-    expect(
-      members.__internal_mountOAuthDeviceVerification
-    ).toHaveBeenCalledWith(device, undefined);
+    expect(members.__internal_mountOAuthDeviceVerification).toHaveBeenCalledWith(device, undefined);
     expect(members.openInviteMembers).toHaveBeenCalledWith({ appearance: {} });
-    expect(
-      members.__internal_openEnableOrganizationsPrompt
-    ).toHaveBeenCalledWith({ caller: 'OrganizationSwitcher' });
+    expect(members.__internal_openEnableOrganizationsPrompt).toHaveBeenCalledWith({
+      caller: 'OrganizationSwitcher'
+    });
   });
 
   it('opens the billing drawers called for before clerk-js loads, even without props', async () => {
@@ -308,9 +297,7 @@ describe('IsomorphicClerk Core 3 loading', () => {
 
     await loadedClerk(isomorphicClerk);
 
-    expect(isomorphicClerk.__internal_getOption('signInUrl')).toBe(
-      '/from-clerk-js'
-    );
+    expect(isomorphicClerk.__internal_getOption('signInUrl')).toBe('/from-clerk-js');
     expect(getOption).toHaveBeenCalledWith('signInUrl');
   });
 
@@ -370,10 +357,9 @@ describe('IsomorphicClerk Core 3 loading', () => {
     isomorphicClerk.__internal_windowNavigate('https://example.com', {
       useStaticAllowlistOnly: true
     });
-    expect(navigation.windowNavigate).toHaveBeenLastCalledWith(
-      'https://example.com',
-      { allowedProtocols: navigation.ALLOWED_PROTOCOLS }
-    );
+    expect(navigation.windowNavigate).toHaveBeenLastCalledWith('https://example.com', {
+      allowedProtocols: navigation.ALLOWED_PROTOCOLS
+    });
   });
 
   it("uses clerk-js's __internal_windowNavigate when it has one", async () => {
@@ -406,9 +392,7 @@ describe('IsomorphicClerk Core 3 loading', () => {
       publishableKey: 'pk_test_XXX',
       Clerk: Object.assign(clerkJS, members) as any
     });
-    const [choose, reset, mfa] = [0, 1, 2].map(() =>
-      document.createElement('div')
-    );
+    const [choose, reset, mfa] = [0, 1, 2].map(() => document.createElement('div'));
     isomorphicClerk.mountTaskChooseOrganization(choose, {
       redirectUrlComplete: '/a'
     });
@@ -454,11 +438,7 @@ describe('IsomorphicClerk Core 3 loading', () => {
       redirectUrl: '/next'
     });
     expect(members.setProtectAssertion).toHaveBeenCalledWith(assertion);
-    expect(members.__internal_handleResourceCallback).toHaveBeenCalledWith(
-      signIn,
-      {},
-      undefined
-    );
+    expect(members.__internal_handleResourceCallback).toHaveBeenCalledWith(signIn, {}, undefined);
     expect(isomorphicClerk.buildTasksUrl()).toBe('/tasks');
   });
 
@@ -469,12 +449,8 @@ describe('IsomorphicClerk Core 3 loading', () => {
       Clerk: clerkJS as any
     });
     await loadedClerk(older);
-    await expect(
-      older.__internal_resumeAfterProtectCheck({} as any)
-    ).resolves.toBeUndefined();
-    await expect(
-      older.__internal_resolvePendingProtectCheck('signIn')
-    ).resolves.toBeUndefined();
+    await expect(older.__internal_resumeAfterProtectCheck({} as any)).resolves.toBeUndefined();
+    await expect(older.__internal_resolvePendingProtectCheck('signIn')).resolves.toBeUndefined();
 
     IsomorphicClerk.clearInstance();
     const fresh = createClerkJS();
@@ -487,10 +463,7 @@ describe('IsomorphicClerk Core 3 loading', () => {
       }) as any
     });
     const navigate = vi.fn(async () => undefined);
-    void current.__internal_resumeAfterProtectCheck(
-      { flow: 'signIn' } as any,
-      navigate
-    );
+    void current.__internal_resumeAfterProtectCheck({ flow: 'signIn' } as any, navigate);
     await loadedClerk(current);
 
     expect(resume).toHaveBeenCalledWith({ flow: 'signIn' }, navigate);

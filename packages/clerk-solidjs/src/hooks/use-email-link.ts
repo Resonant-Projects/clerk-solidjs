@@ -34,10 +34,7 @@ export type UseEmailLinkSignInReturn = EmailLinkReturn<
   SignInStartEmailLinkFlowParams,
   SignInResource
 >;
-export type UseEmailLinkSignUpReturn = EmailLinkReturn<
-  StartEmailLinkFlowParams,
-  SignUpResource
->;
+export type UseEmailLinkSignUpReturn = EmailLinkReturn<StartEmailLinkFlowParams, SignUpResource>;
 export type UseEmailLinkEmailAddressReturn = EmailLinkReturn<
   StartEmailLinkFlowParams,
   EmailAddressResource
@@ -56,28 +53,16 @@ type Flows = CreateEmailLinkFlowReturn<any, any>;
  * const { startEmailLinkFlow } = useEmailLink(() => signIn);
  * await startEmailLinkFlow({ emailAddressId, redirectUrl });
  */
-function useEmailLink(
-  resource: Accessor<SignInResource>
-): UseEmailLinkSignInReturn;
-function useEmailLink(
-  resource: Accessor<SignUpResource>
-): UseEmailLinkSignUpReturn;
-function useEmailLink(
-  resource: Accessor<EmailAddressResource>
-): UseEmailLinkEmailAddressReturn;
+function useEmailLink(resource: Accessor<SignInResource>): UseEmailLinkSignInReturn;
+function useEmailLink(resource: Accessor<SignUpResource>): UseEmailLinkSignUpReturn;
+function useEmailLink(resource: Accessor<EmailAddressResource>): UseEmailLinkEmailAddressReturn;
 /** Any of them, as the hook accepted before 4.3. */
 function useEmailLink(
   resource: Accessor<EmailLinkable>
-):
-  | UseEmailLinkSignInReturn
-  | UseEmailLinkSignUpReturn
-  | UseEmailLinkEmailAddressReturn;
+): UseEmailLinkSignInReturn | UseEmailLinkSignUpReturn | UseEmailLinkEmailAddressReturn;
 function useEmailLink(
   resource: Accessor<EmailLinkable>
-):
-  | UseEmailLinkSignInReturn
-  | UseEmailLinkSignUpReturn
-  | UseEmailLinkEmailAddressReturn {
+): UseEmailLinkSignInReturn | UseEmailLinkSignUpReturn | UseEmailLinkEmailAddressReturn {
   // Made on first use, not in a memo: creating a flow is not a derivation,
   // and nothing runs on the server.
   let current: { resource: EmailLinkable; flows: Flows } | undefined;

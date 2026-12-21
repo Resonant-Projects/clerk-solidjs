@@ -32,9 +32,7 @@ export type UseAPIKeysReturn<T extends UseAPIKeysParams> = PaginatedResources<
  * const keys = useAPIKeys(() => ({ subject: organization()?.id }));
  * <For each={keys.data()}>{(key) => <li>{key.name}</li>}</For>
  */
-export function useAPIKeys<T extends UseAPIKeysParams>(
-  params?: Accessor<T>
-): UseAPIKeysReturn<T> {
+export function useAPIKeys<T extends UseAPIKeysParams>(params?: Accessor<T>): UseAPIKeysReturn<T> {
   useAssertWrappedByClerkProvider('useAPIKeys');
 
   const clerk = useIsomorphicClerkContext();
@@ -67,8 +65,7 @@ export function useAPIKeys<T extends UseAPIKeysParams>(
       // The subject from the key's args, so every page of a query matches
       // the subject it is cached under.
       fetcher: apiKeys?.getAll
-        ? (args: GetAPIKeysParams) =>
-            apiKeys.getAll({ ...args, subject: args.subject ?? '' })
+        ? (args: GetAPIKeysParams) => apiKeys.getAll({ ...args, subject: args.subject ?? '' })
         : undefined,
       config: {
         keepPreviousData: safeValues().keepPreviousData,

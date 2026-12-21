@@ -26,10 +26,7 @@ const renderOnServer = (ui: () => JSX.Element, locals = {}) =>
       response: { headers: new Headers() },
       locals
     } as any,
-    () =>
-      renderToString(() => (
-        <Router>{() => <ClerkProvider>{ui()}</ClerkProvider>}</Router>
-      ))
+    () => renderToString(() => <Router>{() => <ClerkProvider>{ui()}</ClerkProvider>}</Router>)
   );
 
 describe('control components on the server', () => {

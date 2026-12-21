@@ -1,10 +1,5 @@
 import type { JSX } from '@solidjs/web';
-import {
-  getHydrationWriter,
-  getRequestEvent,
-  isServer,
-  takeHydrationValue
-} from '@solidjs/web';
+import { getHydrationWriter, getRequestEvent, isServer, takeHydrationValue } from '@solidjs/web';
 import { createMemo, createUniqueId, omit } from 'solid-js';
 import { ClerkProvider as SolidClerkProvider } from '../../contexts/clerk';
 import type { ClerkState, SolidStartClerkProviderProps } from './types';
@@ -13,10 +8,7 @@ import { mergeWithPublicEnvs, pickFromClerkInitState } from './utils';
 
 const CLERK_HYDRATION_KEY = '@resonant-projects/clerk-solidjs:initial-state';
 
-type PublicOptions = Omit<
-  ReturnType<typeof pickFromClerkInitState>,
-  'clerkSsrState'
->;
+type PublicOptions = Omit<ReturnType<typeof pickFromClerkInitState>, 'clerkSsrState'>;
 
 let browserPublicOptions: PublicOptions | undefined;
 
@@ -30,8 +22,7 @@ const SDK_METADATA = {
 const readClerkInitState = (): ClerkState | undefined => {
   const key = `${CLERK_HYDRATION_KEY}:${createUniqueId()}`;
   if (isServer) {
-    const state = getRequestEvent()?.locals.clerkInitialState as
-      ClerkState | undefined;
+    const state = getRequestEvent()?.locals.clerkInitialState as ClerkState | undefined;
     if (state) {
       // Clerk auth objects have methods. Keep the same JSON data sent by
       // the v4 provider so Solid's serializer never receives a function.
@@ -43,9 +34,7 @@ const readClerkInitState = (): ClerkState | undefined => {
   return entry?.status === 'resolved' ? entry.value : undefined;
 };
 
-export function ClerkProvider(
-  props: SolidStartClerkProviderProps
-): JSX.Element {
+export function ClerkProvider(props: SolidStartClerkProviderProps): JSX.Element {
   const providerProps = omit(props, 'children');
   const awaitableNavigate = useAwaitableNavigate();
 

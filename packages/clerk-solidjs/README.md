@@ -171,8 +171,8 @@ It shares its name with solid-js's `Show`. In a file that uses both, import
 Clerk's as `ClerkShow`:
 
 ```tsx
-import { Show } from 'solid-js';
 import { ClerkShow } from '@resonant-projects/clerk-solidjs';
+import { Show } from 'solid-js';
 
 <ClerkShow when={{ role: 'org:admin' }} fallback={<p>Admins only</p>}>
   <Show when={settings()}>{(s) => <AdminPanel settings={s()} />}</Show>
@@ -237,8 +237,7 @@ to keep it reactive.
 
 ```tsx
 const { isSignedIn, has } = useAuth();
-const canManageMembers = () =>
-  has({ permission: 'org:sys_memberships:manage' });
+const canManageMembers = () => has({ permission: 'org:sys_memberships:manage' });
 const isPro = () => has({ plan: 'pro' });
 ```
 
@@ -254,8 +253,8 @@ The resource and `errors` stay reactive when destructured. `fetchStatus` is a
 string, so read it from the result:
 
 ```tsx
-import { useNavigate } from '@solidjs/router';
 import { useSignIn } from '@resonant-projects/clerk-solidjs';
+import { useNavigate } from '@solidjs/router';
 import { createSignal, Show } from 'solid-js';
 
 export default function SignInForm() {
@@ -277,10 +276,7 @@ export default function SignInForm() {
     <form onSubmit={submit}>
       <input onInput={(e) => setIdentifier(e.currentTarget.value)} />
       <Show when={errors.fields.identifier}>{(e) => <p>{e().message}</p>}</Show>
-      <input
-        type="password"
-        onInput={(e) => setPassword(e.currentTarget.value)}
-      />
+      <input type="password" onInput={(e) => setPassword(e.currentTarget.value)} />
       <button disabled={state.fetchStatus === 'fetching'}>Sign in</button>
     </form>
   );

@@ -21,9 +21,7 @@ export const UNSAFE_PortalProvider = (props: {
   children?: JSX.Element;
 }): JSX.Element => (
   // eslint-disable-next-line solid/reactivity -- A function, read at call time, so a changed `getContainer` prop is used.
-  <PortalContext value={() => props.getContainer()}>
-    {props.children}
-  </PortalContext>
+  <PortalContext value={() => props.getContainer()}>{props.children}</PortalContext>
 );
 
 /**
@@ -32,5 +30,4 @@ export const UNSAFE_PortalProvider = (props: {
  *
  * @internal
  */
-export const usePortalRoot = (): GetContainer | undefined =>
-  useContext(PortalContext) ?? undefined;
+export const usePortalRoot = (): GetContainer | undefined => useContext(PortalContext) ?? undefined;

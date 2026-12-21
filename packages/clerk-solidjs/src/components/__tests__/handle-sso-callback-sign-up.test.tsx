@@ -12,12 +12,8 @@ const ssoSignUp = (externalAccountStatus: string, fields = {}) =>
   });
 
 /** Waits for the callback to run, then lets each of its steps settle. */
-const settle = async (members: {
-  __internal_resolvePendingProtectCheck: any;
-}) => {
-  await vi.waitFor(() =>
-    expect(members.__internal_resolvePendingProtectCheck).toHaveBeenCalled()
-  );
+const settle = async (members: { __internal_resolvePendingProtectCheck: any }) => {
+  await vi.waitFor(() => expect(members.__internal_resolvePendingProtectCheck).toHaveBeenCalled());
   await new Promise((resolve) => setTimeout(resolve, 20));
 };
 
@@ -55,11 +51,7 @@ describe('HandleSSOCallback with a sign-up that needs another step', () => {
   it('waits for the bot-protection check before continuing the sign-up', async () => {
     let pass = () => {};
     const gate = new Promise<void>((resolve) => (pass = resolve));
-    const { props, members } = setup(
-      resource(),
-      ssoSignUp('verified'),
-      () => gate
-    );
+    const { props, members } = setup(resource(), ssoSignUp('verified'), () => gate);
 
     await settle(members);
     expect(props.navigateToSignUp).not.toHaveBeenCalled();
@@ -117,10 +109,7 @@ describe('HandleSSOCallback with a sign-up that needs another step', () => {
   });
 
   it('leaves an abandoned sign-up alone', async () => {
-    const { props, members } = setup(
-      resource(),
-      ssoSignUp('verified', { status: 'abandoned' })
-    );
+    const { props, members } = setup(resource(), ssoSignUp('verified', { status: 'abandoned' }));
 
     await settle(members);
     expect(props.navigateToSignUp).not.toHaveBeenCalled();
@@ -137,9 +126,7 @@ describe('HandleSSOCallback with a sign-up that needs another step', () => {
     );
 
     await settle(members);
-    expect(members.__internal_resolvePendingProtectCheck).toHaveBeenCalledWith(
-      'signIn'
-    );
+    expect(members.__internal_resolvePendingProtectCheck).toHaveBeenCalledWith('signIn');
     expect(props.navigateToSignUp).not.toHaveBeenCalled();
   });
 });

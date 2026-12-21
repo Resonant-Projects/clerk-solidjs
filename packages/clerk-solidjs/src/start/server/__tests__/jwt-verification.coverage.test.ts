@@ -1,6 +1,6 @@
+import { generateKeyPairSync, sign } from 'node:crypto';
 import { TokenVerificationError } from '@clerk/backend/errors';
 import { expectTypeOf } from 'expect-type';
-import { generateKeyPairSync, sign } from 'node:crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clerkClient, verifyToken } from '../index';
 
@@ -8,8 +8,7 @@ const PUBLISHABLE_KEY = 'pk_test_Y2xlcmsuZXhhbXBsZS5jb20k';
 const SECRET_KEY = 'sk_test_fakesecretvalue';
 const SESSION_TOKEN_CATEGORY = 'cl_B7d4PD111AAA';
 
-const base64url = (value: string | Buffer) =>
-  Buffer.from(value).toString('base64url');
+const base64url = (value: string | Buffer) => Buffer.from(value).toString('base64url');
 
 const makeRsaKeyPair = () =>
   generateKeyPairSync('rsa', {
@@ -32,9 +31,7 @@ const signJwt = (
   nodeAlg: 'RSA-SHA256' | 'RSA-SHA384' | 'RSA-SHA512' | 'SHA256',
   dsaEncoding?: 'ieee-p1363'
 ) => {
-  const signingInput = `${base64url(JSON.stringify(header))}.${base64url(
-    JSON.stringify(payload)
-  )}`;
+  const signingInput = `${base64url(JSON.stringify(header))}.${base64url(JSON.stringify(payload))}`;
   const signature = sign(
     nodeAlg,
     Buffer.from(signingInput),
@@ -160,36 +157,33 @@ describe('@clerk/backend 3.36.x: JWT algorithm enforcement (RS256/RS384/RS512 vs
     ['RS256', 'RSA-SHA256'],
     ['RS384', 'RSA-SHA384'],
     ['RS512', 'RSA-SHA512']
-  ] as const)(
-    'accepts %s tokens signed with the configured jwtKey',
-    async (alg, nodeAlg) => {
-      const fetchSpy = vi.spyOn(globalThis, 'fetch');
-      const token = signJwt(
-        { alg, typ: 'JWT', kid: `kid_${alg}`, cat: SESSION_TOKEN_CATEGORY },
-        sessionClaims(),
-        primaryRsa.privateKey,
-        nodeAlg
-      );
+  ] as const)('accepts %s tokens signed with the configured jwtKey', async (alg, nodeAlg) => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch');
+    const token = signJwt(
+      { alg, typ: 'JWT', kid: `kid_${alg}`, cat: SESSION_TOKEN_CATEGORY },
+      sessionClaims(),
+      primaryRsa.privateKey,
+      nodeAlg
+    );
 
-      const verified = await verifyToken(token, {
-        jwtKey: primaryRsa.publicKey
-      });
-      expect(verified.sub).toBe('user_123');
+    const verified = await verifyToken(token, {
+      jwtKey: primaryRsa.publicKey
+    });
+    expect(verified.sub).toBe('user_123');
 
-      const client = clerkClient({
-        secretKey: SECRET_KEY,
-        publishableKey: PUBLISHABLE_KEY,
-        jwtKey: primaryRsa.publicKey
-      });
-      const state = await client.authenticateRequest(
-        new Request('https://example.com/', {
-          headers: { authorization: `Bearer ${token}` }
-        })
-      );
-      expect(state.status).toBe('signed-in');
-      expect(fetchSpy).not.toHaveBeenCalled();
-    }
-  );
+    const client = clerkClient({
+      secretKey: SECRET_KEY,
+      publishableKey: PUBLISHABLE_KEY,
+      jwtKey: primaryRsa.publicKey
+    });
+    const state = await client.authenticateRequest(
+      new Request('https://example.com/', {
+        headers: { authorization: `Bearer ${token}` }
+      })
+    );
+    expect(state.status).toBe('signed-in');
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
 
   it('rejects ES256 tokens even when verified against their matching EC public key', async () => {
     const fetchSpy = vi.spyOn(globalThis, 'fetch');
@@ -201,9 +195,9 @@ describe('@clerk/backend 3.36.x: JWT algorithm enforcement (RS256/RS384/RS512 vs
       'ieee-p1363'
     );
 
-    await expect(
-      verifyToken(token, { jwtKey: ecPair.publicKey })
-    ).rejects.toBeInstanceOf(TokenVerificationError);
+    await expect(verifyToken(token, { jwtKey: ecPair.publicKey })).rejects.toBeInstanceOf(
+      TokenVerificationError
+    );
 
     const client = clerkClient({
       secretKey: SECRET_KEY,

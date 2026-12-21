@@ -18,12 +18,10 @@ export const resource = (fields: Record<string, unknown> = {}) => {
     // A sign-up's external account; its status is set once SSO has run.
     verifications: { externalAccount: { status: null } },
     create: vi.fn(async () => ({ error: null })),
-    finalize: vi.fn(
-      async ({ navigate }: { navigate: (params: unknown) => unknown }) => {
-        await navigate({ session: { id: 'sess_1' }, decorateUrl: String });
-        return { error: null };
-      }
-    ),
+    finalize: vi.fn(async ({ navigate }: { navigate: (params: unknown) => unknown }) => {
+      await navigate({ session: { id: 'sess_1' }, decorateUrl: String });
+      return { error: null };
+    }),
     ...fields
   };
   return self;
@@ -45,11 +43,9 @@ export const setup = (
   const members = {
     __internal_state: signals.state,
     __internal_resolvePendingProtectCheck: vi.fn(async () => protect?.()),
-    setActive: vi.fn(
-      async ({ navigate }: { navigate: (params: unknown) => unknown }) => {
-        await navigate({ session: { id: 'sess_existing' } });
-      }
-    )
+    setActive: vi.fn(async ({ navigate }: { navigate: (params: unknown) => unknown }) => {
+      await navigate({ session: { id: 'sess_existing' } });
+    })
   };
   Object.assign(clerkJS, members);
   const props = {

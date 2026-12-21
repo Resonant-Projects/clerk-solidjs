@@ -1,8 +1,5 @@
 import { eventMethodCalled } from '@clerk/shared/telemetry';
-import type {
-  BillingSubscriptionResource,
-  ForPayerType
-} from '@clerk/shared/types';
+import type { BillingSubscriptionResource, ForPayerType } from '@clerk/shared/types';
 import { Accessor, createMemo } from 'solid-js';
 import { useIsomorphicClerkContext } from '../../contexts/isomorphic-clerk';
 import { useOrganizationContext } from '../../contexts/organization';
@@ -54,10 +51,7 @@ export function useSubscription(
   const keys = createMemo(() => {
     // `null` for an organization's subscription with none active, so it is
     // never the user's cache entry: undefined would drop out of the key.
-    const orgId =
-      params().for === 'organization'
-        ? (organization()?.id ?? null)
-        : undefined;
+    const orgId = params().for === 'organization' ? (organization()?.id ?? null) : undefined;
     return createCacheKeys({
       stablePrefix: STABLE_KEYS.SUBSCRIPTION_KEY,
       authenticated: true,
@@ -71,18 +65,13 @@ export function useSubscription(
     return {
       queryKey: keys().queryKey,
       queryFn: ({ queryKey }) =>
-        clerk().billing!.getSubscription(
-          (queryKey[3] as { args: { orgId?: string } }).args
-        ),
+        clerk().billing!.getSubscription((queryKey[3] as { args: { orgId?: string } }).args),
       staleTime: 60_000,
       enabled,
       // Only the same owner's previous subscription, and only while cached.
       placeholderData:
         (params().keepPreviousData ?? false) && enabled
-          ? keepPreviousDataOf<BillingSubscriptionResource>(
-              getClerkQueryClient(),
-              keys().queryKey
-            )
+          ? keepPreviousDataOf<BillingSubscriptionResource>(getClerkQueryClient(), keys().queryKey)
           : undefined
     };
   });

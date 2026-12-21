@@ -15,15 +15,11 @@ export const runStartMiddleware = (
 ) => provideRequestEvent(event, () => middleware(event, async () => next()));
 
 export const startHandler =
-  (
-    middleware: ReturnType<typeof clerkMiddleware>,
-    route: () => Response | Promise<Response>
-  ) =>
+  (middleware: ReturnType<typeof clerkMiddleware>, route: () => Response | Promise<Response>) =>
   async (request: Request) => {
     const event = createRequestEvent(request);
-    const response = await runStartMiddleware(middleware, event, route).catch(
-      (error: unknown) =>
-        error instanceof Response ? error : new Response(null, { status: 500 })
+    const response = await runStartMiddleware(middleware, event, route).catch((error: unknown) =>
+      error instanceof Response ? error : new Response(null, { status: 500 })
     );
     return commitEventResponse(response, event);
   };

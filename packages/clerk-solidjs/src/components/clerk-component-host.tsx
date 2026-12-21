@@ -15,10 +15,7 @@ import type { MountProps, OpenProps } from '../types';
  * What an `__experimental_asProvider` component hands its Outlet: how to
  * mount it, and its props, kept current.
  */
-export type OutletContextValue = Pick<
-  MountProps,
-  'mount' | 'unmount' | 'updateProps'
-> & {
+export type OutletContextValue = Pick<MountProps, 'mount' | 'unmount' | 'updateProps'> & {
   props: Accessor<Record<string, unknown> | undefined>;
   /** The provider's `fallback`, shown where the Outlet is until Clerk renders. */
   fallback: () => JSX.Element;
@@ -46,15 +43,10 @@ const isOpenProps = (props: any): props is OpenProps => {
  * Calls `onReady` once Clerk has rendered into `node`: once it has children,
  * or an element matching `selector`.
  */
-const watchRendered = (
-  node: HTMLDivElement,
-  selector: string | undefined,
-  onReady: () => void
-) => {
+const watchRendered = (node: HTMLDivElement, selector: string | undefined, onReady: () => void) => {
   // clerk-js sets the ready marker on the node itself, as @clerk/react's
   // `[data-clerk-component=…][data-component-status="ready"]` expects.
-  const isReady = () =>
-    node.childElementCount > 0 && (!selector || node.matches(selector));
+  const isReady = () => node.childElementCount > 0 && (!selector || node.matches(selector));
   if (isReady()) {
     onReady();
     return;

@@ -25,13 +25,10 @@ describe('@resonant-projects/clerk-solidjs/errors', () => {
     expect(Object.keys(errors).sort()).toEqual([...reactErrorsExports].sort());
   });
 
-  it.each(reactErrorsExports)(
-    're-exports %s from @clerk/shared/error',
-    (name) => {
-      expect(errors[name]).toBeDefined();
-      expect(errors[name]).toBe(shared[name]);
-    }
-  );
+  it.each(reactErrorsExports)('re-exports %s from @clerk/shared/error', (name) => {
+    expect(errors[name]).toBeDefined();
+    expect(errors[name]).toBe(shared[name]);
+  });
 
   it('narrows Clerk errors with the re-exported guards', () => {
     const runtime = new errors.ClerkRuntimeError('offline', {
@@ -53,28 +50,18 @@ describe('@resonant-projects/clerk-solidjs/errors', () => {
     expect(errors.isReverificationCancelledError(cancelled)).toBe(true);
     expect(errors.isReverificationCancelledError(runtime)).toBe(false);
 
-    expect(errors.ClerkOfflineError.is(new errors.ClerkOfflineError(''))).toBe(
-      true
-    );
+    expect(errors.ClerkOfflineError.is(new errors.ClerkOfflineError(''))).toBe(true);
     expect(errors.EmailLinkErrorCodeStatus.Expired).toBe('expired');
   });
 
   it('types each export as @clerk/shared/error does', () => {
-    expectTypeOf(errors.ClerkAPIResponseError).toEqualTypeOf<
-      typeof shared.ClerkAPIResponseError
-    >();
-    expectTypeOf(errors.ClerkOfflineError).toEqualTypeOf<
-      typeof shared.ClerkOfflineError
-    >();
-    expectTypeOf(errors.ClerkRuntimeError).toEqualTypeOf<
-      typeof shared.ClerkRuntimeError
-    >();
+    expectTypeOf(errors.ClerkAPIResponseError).toEqualTypeOf<typeof shared.ClerkAPIResponseError>();
+    expectTypeOf(errors.ClerkOfflineError).toEqualTypeOf<typeof shared.ClerkOfflineError>();
+    expectTypeOf(errors.ClerkRuntimeError).toEqualTypeOf<typeof shared.ClerkRuntimeError>();
     expectTypeOf(errors.EmailLinkErrorCodeStatus).toEqualTypeOf<
       typeof shared.EmailLinkErrorCodeStatus
     >();
-    expectTypeOf(errors.isClerkRuntimeError).toEqualTypeOf<
-      typeof shared.isClerkRuntimeError
-    >();
+    expectTypeOf(errors.isClerkRuntimeError).toEqualTypeOf<typeof shared.isClerkRuntimeError>();
     expectTypeOf(errors.isReverificationCancelledError).toEqualTypeOf<
       typeof shared.isReverificationCancelledError
     >();
@@ -103,9 +90,9 @@ describe('@resonant-projects/clerk-solidjs/errors', () => {
 
     expect(error.errors[0]?.meta?.providerError).toBe('invalid_grant');
     // The error class types `meta` loosely; the shared interface types it.
-    expectTypeOf<
-      NonNullable<ClerkAPIErrorShape['meta']>['providerError']
-    >().toEqualTypeOf<string | undefined>();
+    expectTypeOf<NonNullable<ClerkAPIErrorShape['meta']>['providerError']>().toEqualTypeOf<
+      string | undefined
+    >();
   });
 
   // @clerk/shared 4.49.0 added meta.remainingAttempts, parsed from the API's
@@ -124,8 +111,8 @@ describe('@resonant-projects/clerk-solidjs/errors', () => {
     });
 
     expect(error.errors[0]?.meta?.remainingAttempts).toBe(2);
-    expectTypeOf<
-      NonNullable<ClerkAPIErrorShape['meta']>['remainingAttempts']
-    >().toEqualTypeOf<number | undefined>();
+    expectTypeOf<NonNullable<ClerkAPIErrorShape['meta']>['remainingAttempts']>().toEqualTypeOf<
+      number | undefined
+    >();
   });
 });

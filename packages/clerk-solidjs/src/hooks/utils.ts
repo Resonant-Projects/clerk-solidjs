@@ -1,10 +1,6 @@
 import { inBrowser } from '@clerk/shared/browser';
 import { ClerkRuntimeError } from '@clerk/shared/error';
-import type {
-  ClerkStatus,
-  TelemetryCollector,
-  TelemetryEventRaw
-} from '@clerk/shared/types';
+import type { ClerkStatus, TelemetryCollector, TelemetryEventRaw } from '@clerk/shared/types';
 import { Accessor, createEffect, untrack } from 'solid-js';
 import type { IsomorphicClerk } from '../isomorphic-clerk';
 

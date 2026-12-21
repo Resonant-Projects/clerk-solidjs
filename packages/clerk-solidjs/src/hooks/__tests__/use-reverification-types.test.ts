@@ -19,18 +19,13 @@ type UpdatePassword = (
 ) => Promise<{ id: string }>;
 const updatePassword = {} as UpdatePassword;
 const loadUser = async (userId: string) => userId;
-const needsResult = async (result: ReverificationResult) =>
-  result.passwordReset;
+const needsResult = async (result: ReverificationResult) => result.passwordReset;
 const verify = async () => null;
 
 describe('useReverification types with passReverificationResult', () => {
   it('drops the leading result from the returned function’s parameters', () => {
-    const rest = [] as unknown as [
-      userId: string,
-      params: { newPassword: string }
-    ];
-    const inferred = () =>
-      useReverification(updatePassword, { passReverificationResult: true });
+    const rest = [] as unknown as [userId: string, params: { newPassword: string }];
+    const inferred = () => useReverification(updatePassword, { passReverificationResult: true });
     const explicit = () =>
       useReverification<UpdatePassword>(updatePassword, {
         passReverificationResult: true
@@ -44,9 +39,7 @@ describe('useReverification types with passReverificationResult', () => {
     expectTypeOf(inferred).returns.parameters.toEqualTypeOf(rest);
     expectTypeOf(explicit).returns.parameters.toEqualTypeOf(rest);
     expectTypeOf(fromStored).returns.parameters.toEqualTypeOf(rest);
-    expectTypeOf(explicit).returns.returns.toEqualTypeOf<
-      Promise<{ id: string }>
-    >();
+    expectTypeOf(explicit).returns.returns.toEqualTypeOf<Promise<{ id: string }>>();
   });
 
   it('requires the fetcher to accept undefined first, however the flag is set', () => {
@@ -101,8 +94,7 @@ describe('useReverification types without the flag, as in 4.4.0', () => {
       onNeedsReverification: () => {}
     };
     const plain = () => useReverification(loadUser);
-    const explicit = () =>
-      useReverification<typeof loadUser>(loadUser, options);
+    const explicit = () => useReverification<typeof loadUser>(loadUser, options);
     expectTypeOf(plain).returns.parameters.toEqualTypeOf<[userId: string]>();
     expectTypeOf(explicit).returns.parameters.toEqualTypeOf<[userId: string]>();
   });
@@ -133,9 +125,7 @@ describe('useReverification types without the flag, as in 4.4.0', () => {
       }
     };
     const wrapped = () => useReverification(loadUser, dialog);
-    expectTypeOf<NeedsReverificationParameters['complete']>().toEqualTypeOf<
-      () => void
-    >();
+    expectTypeOf<NeedsReverificationParameters['complete']>().toEqualTypeOf<() => void>();
     expectTypeOf(wrapped).returns.parameters.toEqualTypeOf<[userId: string]>();
   });
 });
@@ -143,12 +133,8 @@ describe('useReverification types without the flag, as in 4.4.0', () => {
 // Custom flows can build the same reset with the session's first factor.
 describe('session reverification by password reset', () => {
   it('accepts the reset_password strategies', () => {
-    type Prepare = Parameters<
-      SessionResource['prepareFirstFactorVerification']
-    >[0];
-    type Attempt = Parameters<
-      SessionResource['attemptFirstFactorVerification']
-    >[0];
+    type Prepare = Parameters<SessionResource['prepareFirstFactorVerification']>[0];
+    type Attempt = Parameters<SessionResource['attemptFirstFactorVerification']>[0];
     expectTypeOf<{
       strategy: 'reset_password_email_code';
       emailAddressId: string;

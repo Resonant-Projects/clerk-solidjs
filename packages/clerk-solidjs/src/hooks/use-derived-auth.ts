@@ -1,7 +1,4 @@
-import {
-  createCheckAuthorization,
-  resolveAuthState
-} from '@clerk/shared/authorization';
+import { createCheckAuthorization, resolveAuthState } from '@clerk/shared/authorization';
 import type {
   CheckAuthorizationWithCustomPermissions,
   JwtPayload,
@@ -30,15 +27,8 @@ export const useDerivedAuth = (
     const object = authObject() ?? {};
     const { treatPendingAsSignedOut = true } =
       (typeof options === 'function' ? options() : options) ?? {};
-    const {
-      userId,
-      orgId,
-      orgRole,
-      has,
-      orgPermissions,
-      factorVerificationAge,
-      sessionClaims
-    } = object;
+    const { userId, orgId, orgRole, has, orgPermissions, factorVerificationAge, sessionClaims } =
+      object;
 
     const derivedHas = (params: HasParams) =>
       has
@@ -49,10 +39,8 @@ export const useDerivedAuth = (
             orgRole,
             orgPermissions,
             factorVerificationAge,
-            features:
-              ((sessionClaims as JwtPayload | undefined)?.fea as string) || '',
-            plans:
-              ((sessionClaims as JwtPayload | undefined)?.pla as string) || ''
+            features: ((sessionClaims as JwtPayload | undefined)?.fea as string) || '',
+            plans: ((sessionClaims as JwtPayload | undefined)?.pla as string) || ''
           })(params);
 
     const payload = resolveAuthState({

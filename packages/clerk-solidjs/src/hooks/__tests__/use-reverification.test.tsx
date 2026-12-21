@@ -4,10 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { UseReverificationOptions } from '../..';
 import { ClerkProvider, useReverification } from '../..';
 import { cleanup, render } from '../../__tests__/helpers/dom';
-import {
-  createFakeClerkJS,
-  TEST_PUBLISHABLE_KEY
-} from '../../__tests__/helpers/fake-clerk-js';
+import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
 
 const setup = () => {
   const { clerkJS } = createFakeClerkJS();
@@ -65,11 +62,7 @@ describe('useReverification', () => {
     const onNeedsReverification = vi.fn();
     const update = wrap(
       clerkJS,
-      vi
-        .fn()
-        .mockResolvedValue(
-          reverificationError({ level: 'first_factor', afterMinutes: 5 })
-        ),
+      vi.fn().mockResolvedValue(reverificationError({ level: 'first_factor', afterMinutes: 5 })),
       { onNeedsReverification }
     );
 
@@ -112,9 +105,7 @@ describe('useReverification', () => {
 
   it('reads a Response as JSON, and passes other errors through', async () => {
     const { clerkJS } = setup();
-    const fromResponse = wrap(clerkJS, async () =>
-      Response.json({ name: 'Ada' })
-    );
+    const fromResponse = wrap(clerkJS, async () => Response.json({ name: 'Ada' }));
     await expect(fromResponse()).resolves.toEqual({ name: 'Ada' });
 
     cleanup();
