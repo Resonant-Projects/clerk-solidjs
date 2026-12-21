@@ -19,7 +19,7 @@ const utilities = {
 
 export default defineConfig((config) =>
   [false, true].flatMap((jsx) =>
-    (['index', 'dev', 'server'] as const).map((variant) => {
+    ['index', 'dev', 'server'].map((variant) => {
       const main = !jsx && variant === 'index';
       const ssr = variant === 'server';
       const dev = !!config.watch || variant === 'dev';
@@ -59,7 +59,7 @@ export default defineConfig((config) =>
                 name: 'solid',
                 transform: {
                   filter: { id: /\.[jt]sx$/ },
-                  handler(code: string, id: string) {
+                  handler(code, id) {
                     return {
                       code: transform(code, {
                         filename: id,
