@@ -429,8 +429,8 @@
     "provenance": true
   },
   "scripts": {
-    "build": "tsdown",
-    "dev": "tsdown --watch",
+    "build": "tsdown --config-loader native",
+    "dev": "tsdown --config-loader native --watch",
     "dev:publish": "pnpm run dev -- --env.publish",
     "type-check": "tsc --noEmit",
     "attw": "attw --pack --profile esm-only .",
