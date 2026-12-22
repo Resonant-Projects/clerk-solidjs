@@ -5,8 +5,7 @@ import { getEnvVariable, getPublicEnvVariables } from '../../utils/env';
 import type { AdditionalStateOptions, AnyRequestState } from '../types';
 
 /**
- * Wraps serialized Clerk SSR state under `__internal_clerk_state`
- * for passing into `<ClerkProvider>`.
+ * Nests the state under the key the start-mode `<ClerkProvider>` reads.
  *
  * @internal
  */
@@ -27,7 +26,7 @@ function getPrefetchUIFromEnv(): boolean | undefined {
 }
 
 /**
- * Returns the clerk state object and observability headers to be injected into a context.
+ * The auth state and public options the start-mode `<ClerkProvider>` reads.
  *
  * @internal
  */
@@ -36,7 +35,7 @@ export function getResponseClerkState(
   additionalStateOptions: AdditionalStateOptions = {}
 ) {
   const publicEnvs = getPublicEnvVariables();
-  const clerkInitialState = wrapWithClerkState({
+  return wrapWithClerkState({
     __clerk_ssr_state: requestState.toAuth(),
     __publishableKey: requestState.publishableKey,
     __proxyUrl: requestState.proxyUrl,
@@ -73,9 +72,4 @@ export function getResponseClerkState(
       getEnvVariable('CLERK_SIGN_UP_FALLBACK_REDIRECT_URL') ||
       ''
   });
-
-  return {
-    clerkInitialState,
-    headers: requestState.headers
-  };
 }
