@@ -512,7 +512,7 @@ export class StateProxy implements State {
         await this.waitForClerk(key);
       }
       const t = getTarget();
-      return (t[key] as (...args: Parameters<F>) => ReturnType<F>).apply(t, args);
+      return (t[key] as (...args: Parameters<F>) => ReturnType<F>)(...args);
     }) as F;
   }
 
