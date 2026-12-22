@@ -49,8 +49,16 @@ type Flows = CreateEmailLinkFlowReturn<any, any>;
  * resource the accessor returns when it starts; it is cancelled when the
  * resource changes or the component unmounts.
  *
+ * The main entry's `useSignIn()` and `useSignUp()` return Core 3 resources,
+ * which this hook does not take: use `signIn.emailLink` and
+ * `signUp.verifications` there.
+ *
  * @example
- * const { startEmailLinkFlow } = useEmailLink(() => signIn);
+ * import { useSignIn } from '@resonant-projects/clerk-solidjs/legacy';
+ *
+ * // In a component inside <ClerkLoaded>, so signIn() is set.
+ * const { signIn } = useSignIn();
+ * const { startEmailLinkFlow } = useEmailLink(() => signIn()!);
  * await startEmailLinkFlow({ emailAddressId, redirectUrl });
  */
 function useEmailLink(resource: Accessor<SignInResource>): UseEmailLinkSignInReturn;
