@@ -36,6 +36,10 @@ jobs:
         run: |
           pnpm --recursive update --latest '@clerk/*'
           pnpm --recursive list --depth 0 '@clerk/*'
+      # The checked-in copy is from the pinned @clerk/ui, and a unit test
+      # requires it to match the installed one.
+      - name: Regenerate the vendored @clerk/ui types
+        run: pnpm --filter @resonant-projects/clerk-solidjs run vendor:clerk-ui-types
       - name: Build
         env:
           VITE_CLERK_PUBLISHABLE_KEY: ${{ secrets.VITE_CLERK_PUBLISHABLE_KEY || vars.VITE_CLERK_PUBLISHABLE_KEY }}
