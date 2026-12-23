@@ -36,9 +36,8 @@ export const getEnvVariable = (
 const getPublicEnvVariable = (name: string, context?: Record<string, any>) =>
   getEnvVariable(`VITE_${name}`, '', context) || getEnvVariable(name, '', context);
 
-export const getPublicEnvVariables = (
-  context: Record<string, any> | undefined = requestRuntime()
-) => {
+export const getPublicEnvVariables = () => {
+  const context = requestRuntime();
   const get = (name: string) => getPublicEnvVariable(name, context);
   const unsafeDisableDevelopmentModeConsoleWarning = get(
     'CLERK_UNSAFE_DISABLE_DEVELOPMENT_MODE_CONSOLE_WARNING'

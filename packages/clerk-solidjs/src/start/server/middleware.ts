@@ -229,10 +229,7 @@ export const clerkMiddleware = (
       // the request: those are only returned by auth({ acceptsToken }).
       const sessionAuth = authenticateFn() as SessionAuthObjectWithRedirect;
       locals.auth = sessionAuth;
-      locals.clerkInitialState = getResponseClerkState(
-        requestState,
-        loadedOptions
-      ).clerkInitialState;
+      locals.clerkInitialState = getResponseClerkState(requestState, loadedOptions);
       logger.debug('auth', () => ({
         userId: sessionAuth.userId,
         sessionId: sessionAuth.sessionId,
