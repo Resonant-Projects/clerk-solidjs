@@ -22,6 +22,22 @@
     "node": true
   },
   "rules": {
+    // ESLint's and typescript-eslint's recommended rules that oxlint's
+    // `correctness` category leaves out.
+    "no-array-constructor": "error",
+    "no-case-declarations": "error",
+    "no-empty": "error",
+    "no-fallthrough": "error",
+    "no-prototype-builtins": "error",
+    "no-regex-spaces": "error",
+    "no-unexpected-multiline": "error",
+    "no-useless-assignment": "error",
+    "preserve-caught-error": "error",
+    "@typescript-eslint/no-empty-object-type": "error",
+    "@typescript-eslint/no-namespace": "error",
+    "@typescript-eslint/no-require-imports": "error",
+    "@typescript-eslint/no-unnecessary-type-constraint": "error",
+    "@typescript-eslint/no-unsafe-function-type": "error",
     "@eslint-community/eslint-comments/require-description": "error",
     "@eslint-community/eslint-comments/no-unlimited-disable": "error",
     "@eslint-community/eslint-comments/no-duplicate-disable": "error",
@@ -45,6 +61,10 @@
     {
       "files": ["**/*.ts", "**/*.tsx"],
       "rules": {
+        "no-var": "error",
+        "prefer-const": "error",
+        "prefer-rest-params": "error",
+        "prefer-spread": "error",
         "solid/jsx-no-duplicate-props": "error",
         "solid/jsx-no-undef": ["error", { "typescriptEnabled": true }],
         "solid/jsx-uses-vars": "error",
@@ -100,12 +120,22 @@
       }
     },
     {
+      // TypeScript checks both of these in .ts files.
+      "files": ["**/*.mjs"],
+      "rules": {
+        "no-redeclare": "error",
+        "no-undef": "error"
+      }
+    },
+    {
+      // Tests keep their assertions for now.
       "files": ["**/__tests__/**"],
       "rules": {
         "@typescript-eslint/no-unnecessary-type-assertion": "off"
       }
     },
     {
+      // These signals are the reactive-spread source under test.
       "files": ["src/components/__tests__/custom-pages.test.tsx"],
       "rules": {
         "solid/no-unused-signal": "off"
