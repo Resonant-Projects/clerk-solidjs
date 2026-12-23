@@ -43,7 +43,7 @@ again.
 ```tsx
 const { user } = useUser();
 const setPrimaryEmail = useReverification((emailAddressId: string) =>
-  user()!.update({ primaryEmailAddressId: emailAddressId })
+  user()?.update({ primaryEmailAddressId: emailAddressId })
 );
 ```
 

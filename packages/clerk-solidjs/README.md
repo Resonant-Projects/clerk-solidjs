@@ -273,7 +273,7 @@ export default function SignInForm() {
   };
 
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={(event) => void submit(event)}>
       <input onInput={(e) => setIdentifier(e.currentTarget.value)} />
       <Show when={errors.fields.identifier}>{(e) => <p>{e().message}</p>}</Show>
       <input type="password" onInput={(e) => setPassword(e.currentTarget.value)} />
