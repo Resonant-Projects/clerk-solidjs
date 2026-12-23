@@ -52,7 +52,7 @@ if (!fs.existsSync(envFile)) {
 // this process for the build as well as the server.
 process.loadEnvFile(envFile);
 
-// CI=true stops tsup-preset-solid from rewriting the package's package.json.
+// CI=true, as GitHub Actions sets it, so a local run matches the CI job.
 const run = (command, commandArgs, cwd) =>
   execFileSync(command, commandArgs, {
     cwd,

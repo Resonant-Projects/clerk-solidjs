@@ -182,6 +182,7 @@ These are experimental in `@clerk/react` too.
 ### Email links
 
 `useEmailLink(() => signIn)` returns `startEmailLinkFlow(params)` and `cancelEmailLinkFlow()`, as
-`@clerk/react` does. The flow is cancelled when the component unmounts, or when the accessor returns
-another resource. Before 4.3 they were accessors, called as `startEmailLinkFlow()(params)`. That
-still works, with a deprecation warning.
+`@clerk/react` does. `signIn` is a Core 2 resource, such as `signIn()` from the `/legacy` entry's
+`useSignIn()`, not the Core 3 hook's. The flow is cancelled when the component unmounts, or when the
+accessor returns another resource. Before 4.3 they were accessors, called as
+`startEmailLinkFlow()(params)`. That still works, with a deprecation warning.

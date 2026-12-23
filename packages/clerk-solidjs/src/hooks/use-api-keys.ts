@@ -41,8 +41,7 @@ export function useAPIKeys<T extends UseAPIKeysParams>(params?: Accessor<T>): Us
 
   recordTelemetryOnce(clerk, () => eventMethodCalled('useAPIKeys'));
 
-  // eslint-disable-next-line @typescript-eslint/no-unnecessary-type-assertion -- tsgo, which runs type-check, rejects the defaults as T without it.
-  const safeValues = createSafeValues(() => params?.(), {
+  const safeValues = createSafeValues<UseAPIKeysParams>(() => params?.(), {
     initialPage: 1,
     pageSize: 10,
     keepPreviousData: false,
@@ -50,7 +49,7 @@ export function useAPIKeys<T extends UseAPIKeysParams>(params?: Accessor<T>): Us
     subject: '',
     query: '',
     enabled: true
-  } as UseAPIKeysParams);
+  });
 
   const hookParams = createMemo((): GetAPIKeysParams => ({
     initialPage: safeValues().initialPage,
