@@ -30,10 +30,10 @@
     "@changesets/cli": "^3.2.0",
     "@clerk/backend": "^3.41.0",
     "@clerk/testing": "^2.3.22",
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.1",
     "husky": "^9.1.7",
     "pkg-pr-new": "0.0.95",
-    "playwright": "1.65.2",
+    "playwright": "1.66.1",
     "rimraf": "^6.1.4",
     "turbo": "^2.11.14"
   },
