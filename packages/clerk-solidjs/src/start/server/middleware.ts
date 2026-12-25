@@ -225,8 +225,8 @@ export const clerkMiddleware = (
       const authenticateFn = createAuthenticate(clerkRequest, requestState);
       const locals = clerkLocals(event.locals);
       locals[CLERK_LOCALS] = { requestState, authenticate: authenticateFn };
-      // The session object, as before, even when a machine token authenticated
-      // the request: those are only returned by auth({ acceptsToken }).
+      // Always the session object, even when a machine token authenticated the
+      // request: only auth({ acceptsToken }) returns machine auth objects.
       const sessionAuth = authenticateFn() as SessionAuthObjectWithRedirect;
       locals.auth = sessionAuth;
       locals.clerkInitialState = getResponseClerkState(requestState, loadedOptions);
