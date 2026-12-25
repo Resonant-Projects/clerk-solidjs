@@ -135,6 +135,27 @@
       }
     },
     {
+      // A test that cannot fail, or never runs, is worse than none. `categories`
+      // does not reach a plugin added in an override, so list each rule.
+      "files": ["**/__tests__/**"],
+      "plugins": ["typescript", "vitest"],
+      "rules": {
+        "vitest/expect-expect": [
+          "error",
+          { "assertFunctionNames": ["expect", "expectTypeOf", "assertType", "rejectsWithReason"] }
+        ],
+        // The second argument is the failure message.
+        "vitest/valid-expect": ["error", { "maxArgs": 2 }],
+        "vitest/valid-expect-in-promise": "error",
+        "vitest/require-awaited-expect-poll": "error",
+        "vitest/require-to-throw-message": "error",
+        "vitest/no-standalone-expect": "error",
+        "vitest/no-focused-tests": "error",
+        "vitest/no-disabled-tests": "error",
+        "vitest/no-identical-title": "error"
+      }
+    },
+    {
       // These signals are the reactive-spread source under test.
       "files": ["src/components/__tests__/custom-pages.test.tsx"],
       "rules": {

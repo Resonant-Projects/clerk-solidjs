@@ -84,7 +84,7 @@ describe('<SignUpButton/>', () => {
 
   it('uses text passed as children', async () => {
     render(() => <SignUpButton>text</SignUpButton>);
-    screen.getByText('text');
+    expect(screen.getByText('text').tagName).toBe('BUTTON');
   });
 
   it('throws if multiple children provided', async () => {
@@ -95,6 +95,6 @@ describe('<SignUpButton/>', () => {
           <button>2</button>
         </SignUpButton>
       ));
-    }).toThrow();
+    }).toThrow(/multiple children components/);
   });
 });

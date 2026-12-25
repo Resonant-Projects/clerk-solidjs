@@ -516,6 +516,6 @@ describe('useRoutingProps', () => {
     expect(() =>
       // RoutingOptions rejects this combination at compile time too.
       useRoutingProps('SignIn', { routing: 'hash', path: '/sign-in' } as any)
-    ).toThrow();
+    ).toThrow(/`path` prop will only be respected/);
   });
 });

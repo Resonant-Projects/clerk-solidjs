@@ -43,7 +43,7 @@ describe('<SignOutButton />', () => {
 
   it('uses text passed as children', async () => {
     render(() => <SignOutButton>text</SignOutButton>);
-    screen.getByText('text');
+    expect(screen.getByText('text').tagName).toBe('BUTTON');
   });
 
   it('throws if multiple children provided', async () => {
@@ -54,6 +54,6 @@ describe('<SignOutButton />', () => {
           <button>2</button>
         </SignOutButton>
       ));
-    }).toThrow();
+    }).toThrow(/multiple children components/);
   });
 });
