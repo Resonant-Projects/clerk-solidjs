@@ -101,7 +101,7 @@ export type AdditionalStateOptions = SignInFallbackRedirectUrl &
   SignInForceRedirectUrl &
   SignUpForceRedirectUrl;
 
-/** Throws the returned Response to redirect, like `redirect()` from @solidjs/router. */
+/** Returns a redirect Response for the caller to throw, like `redirect()` from @solidjs/router. */
 type RedirectFn = (options?: {
   /** Where to come back after signing in; defaults to the current URL. `null` for none. */
   returnBackUrl?: string | URL | null;

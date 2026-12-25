@@ -10,7 +10,7 @@ afterEach(() => {
 });
 
 describe('AuthenticateWithRedirectCallback', () => {
-  // handleRedirectCallback now rejects when clerk-js does, as in
+  // handleRedirectCallback rejects when clerk-js does, as in
   // @clerk/react. The component has nobody to hand the error to, so it must
   // not leave the rejection unhandled.
   it('does not leave a rejected handleRedirectCallback unhandled', async () => {

@@ -82,8 +82,9 @@ export type UseReverificationOptions<Args extends any[] = any[]> = {
 };
 
 /**
- * `useReverification()`'s options with `passReverificationResult`, kept apart
- * from `UseReverificationOptions` so that type stays as it was before the flag.
+ * `useReverification()`'s options with `passReverificationResult`. A separate
+ * type because the flag changes what `onNeedsReverification` receives: its
+ * `complete` takes a `ReverificationResult`.
  */
 export type UseReverificationResultOptions<Args extends any[] = any[]> = {
   /**
@@ -170,8 +171,9 @@ export function useReverification<Fetcher extends (...args: any[]) => Promise<an
 // The opt-in fetcher must accept `undefined` first, as the first call passes
 // it. That check is on the parameter, not on `Fetcher`'s constraint, so
 // `useReverification<typeof fetcher>` and `typeof useReverification<...>`
-// still instantiate for any fetcher, as in 4.4.0. `UseReverificationOptions` does not allow the flag, so options that set
-// it, inline or stored, cannot reach the second overload and skip that check.
+// instantiate for any fetcher. `UseReverificationOptions` does not allow the
+// flag, so options that set it, inline or stored, cannot reach the second
+// overload and skip that check.
 export function useReverification(
   fetcher: (...args: any[]) => Promise<any> | undefined,
   options?: UseReverificationOptions | UseReverificationResultOptions
@@ -211,8 +213,8 @@ export function useReverification(
             code: 'reverification_cancelled'
           })
         );
-      // Without the option the value is ignored, as before it existed, so a
-      // promise handed to `complete` cannot hold up or reject the retry.
+      // Without the option the value is ignored, so a promise handed to
+      // `complete` cannot hold up or reject the retry.
       const complete = (reverificationResult?: ReverificationResult) =>
         resolve(passResult ? reverificationResult : undefined);
 
