@@ -265,10 +265,12 @@ describe('IsomorphicClerk Core 3 loading', () => {
 
     await loadedClerk(isomorphicClerk);
     // After load too: neither call throws on the older clerk-js.
-    isomorphicClerk.__internal_mountConfigureDirectorySync(node);
-    isomorphicClerk.__internal_unmountConfigureDirectorySync(node);
-    isomorphicClerk.__internal_mountOAuthDeviceVerification(node);
-    isomorphicClerk.__internal_unmountOAuthDeviceVerification(node);
+    expect(() => {
+      isomorphicClerk.__internal_mountConfigureDirectorySync(node);
+      isomorphicClerk.__internal_unmountConfigureDirectorySync(node);
+      isomorphicClerk.__internal_mountOAuthDeviceVerification(node);
+      isomorphicClerk.__internal_unmountOAuthDeviceVerification(node);
+    }).not.toThrow();
   });
 
   it('passes addListener options given before load to clerk-js', async () => {

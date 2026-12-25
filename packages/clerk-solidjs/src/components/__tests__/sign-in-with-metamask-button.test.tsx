@@ -43,7 +43,7 @@ describe('<SignInWithMetamaskButton/>', () => {
 
   it('uses text passed as children', () => {
     render(() => <SignInWithMetamaskButton>text</SignInWithMetamaskButton>);
-    screen.getByText('text');
+    expect(screen.getByText('text').tagName).toBe('BUTTON');
   });
 
   it('throws if multiple children provided', () => {
@@ -54,6 +54,6 @@ describe('<SignInWithMetamaskButton/>', () => {
           <button>2</button>
         </SignInWithMetamaskButton>
       ));
-    }).toThrow();
+    }).toThrow(/multiple children components/);
   });
 });

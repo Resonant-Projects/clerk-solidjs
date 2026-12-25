@@ -201,7 +201,7 @@ describe('useReverification error handling edge cases', () => {
     const { clerkJS } = createRedirectClerk();
     const run = wrap(clerkJS, async () => new Response('not-json', { status: 500 }));
 
-    await expect(run()).rejects.toThrow();
+    await expect(run()).rejects.toThrow(SyntaxError);
     expect(clerkJS.__internal_openReverification).not.toHaveBeenCalled();
   });
 });
