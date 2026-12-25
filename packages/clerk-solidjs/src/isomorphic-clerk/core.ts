@@ -144,10 +144,10 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
 
   constructor(options: IsomorphicClerkOptions) {
     super();
-    const { Clerk = null, publishableKey } = options || {};
+    const { Clerk = null, publishableKey } = options;
     this.#publishableKey = publishableKey;
-    this.#proxyUrl = options?.proxyUrl;
-    this.#domain = options?.domain;
+    this.#proxyUrl = options.proxyUrl;
+    this.#domain = options.domain;
     this.options = options;
     this.Clerk = Clerk;
     this.mode = inBrowser() ? 'browser' : 'server';
@@ -156,7 +156,7 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
     setClerkJSLoadingErrorPackageName(PACKAGE_NAME);
     // Options can be a Solid props proxy, which ignores writes, so the
     // default is kept here and passed to clerk-js explicitly.
-    this.#sdkMetadata = options?.sdkMetadata ?? SDK_METADATA;
+    this.#sdkMetadata = options.sdkMetadata ?? SDK_METADATA;
 
     this.#eventBus.emit(clerkEvents.Status, 'loading');
     this.#eventBus.prioritizedOn(clerkEvents.Status, (status) => (this.#status = status));
