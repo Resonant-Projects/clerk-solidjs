@@ -28,13 +28,12 @@ const requestRuntime = (): Record<string, any> | undefined => {
  */
 export const getEnvVariable = (
   name: string,
-  defaultValue = '',
   context: Record<string, any> | undefined = requestRuntime()
-): string => getSharedEnvVariable(name, context) || defaultValue;
+): string => getSharedEnvVariable(name, context) || '';
 
 /** `VITE_<name>` (exposed to the browser by Vite), then `<name>`. */
 const getPublicEnvVariable = (name: string, context?: Record<string, any>) =>
-  getEnvVariable(`VITE_${name}`, '', context) || getEnvVariable(name, '', context);
+  getEnvVariable(`VITE_${name}`, context) || getEnvVariable(name, context);
 
 export const getPublicEnvVariables = () => {
   const context = requestRuntime();
@@ -49,7 +48,7 @@ export const getPublicEnvVariables = () => {
     proxyUrl: get('CLERK_PROXY_URL'),
     signInUrl: get('CLERK_SIGN_IN_URL'),
     signUpUrl: get('CLERK_SIGN_UP_URL'),
-    clerkJsUrl: get('CLERK_JS_URL') || getEnvVariable('CLERK_JS', '', context),
+    clerkJsUrl: get('CLERK_JS_URL') || getEnvVariable('CLERK_JS', context),
     clerkJsVersion: get('CLERK_JS_VERSION'),
     clerkUIUrl: get('CLERK_UI_URL'),
     clerkUIVersion: get('CLERK_UI_VERSION'),

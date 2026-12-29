@@ -38,7 +38,7 @@ import {
   createPortalIdFactory,
   type CustomElement,
   type CustomElementHandlers,
-  renderProp
+  renderChildren
 } from './custom-element-portals';
 
 /*
@@ -306,7 +306,7 @@ export const buildCustomPages = (
           unmountIcon: icon.unmount
         });
         elements.push(
-          { id: `content:${id}`, render: renderProp(props, 'children') },
+          { id: `content:${id}`, render: renderChildren(props) },
           { id: `icon:${id}`, render: token.icon }
         );
       } else {
