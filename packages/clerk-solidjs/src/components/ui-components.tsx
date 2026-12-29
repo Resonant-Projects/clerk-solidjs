@@ -111,7 +111,6 @@ export const OrganizationList = withClerk(
   { component: 'OrganizationList', renderWhileLoading: true }
 );
 
-/** Clerk's profile modal is open; `cl-` classes are Clerk's stable appearance hooks. */
 export const GoogleOneTap = withClerk(
   (props: WithClerkProp<GoogleOneTapProps>) => {
     const rest = omit(props, 'clerk');

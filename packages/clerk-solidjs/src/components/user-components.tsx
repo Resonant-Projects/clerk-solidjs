@@ -243,6 +243,7 @@ export const UserButton: UserButtonExportType = Object.assign(_UserButton, {
   __experimental_Outlet: UserButtonOutlet
 });
 
+/** Clerk's profile modal is open; `cl-` classes are Clerk's stable appearance hooks. */
 const isUserProfileModalOpen = () =>
   typeof document !== 'undefined' &&
   document.querySelector('.cl-modalContent .cl-userProfile-root') !== null;

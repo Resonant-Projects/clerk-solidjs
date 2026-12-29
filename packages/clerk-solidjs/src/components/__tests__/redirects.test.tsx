@@ -17,8 +17,8 @@ import {
 } from '../..';
 import { createFakeClerkJS, TEST_PUBLISHABLE_KEY } from '../../__tests__/helpers/fake-clerk-js';
 
-// clerk-js reads its options synchronously, which is what used to make a
-// tracking effect redirect again when a prop changed.
+// clerk-js reads its options synchronously, so a redirect called from a
+// tracking effect would run again when a prop changed.
 const readsOptions = () =>
   vi.fn(async (options?: object) => {
     JSON.stringify(options);
