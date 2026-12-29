@@ -1,7 +1,7 @@
 import { RedirectToSignIn, Show, useUser } from "@resonant-projects/clerk-solidjs";
 
-// Without a server, the browser guards the page: a signed-out visitor is sent
-// to sign-in and comes back here afterwards.
+// The browser guards this page: a signed-out visitor is sent to sign-in and
+// comes back here afterwards. See me.tsx for a check on the server.
 export default function Protected() {
   const { user } = useUser();
   return (
