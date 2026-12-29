@@ -5,15 +5,8 @@ import type {
   ShowWhenCondition
 } from '@clerk/shared/types';
 import type { JSX } from '@solidjs/web';
-import {
-  createMemo,
-  Match,
-  omit,
-  onSettled,
-  ParentProps,
-  Show as SolidShow,
-  Switch
-} from 'solid-js';
+import type { ParentProps } from 'solid-js';
+import { createMemo, Match, omit, onSettled, Show as SolidShow, Switch } from 'solid-js';
 import { useClerkLoadState } from '../contexts/clerk-status';
 import { useAssertWrappedByClerkProvider } from '../hooks/use-assert-wrapped-by-clerk-provider';
 import { useAuth } from '../hooks/use-auth';

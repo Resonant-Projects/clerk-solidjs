@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript"],
+  "plugins": ["typescript", "import"],
   "categories": {
     "correctness": "error"
   },
@@ -44,6 +44,12 @@
     "@eslint-community/eslint-comments/no-unused-enable": "error",
     "@eslint-community/eslint-comments/no-aggregating-enable": "error",
     "@eslint-community/eslint-comments/disable-enable-pair": ["error", { "allowWholeFile": true }],
+    // Computed access on a namespace import is checked by TypeScript.
+    "import/namespace": ["error", { "allowComputed": true }],
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+    "import/no-mutable-exports": "error",
+    "import/no-self-import": "error",
     "@typescript-eslint/no-explicit-any": "off",
     "@typescript-eslint/ban-ts-comment": [
       "error",
@@ -97,6 +103,12 @@
         "solid/reactivity": "error",
         "solid/self-closing-comp": "error",
         "solid/style-prop": "error",
+        // Tests type `importOriginal` with `typeof import('...')`.
+        "@typescript-eslint/consistent-type-imports": [
+          "error",
+          { "disallowTypeAnnotations": false }
+        ],
+        "@typescript-eslint/no-import-type-side-effects": "error",
         "@typescript-eslint/await-thenable": "error",
         "@typescript-eslint/no-floating-promises": "error",
         "@typescript-eslint/no-misused-promises": "error",
@@ -138,7 +150,7 @@
       // A test that cannot fail, or never runs, is worse than none. `categories`
       // does not reach a plugin added in an override, so list each rule.
       "files": ["**/__tests__/**"],
-      "plugins": ["typescript", "vitest"],
+      "plugins": ["typescript", "import", "vitest"],
       "rules": {
         "vitest/expect-expect": [
           "error",

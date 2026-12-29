@@ -6,18 +6,18 @@ import type {
 } from '@clerk/shared/types';
 import { logErrorInDevMode } from '@clerk/shared/utils';
 import type { JSX } from '@solidjs/web';
+import type { ParentProps } from 'solid-js';
 import {
   createContext,
   createEffect,
   createMemo,
   createSignal,
   omit,
-  ParentProps,
   Show,
   untrack,
   useContext
 } from 'solid-js';
-import { IsomorphicClerk } from '../isomorphic-clerk';
+import type { IsomorphicClerk } from '../isomorphic-clerk';
 import type { WithClerkProp } from '../types';
 import { createCustomElementPortals } from '../utils/custom-element-portals';
 import {

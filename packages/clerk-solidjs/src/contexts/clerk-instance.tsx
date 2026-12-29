@@ -1,6 +1,7 @@
-import { LoadedClerk } from '@clerk/shared/types';
+import type { LoadedClerk } from '@clerk/shared/types';
 import type { JSX } from '@solidjs/web';
-import { Accessor, createContext, useContext } from 'solid-js';
+import type { Accessor } from 'solid-js';
+import { createContext, useContext } from 'solid-js';
 
 const ClerkInstanceContext = createContext<Accessor<LoadedClerk> | null>(null);
 

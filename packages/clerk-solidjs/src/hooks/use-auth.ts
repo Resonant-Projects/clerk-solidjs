@@ -6,7 +6,8 @@ import type {
   PendingSessionOptions,
   SignOut
 } from '@clerk/shared/types';
-import { Accessor, createMemo } from 'solid-js';
+import type { Accessor } from 'solid-js';
+import { createMemo } from 'solid-js';
 import { useAuthContext } from '../contexts/auth';
 import { useIsomorphicClerkContext } from '../contexts/isomorphic-clerk';
 import { errorThrower } from '../errors/error-thrower';

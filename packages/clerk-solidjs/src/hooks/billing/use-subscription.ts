@@ -1,6 +1,7 @@
 import { eventMethodCalled } from '@clerk/shared/telemetry';
 import type { BillingSubscriptionResource, ForPayerType } from '@clerk/shared/types';
-import { Accessor, createMemo } from 'solid-js';
+import type { Accessor } from 'solid-js';
+import { createMemo } from 'solid-js';
 import { useIsomorphicClerkContext } from '../../contexts/isomorphic-clerk';
 import { useOrganizationContext } from '../../contexts/organization';
 import { useUserContext } from '../../contexts/user';

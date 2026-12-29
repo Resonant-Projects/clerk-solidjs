@@ -7,7 +7,8 @@ import type {
   SignUpResource,
   StartEmailLinkFlowParams
 } from '@clerk/shared/types';
-import { Accessor, createEffect } from 'solid-js';
+import type { Accessor } from 'solid-js';
+import { createEffect } from 'solid-js';
 
 type EmailLinkable = SignUpResource | EmailAddressResource | SignInResource;
 

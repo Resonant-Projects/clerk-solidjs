@@ -1,5 +1,6 @@
 import type { DeriveStateReturnType } from '@clerk/shared/deriveState';
-import { Accessor, createMemo } from 'solid-js';
+import type { Accessor } from 'solid-js';
+import { createMemo } from 'solid-js';
 import { createContextProviderAndHook } from '../utils/create-context-provider-and-hook';
 
 /**

@@ -1,13 +1,6 @@
 import type { JSX } from '@solidjs/web';
-import {
-  Accessor,
-  Component,
-  createEffect,
-  createSignal,
-  onCleanup,
-  Show,
-  untrack
-} from 'solid-js';
+import type { Accessor, Component } from 'solid-js';
+import { createEffect, createSignal, onCleanup, Show, untrack } from 'solid-js';
 import { usePortalRoot } from '../contexts/portal';
 import type { MountProps, OpenProps } from '../types';
 
