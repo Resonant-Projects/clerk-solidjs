@@ -1,5 +1,6 @@
 import type { JSX } from '@solidjs/web';
 import { isServer, Portal } from '@solidjs/web';
+import type { ParentProps } from 'solid-js';
 import { createEffect, createMemo, createStore, For, Show } from 'solid-js';
 
 /**
@@ -11,22 +12,17 @@ export type CustomElement = {
   render: () => JSX.Element;
 };
 
-const renderCache = new WeakMap<object, Map<string, () => JSX.Element>>();
+const renderCache = new WeakMap<object, () => JSX.Element>();
 
 /**
- * Returns one render function per token props object and key, so rebuilding
- * the elements keeps the same function for a token that did not change.
+ * Returns one render function per token props object, so rebuilding the
+ * elements keeps the same function for a token that did not change.
  */
-export const renderProp = (props: object, key: 'children' | 'labelIcon'): (() => JSX.Element) => {
-  let byKey = renderCache.get(props);
-  if (!byKey) {
-    byKey = new Map();
-    renderCache.set(props, byKey);
-  }
-  let render = byKey.get(key);
+export const renderChildren = (props: object): (() => JSX.Element) => {
+  let render = renderCache.get(props);
   if (!render) {
-    render = () => (props as Record<string, JSX.Element>)[key];
-    byKey.set(key, render);
+    render = () => (props as ParentProps).children;
+    renderCache.set(props, render);
   }
   return render;
 };
