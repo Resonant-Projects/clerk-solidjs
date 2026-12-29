@@ -1,6 +1,6 @@
 import type { InternalClerkScriptProps } from '@clerk/shared/types';
 import { getPublicEnvVariables } from '../utils/env';
-import { SolidStartClerkProviderProps } from './types';
+import type { SolidStartClerkProviderProps } from './types';
 
 type SolidStartProviderAndInitialProps = Omit<SolidStartClerkProviderProps, 'children'>;
 

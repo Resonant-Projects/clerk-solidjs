@@ -8,10 +8,11 @@ import type {
   OrganizationSuggestionResource,
   UserOrganizationInvitationResource
 } from '@clerk/shared/types';
-import { Accessor, createMemo } from 'solid-js';
+import type { Accessor } from 'solid-js';
+import { createMemo } from 'solid-js';
 import { useClerkInstanceContext } from '../contexts/clerk-instance';
 import { useUserContext } from '../contexts/user';
-import { IsomorphicClerk } from '../isomorphic-clerk';
+import type { IsomorphicClerk } from '../isomorphic-clerk';
 import { createCacheKeys, type ResourceCacheStableKey, STABLE_KEYS } from '../query/keys';
 import type { PagesOrInfiniteOptions, PaginatedHookConfig, PaginatedResources } from '../types';
 import { useAssertWrappedByClerkProvider } from './use-assert-wrapped-by-clerk-provider';

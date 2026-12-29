@@ -1,4 +1,5 @@
-import { Accessor, createEffect, untrack } from 'solid-js';
+import type { Accessor } from 'solid-js';
+import { createEffect, untrack } from 'solid-js';
 import { useIsomorphicClerkContext } from '../contexts/isomorphic-clerk';
 
 /**

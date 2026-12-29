@@ -7,7 +7,8 @@ import type {
   OAuthDeviceVerificationResult,
   SubmitOAuthDeviceVerificationParams
 } from '@clerk/shared/types';
-import { Accessor, createSignal, untrack } from 'solid-js';
+import type { Accessor } from 'solid-js';
+import { createSignal, untrack } from 'solid-js';
 import { useIsomorphicClerkContext } from '../contexts/isomorphic-clerk';
 import { useAssertWrappedByClerkProvider } from './use-assert-wrapped-by-clerk-provider';
 import { recordTelemetryOnce } from './utils';

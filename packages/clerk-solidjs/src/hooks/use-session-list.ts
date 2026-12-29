@@ -2,7 +2,7 @@ import { eventMethodCalled } from '@clerk/shared/telemetry';
 import { createMemo } from 'solid-js';
 import { useClerkInstanceContext } from '../contexts/clerk-instance';
 import { useClientContext } from '../contexts/client';
-import { IsomorphicClerk } from '../isomorphic-clerk';
+import type { IsomorphicClerk } from '../isomorphic-clerk';
 import { useAssertWrappedByClerkProvider } from './use-assert-wrapped-by-clerk-provider';
 import { recordTelemetryOnce } from './utils';
 

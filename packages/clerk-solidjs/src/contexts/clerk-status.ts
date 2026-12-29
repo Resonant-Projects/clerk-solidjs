@@ -1,5 +1,6 @@
 import type { ClerkStatus } from '@clerk/shared/types';
-import { Accessor, createContext, useContext } from 'solid-js';
+import type { Accessor } from 'solid-js';
+import { createContext, useContext } from 'solid-js';
 
 export type ClerkLoadState = {
   /** `'loading'`, `'ready'`, `'degraded'` or `'error'`, as clerk-js reports it. */

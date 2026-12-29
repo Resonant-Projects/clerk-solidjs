@@ -7,15 +7,8 @@ import type {
   Resources
 } from '@clerk/shared/types';
 import type { JSX } from '@solidjs/web';
-import {
-  Accessor,
-  createEffect,
-  createMemo,
-  createSignal,
-  onCleanup,
-  onSettled,
-  untrack
-} from 'solid-js';
+import type { Accessor } from 'solid-js';
+import { createEffect, createMemo, createSignal, onCleanup, onSettled, untrack } from 'solid-js';
 import { IsomorphicClerk } from '../isomorphic-clerk';
 import { clearAuthenticatedQueries } from '../query/clerk-query-client';
 import type { IsomorphicClerkOptions } from '../types';

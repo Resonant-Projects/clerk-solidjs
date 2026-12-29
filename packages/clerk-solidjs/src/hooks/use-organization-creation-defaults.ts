@@ -3,7 +3,7 @@ import type {
   ClerkAPIResponseError,
   OrganizationCreationDefaultsResource
 } from '@clerk/shared/types';
-import { Accessor } from 'solid-js';
+import type { Accessor } from 'solid-js';
 import { useClerkLoadState } from '../contexts/clerk-status';
 import { useIsomorphicClerkContext } from '../contexts/isomorphic-clerk';
 import { useUserContext } from '../contexts/user';

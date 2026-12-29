@@ -1,5 +1,5 @@
-import { SessionResource } from '@clerk/shared/types';
-import { Accessor } from 'solid-js';
+import type { SessionResource } from '@clerk/shared/types';
+import type { Accessor } from 'solid-js';
 import { createContextProviderAndHook } from '../utils/create-context-provider-and-hook';
 
 export const [SessionContextProvider, useSessionContext] = createContextProviderAndHook(

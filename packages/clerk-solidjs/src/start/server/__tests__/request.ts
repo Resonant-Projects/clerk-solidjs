@@ -1,6 +1,6 @@
 import { commitEventResponse, createRequestEvent } from '@solidjs/web';
 import { provideRequestEvent } from '@solidjs/web/storage';
-import { clerkMiddleware } from '../middleware';
+import type { clerkMiddleware } from '../middleware';
 import type { ClerkRequestEvent } from '../types';
 
 export const requestEvent = (

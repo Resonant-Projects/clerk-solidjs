@@ -1,7 +1,8 @@
 import type { RoutingOptions } from '@clerk/shared/types';
 import { useResolvedPath } from '@solidjs/router';
 import type { JSX } from '@solidjs/web';
-import { Accessor, merge, untrack } from 'solid-js';
+import type { Accessor } from 'solid-js';
+import { merge, untrack } from 'solid-js';
 import {
   OrganizationList as BaseOrganizationList,
   OrganizationProfile as BaseOrganizationProfile,

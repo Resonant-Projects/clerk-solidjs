@@ -1,6 +1,7 @@
 import { eventMethodCalled } from '@clerk/shared/telemetry';
 import type { APIKeyResource, GetAPIKeysParams } from '@clerk/shared/types';
-import { Accessor, createMemo } from 'solid-js';
+import type { Accessor } from 'solid-js';
+import { createMemo } from 'solid-js';
 import { useClerkLoadState } from '../contexts/clerk-status';
 import { useIsomorphicClerkContext } from '../contexts/isomorphic-clerk';
 import { useUserContext } from '../contexts/user';

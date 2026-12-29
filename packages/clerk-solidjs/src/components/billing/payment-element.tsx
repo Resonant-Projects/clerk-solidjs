@@ -5,8 +5,8 @@ import type {
   ForPayerType
 } from '@clerk/shared/types';
 import type { JSX } from '@solidjs/web';
+import type { Accessor } from 'solid-js';
 import {
-  Accessor,
   createContext,
   createEffect,
   createMemo,

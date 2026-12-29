@@ -1,8 +1,8 @@
 import { OAuthTokenExchangeError, TokenVerificationError } from '@clerk/backend/errors';
 import { expectTypeOf } from 'expect-type';
 import { describe, expect, it, vi } from 'vitest';
-import type { Session, User } from '../index';
-import { clerkClient, createClerkClient, verifyToken } from '../index';
+import type { Session, User, createClerkClient } from '../index';
+import { clerkClient, verifyToken } from '../index';
 
 // clerkClient() and createClerkClient() hand back @clerk/backend's client, so
 // Backend API methods Clerk adds reach SolidStart apps without changes here.

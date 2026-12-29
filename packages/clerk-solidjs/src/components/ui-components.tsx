@@ -15,7 +15,7 @@ import type {
   WaitlistProps
 } from '@clerk/shared/types';
 import { omit } from 'solid-js';
-import { IsomorphicClerk } from '../isomorphic-clerk';
+import type { IsomorphicClerk } from '../isomorphic-clerk';
 import type { WithClerkProp } from '../types';
 import { ClerkComponentHost as Portal, type FallbackProp } from './clerk-component-host';
 import { withClerk } from './with-clerk';

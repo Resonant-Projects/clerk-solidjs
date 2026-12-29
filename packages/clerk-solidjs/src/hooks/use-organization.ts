@@ -11,7 +11,8 @@ import type {
   OrganizationMembershipRequestResource,
   OrganizationMembershipResource
 } from '@clerk/shared/types';
-import { Accessor, createMemo } from 'solid-js';
+import type { Accessor } from 'solid-js';
+import { createMemo } from 'solid-js';
 import { useClerkInstanceContext } from '../contexts/clerk-instance';
 import { useOrganizationContext } from '../contexts/organization';
 import { useSessionContext } from '../contexts/session';

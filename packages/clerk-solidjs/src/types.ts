@@ -23,7 +23,7 @@ import type {
   Without
 } from '@clerk/shared/types';
 import type { JSX, JSX as WebJSX } from '@solidjs/web';
-import { Accessor } from 'solid-js';
+import type { Accessor } from 'solid-js';
 import type { Appearance, Theme } from './vendor/clerk-ui-appearance';
 
 declare global {

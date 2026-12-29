@@ -1,5 +1,6 @@
 import type { LoadedClerk } from '@clerk/shared/types';
-import { Accessor, Component, Show } from 'solid-js';
+import type { Accessor, Component } from 'solid-js';
+import { Show } from 'solid-js';
 import { useClerkLoadState } from '../contexts/clerk-status';
 import { useIsomorphicClerkContext } from '../contexts/isomorphic-clerk';
 import { useAssertWrappedByClerkProvider } from '../hooks/use-assert-wrapped-by-clerk-provider';
