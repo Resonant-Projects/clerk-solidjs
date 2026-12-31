@@ -38,4 +38,16 @@ describe('the sign-in signal stand-in', () => {
 
     expect(signIn.clientTrustState).toBe('known');
   });
+
+  it('names reload() when the first factor verification is reloaded before clerk-js loads', () => {
+    const isomorphicClerk = new IsomorphicClerk({
+      publishableKey: 'pk_test_XXX',
+      Clerk: createClerkJS({}) as any
+    });
+    const signIn = isomorphicClerk.__internal_state.signInSignal().signIn!;
+
+    expect(() => signIn.firstFactorVerification.reload()).toThrow(
+      new Error('reload() called before Clerk is loaded')
+    );
+  });
 });

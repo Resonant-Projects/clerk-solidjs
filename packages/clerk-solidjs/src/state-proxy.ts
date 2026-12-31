@@ -32,7 +32,7 @@ const emptyVerification = (): VerificationResource => ({
   },
   pathRoot: '',
   reload: () => {
-    throw new Error('__internal_toSnapshot called before Clerk is loaded');
+    throw new Error('reload() called before Clerk is loaded');
   }
 });
 
