@@ -174,7 +174,7 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
       (this.options.experimental as { runtimeEnvironment?: string } | undefined)
         ?.runtimeEnvironment === 'headless'
     ) {
-      void this.#loadHeadlessClerk();
+      void this.#loadHeadlessClerk(this.Clerk);
     } else if (
       // A Clerk instance the app created carries its own key; a constructor
       // or the CDN build needs one here.
@@ -201,15 +201,10 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
    * and no window globals, as @clerk/react's `loadHeadlessClerk`. If it
    * fails, the status is `error` and `addOnLoaded` callbacks still run.
    */
-  async #loadHeadlessClerk(): Promise<void> {
+  async #loadHeadlessClerk(clerkProp: NonNullable<ClerkProp>): Promise<void> {
     try {
       // Inside the try: a constructor that throws is a failed load too.
-      const clerk = this.Clerk && this.#instantiate(this.Clerk);
-
-      if (!clerk) {
-        this.#eventBus.emit(clerkEvents.Status, 'error');
-        return;
-      }
+      const clerk = this.#instantiate(clerkProp);
 
       if (!clerk.loaded) {
         await clerk.load({ ...this.options, sdkMetadata: this.#sdkMetadata });
@@ -397,11 +392,7 @@ export abstract class IsomorphicClerkCore extends IsomorphicClerkQueue {
     this.loadedListeners = [];
   };
 
-  private hydrateClerkJS = (clerkjs: BrowserClerk | HeadlessBrowserClerk | undefined) => {
-    if (!clerkjs) {
-      throw new Error('Failed to hydrate latest Clerk JS');
-    }
-
+  private hydrateClerkJS = (clerkjs: BrowserClerk | HeadlessBrowserClerk) => {
     this.clerkjs = clerkjs;
 
     this.replayQueuedCalls(clerkjs);
