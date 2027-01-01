@@ -47,8 +47,8 @@ This project tracks [Clerk Core 3](https://clerk.com/docs) and `@clerk/react`:
 &#10004; [Custom pages](#custom-menu-items-and-pages) in `<UserProfile />`, `<UserButton />`, `<OrganizationProfile />` and `<OrganizationSwitcher />`  
 &#10004; [Hooks](https://clerk.com/docs/references/react/use-user)\*
 
-Server features in Vite start mode include [middleware](./SERVER.md#middleware)
-and [the server-side `auth()` helper](./SERVER.md#the-auth-helper).
+Server features in Vite start mode include [middleware](https://github.com/Resonant-Projects/clerk-solidjs/blob/master/packages/clerk-solidjs/SERVER.md#middleware)
+and [the server-side `auth()` helper](https://github.com/Resonant-Projects/clerk-solidjs/blob/master/packages/clerk-solidjs/SERVER.md#the-auth-helper).
 
 \* = Hooks with parameters have been altered to use the `Accessor<Params>` type for reactivity. For example:
 
@@ -64,7 +64,7 @@ useOrganizationList(() => ({ userMemberships: { infinite: true } }));
 - `@solidjs/router` `^2.0.0` for the `/start` UI entry
 - Node.js `>=22.12` and ES modules
 
-Use Clerk SolidJS v4 with Solid 1 or SolidStart. See [MIGRATION.md](./MIGRATION.md) for the v5 migration.
+Use Clerk SolidJS v4 with Solid 1 or SolidStart. See [MIGRATION.md](https://github.com/Resonant-Projects/clerk-solidjs/blob/master/packages/clerk-solidjs/MIGRATION.md) for the v5 migration.
 
 ### Installation
 
@@ -180,7 +180,7 @@ import { Show } from 'solid-js';
 ```
 
 4.0 removed `SignedIn`, `SignedOut` and `Protect`; see
-[MIGRATION.md](./MIGRATION.md).
+[MIGRATION.md](https://github.com/Resonant-Projects/clerk-solidjs/blob/master/packages/clerk-solidjs/MIGRATION.md).
 
 ### Loading state
 
@@ -289,7 +289,7 @@ The Core 2 hooks, with `isLoaded`, the client's `signIn` or `signUp` and
 
 ### Components and hooks
 
-See [Components](./COMPONENTS.md) for SSO callbacks, reverification, billing,
+See [Components](https://github.com/Resonant-Projects/clerk-solidjs/blob/master/packages/clerk-solidjs/COMPONENTS.md) for SSO callbacks, reverification, billing,
 custom pages and menus, Outlets, and email links.
 
 ### Clerk UI script
@@ -302,7 +302,7 @@ configure the scripts.
 
 ### Server integration
 
-See [Server integration](./SERVER.md) for start-mode middleware, `auth()`,
+See [Server integration](https://github.com/Resonant-Projects/clerk-solidjs/blob/master/packages/clerk-solidjs/SERVER.md) for start-mode middleware, `auth()`,
 webhooks, and route-aware components.
 
 ## For framework authors
