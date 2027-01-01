@@ -29,10 +29,7 @@
       ]
     },
     "lint:fix": {
-      "inputs": [
-        "$TURBO_DEFAULT$",
-        "$TURBO_ROOT$/packages/clerk-solidjs/.oxlintrc.json"
-      ]
+      "cache": false
     },
     "format": {},
     "format:check": {},
