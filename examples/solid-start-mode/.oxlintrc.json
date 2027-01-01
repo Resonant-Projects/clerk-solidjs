@@ -1,0 +1,8 @@
+{
+  "extends": ["../../packages/clerk-solidjs/.oxlintrc.json"],
+  "settings": {
+    "solid": {
+      "version": 2
+    }
+  }
+}

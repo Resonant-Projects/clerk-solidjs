@@ -22,8 +22,18 @@
       "cache": false,
       "persistent": true
     },
-    "lint": {},
-    "lint:fix": {},
+    "lint": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/clerk-solidjs/.oxlintrc.json"
+      ]
+    },
+    "lint:fix": {
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "$TURBO_ROOT$/packages/clerk-solidjs/.oxlintrc.json"
+      ]
+    },
     "format": {},
     "format:check": {},
     "type-check": {

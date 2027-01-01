@@ -1,0 +1,21 @@
+{
+  "extends": ["../../packages/clerk-solidjs/.oxlintrc.json"],
+  "settings": {
+    "solid": {
+      "version": 1
+    }
+  },
+  "overrides": [
+    {
+      // This app is on Solid 1. These rules ask for Solid 2 APIs or semantics.
+      "files": ["**/*.ts", "**/*.tsx"],
+      "rules": {
+        "solid/removed-api": "off",
+        "solid/no-single-arg-create-effect": "off",
+        "solid/no-write-in-pure-computation": "off",
+        "solid/prefer-onSettled-for-side-effects": "off",
+        "solid/prefer-structured-class": "off"
+      }
+    }
+  ]
+}
