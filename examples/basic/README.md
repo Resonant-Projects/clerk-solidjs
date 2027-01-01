@@ -1,32 +1,32 @@
-# SolidStart
+# Basic example
 
-Everything you need to build a Solid project, powered by [`solid-start`](https://start.solidjs.com);
+A Solid 1 app on SolidStart that uses `@resonant-projects/clerk-solidjs` v4, with server
+rendering, `clerkMiddleware()`, `auth()`, API routes and a webhook.
 
-## Creating a project
+## Run it
 
-```bash
-# create a new project in the current directory
-npm init solid@latest
+1. From the repository root, install the dependencies:
 
-# create a new project in my-app
-npm init solid@latest my-app
-```
+   ```sh
+   pnpm install
+   ```
 
-## Developing
+2. In `examples/basic`, copy `.env.example` to `.env.local` and fill in both keys from your
+   Clerk development instance.
 
-Once you've created a project and installed dependencies with `npm install` (or `pnpm install` or `yarn`), start a development server:
+3. Start the app:
 
-```bash
-npm run dev
+   ```sh
+   pnpm run dev
+   ```
 
-# or start the server and open the app in a new browser tab
-npm run dev -- --open
-```
+To run the production build, use `pnpm run build` and then `pnpm run start`. `pnpm run start`
+does not read `.env.local`, so set both keys in the environment.
 
-## Building
+## Where to look
 
-Solid apps are built with _presets_, which optimise your project for deployment to different environments.
-
-By default, `npm run build` will generate a Node app that you can run with `npm start`. To use a different preset, add it to the `devDependencies` in `package.json` and specify in your `app.config.js`.
-
-## This project was created with the [Solid CLI](https://solid-cli.netlify.app)
+- `src/middleware.ts`: `clerkMiddleware()` with a strict Content-Security-Policy
+- `src/entry-server.tsx`: passes the policy's nonce to SolidStart
+- `src/routes/protected/index.tsx`: `auth()` in a server query that redirects to sign-in
+- `src/routes/api/me.ts`: `auth()` in an API route
+- `src/routes/api/webhooks.ts`: verifies a Clerk webhook; needs `CLERK_WEBHOOK_SIGNING_SECRET`
