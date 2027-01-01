@@ -7,7 +7,7 @@ When contributing to this repository, please first discuss the change you wish t
 
 - [Contributing guide](#contributing-guide)
   - [Developing locally](#developing-locally)
-    - [Monorepo setup](#monorepo-setup)
+    - [Repository setup](#repository-setup)
     - [Prerequisites](#prerequisites)
     - [Setting up your local environment](#setting-up-your-local-environment)
     - [Documenting your changes](#documenting-your-changes)
@@ -79,14 +79,11 @@ When changing functionality or adding completely new code it's highly recommende
 Inside the repository you'll find two types of tests:
 
 1. Unit tests
-1. Integration tests
+1. End-to-end tests, in `e2e/`
 
 While changing a file inside a package, check if e.g. a `<name>.test.ts` file or a test inside a `__tests__` folder exists. If you add a completely new file, please add a unit test for it.
 
-If your change can't only be tested by unit tests, you should add/edit an integration test. You can find all necessary information about this in the [integration tests README](../integration/README.md).
-
-For this repository's real-instance browser coverage, build the repo and run the
-Playwright suite against `examples/basic`:
+If your change can't only be tested by unit tests, you should add/edit an end-to-end test. Build the repo and run the Playwright suite against the example apps:
 
 ```sh
 pnpm run build
@@ -97,10 +94,11 @@ The e2e suite needs a Clerk development instance configured through
 `VITE_CLERK_PUBLISHABLE_KEY` (or `CLERK_PUBLISHABLE_KEY`) and
 `CLERK_SECRET_KEY`.
 
-It runs against both example apps: `examples/basic` (SolidStart, where it also
-checks the middleware, `auth()` and API routes) and `examples/solid-vite` (a
-client-only app on Vite and `@solidjs/router`). `E2E_APPS=basic pnpm run e2e`
-runs only the SolidStart app. The organization spec needs Organizations turned
+It runs against three example apps: `examples/basic` (SolidStart, where it also
+checks the middleware, `auth()` and API routes), `examples/solid-vite` (a
+client-only app on Vite and `@solidjs/router`) and `examples/solid-start-mode`
+(Solid 2 start mode). `E2E_APPS=basic pnpm run e2e` runs only the SolidStart
+app. The organization spec needs Organizations turned
 on in the instance, and the billing spec needs billing for users with a public
 plan; each is skipped, and says why, when its feature is off. CI also runs the
 SolidStart app on the oldest SolidStart and `@solidjs/router` the peer ranges
@@ -220,7 +218,7 @@ If you are a paying Clerk customer looking for support, please reach out directl
 
 ## Localizations
 
-If you want to add or edit localizations (e.g. how a button text is translated to your language), you can check out the [`localizations` README](../packages/localizations/README.md).
+If you want to add or edit localizations (e.g. how a button text is translated to your language), change them in Clerk's [`@clerk/localizations`](https://github.com/clerk/javascript/tree/main/packages/localizations) package. This repository has no localizations of its own.
 
 ## Publishing packages
 
