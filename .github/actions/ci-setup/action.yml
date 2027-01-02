@@ -43,8 +43,9 @@ runs:
       with:
         node-version: ${{ inputs.node-version }}
         node-version-file: ${{ inputs.node-version == '' && '.node-version' || '' }}
-        package-manager-cache: ${{ inputs.skip-cache != 'true' }}
-        cache: ${{ inputs.skip-cache != 'true' && 'pnpm' || '' }}
+        # Self-hosted ARC pods pull through LAN Verdaccio; skip WAN pnpm cache thrash there.
+        package-manager-cache: ${{ inputs.skip-cache != 'true' && runner.environment != 'self-hosted' }}
+        cache: ${{ inputs.skip-cache != 'true' && runner.environment != 'self-hosted' && 'pnpm' || '' }}
 
     - name: Install dependencies
       shell: bash

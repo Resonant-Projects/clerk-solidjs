@@ -32,12 +32,19 @@ runs:
         path: ~/.cache/ms-playwright
         key: ${{ runner.os }}-${{ runner.arch }}-playwright-chromium-${{ steps.playwright-version.outputs.version }}
 
+    # ARC pods bake Playwright Chromium shared libraries and run non-root without
+    # sudo, so only install the browser binary there on cache miss.
+    - name: Install Playwright Chromium (self-hosted ARC)
+      if: runner.environment == 'self-hosted' && steps.playwright-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: pnpm exec playwright install chromium
+
     - name: Install Playwright Chromium and system dependencies
-      if: steps.playwright-cache.outputs.cache-hit != 'true'
+      if: runner.environment != 'self-hosted' && steps.playwright-cache.outputs.cache-hit != 'true'
       shell: bash
       run: pnpm exec playwright install --with-deps chromium
 
     - name: Install Playwright Chromium system dependencies
-      if: steps.playwright-cache.outputs.cache-hit == 'true'
+      if: runner.environment != 'self-hosted' && steps.playwright-cache.outputs.cache-hit == 'true'
       shell: bash
       run: pnpm exec playwright install-deps chromium
