@@ -18,7 +18,7 @@ concurrency:
 jobs:
   changes:
     name: Detect changed paths
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) && 'clerk-solidjs-arc' || 'ubuntu-latest' }}
     timeout-minutes: 5
     outputs:
       code: ${{ steps.filter.outputs.code }}
@@ -134,126 +134,15 @@ jobs:
           writeOutputs(code, packageDocs, 'classified changed paths');
           NODE
 
-  build:
-    name: Build
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: CI setup
-        uses: ./.github/actions/ci-setup
-      - name: Build
-        run: pnpm run build
-      - name: Install Playwright Chromium
-        uses: ./.github/actions/install-playwright
-      - name: Test start mode without hosted credentials
-        run: node scripts/smoke-start-mode.mjs
-
-  tests:
-    name: Tests (solid-js ${{ matrix.solid-js-label }})
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - solid-js-label: latest
-            solid-js-version: latest
-          - solid-js-label: 2.0.5
-            solid-js-version: 2.0.5
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: CI setup
-        uses: ./.github/actions/ci-setup
-        with:
-          cache-scope: tests-${{ matrix.solid-js-label }}
-      - name: Pin solid-js to oldest supported Solid 2
-        if: matrix.solid-js-version != 'latest'
-        env:
-          SOLID_JS_VERSION: ${{ matrix.solid-js-version }}
-        run: |
-          node - <<'NODE'
-          const fs = require('node:fs');
-          const edits = [
-            ['packages/clerk-solidjs/package.json', (pkg) => {
-              const version = process.env.SOLID_JS_VERSION;
-              pkg.devDependencies['solid-js'] = version;
-              pkg.devDependencies['@solidjs/web'] = version;
-            }],
-            ['examples/solid-vite/package.json', (pkg) => {
-              pkg.dependencies['solid-js'] = process.env.SOLID_JS_VERSION;
-              pkg.dependencies['@solidjs/web'] = process.env.SOLID_JS_VERSION;
-            }],
-          ];
-          for (const [path, edit] of edits) {
-            const pkg = JSON.parse(fs.readFileSync(path, 'utf8'));
-            edit(pkg);
-            fs.writeFileSync(path, `${JSON.stringify(pkg, null, 2)}\n`);
-          }
-          NODE
-      - name: Reinstall with oldest supported solid-js
-        if: matrix.solid-js-version != 'latest'
-        run: pnpm install --no-frozen-lockfile
-      - name: Verify resolved solid-js version
-        run: |
-          node - <<'NODE'
-          const fs = require('node:fs');
-          const paths = [
-            'examples/solid-vite/node_modules/solid-js/package.json',
-            'packages/clerk-solidjs/node_modules/solid-js/package.json',
-          ];
-          for (const path of paths) {
-            const version = JSON.parse(fs.readFileSync(path, 'utf8')).version;
-            console.log(`${path}: ${version}`);
-            if ('${{ matrix.solid-js-version }}' !== 'latest' && version !== '${{ matrix.solid-js-version }}') {
-              process.exit(1);
-            }
-          }
-          NODE
-      - name: Test
-        run: pnpm run test
-
-  oldest-node:
-    # The oldest Node.js `engines` allows. Its Response differs from newer
-    # releases'. jsdom needs a newer Node, so only the server tests run here.
-    name: Server on Node 22.12
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: CI setup
-        uses: ./.github/actions/ci-setup
-        with:
-          node-version: "22.12"
-          turbo-cache: "false"
-      - name: Build
-        run: pnpm --filter @resonant-projects/clerk-solidjs run build
-      - name: Check dist
-        run: pnpm --filter @resonant-projects/clerk-solidjs run check:dist
-      - name: Test
-        run: pnpm --filter @resonant-projects/clerk-solidjs exec vitest run --project node
-
-  quality:
-    name: Quality & export paths
+  verify:
+    # Consolidates all non-secret verification steps onto one runner so same-repo
+    # PRs fan out cleanly across the 2-pod `clerk-solidjs-arc` scale set alongside
+    # the secret-gated `smoke` job with zero queueing and one shared setup pass.
+    name: Verify (quality, build, tests, compat)
     needs: changes
     if: needs.changes.outputs.code == 'true' || needs.changes.outputs.package_docs == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    runs-on: ${{ (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) && 'clerk-solidjs-arc' || 'ubuntu-latest' }}
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -262,6 +151,8 @@ jobs:
       - name: CI setup
         id: setup
         uses: ./.github/actions/ci-setup
+        with:
+          cache-scope: verify
       - name: Format check
         run: pnpm run format:check
       - name: Lint
@@ -270,15 +161,97 @@ jobs:
       - name: Type-check
         if: (success() || failure()) && steps.setup.outcome == 'success' && needs.changes.outputs.code == 'true'
         run: pnpm run type-check
-      - name: Build package
-        id: build-package
+      - name: Build workspace
+        id: build
         if: (success() || failure()) && steps.setup.outcome == 'success' && needs.changes.outputs.code == 'true'
-        run: pnpm --filter @resonant-projects/clerk-solidjs run build
+        run: pnpm run build
       - name: Check dist
-        if: (success() || failure()) && steps.build-package.outcome == 'success' && needs.changes.outputs.code == 'true'
+        if: (success() || failure()) && steps.build.outcome == 'success' && needs.changes.outputs.code == 'true'
         # Export paths exist, and `.` and `./start` share one copy of the
         # Clerk contexts under the browser, node and solid conditions.
         run: pnpm --filter @resonant-projects/clerk-solidjs run check:dist
+      - name: Install Playwright Chromium
+        id: playwright
+        if: (success() || failure()) && steps.build.outcome == 'success' && needs.changes.outputs.code == 'true'
+        uses: ./.github/actions/install-playwright
+      - name: Test start mode without hosted credentials
+        if: (success() || failure()) && steps.playwright.outcome == 'success' && needs.changes.outputs.code == 'true'
+        run: node scripts/smoke-start-mode.mjs
+      - name: Tests (solid-js latest)
+        if: (success() || failure()) && steps.setup.outcome == 'success' && needs.changes.outputs.code == 'true'
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          for (const path of [
+            'examples/solid-vite/node_modules/solid-js/package.json',
+            'packages/clerk-solidjs/node_modules/solid-js/package.json',
+          ]) {
+            console.log(`${path}: ${JSON.parse(fs.readFileSync(path, 'utf8')).version}`);
+          }
+          NODE
+          pnpm run test
+      # The oldest Node.js `engines` allows. Its Response differs from newer
+      # releases'. jsdom needs a newer Node, so only the server tests run here.
+      - name: Set up Node.js 22.12
+        id: node22
+        if: (success() || failure()) && steps.setup.outcome == 'success' && needs.changes.outputs.code == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22.12"
+          package-manager-cache: false
+      - name: Server on Node 22.12
+        if: (success() || failure()) && steps.node22.outcome == 'success' && needs.changes.outputs.code == 'true'
+        run: |
+          pnpm --filter @resonant-projects/clerk-solidjs run build
+          pnpm --filter @resonant-projects/clerk-solidjs run check:dist
+          pnpm --filter @resonant-projects/clerk-solidjs exec vitest run --project node
+      - name: Restore default Node.js
+        id: node-default
+        if: (success() || failure()) && steps.setup.outcome == 'success' && needs.changes.outputs.code == 'true'
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Tests (solid-js 2.0.5)
+        if: (success() || failure()) && steps.node-default.outcome == 'success' && needs.changes.outputs.code == 'true'
+        env:
+          SOLID_JS_VERSION: "2.0.5"
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const version = process.env.SOLID_JS_VERSION;
+          const edits = [
+            ['packages/clerk-solidjs/package.json', (pkg) => {
+              pkg.devDependencies['solid-js'] = version;
+              pkg.devDependencies['@solidjs/web'] = version;
+            }],
+            ['examples/solid-vite/package.json', (pkg) => {
+              pkg.dependencies['solid-js'] = version;
+              pkg.dependencies['@solidjs/web'] = version;
+            }],
+          ];
+          for (const [path, edit] of edits) {
+            const pkg = JSON.parse(fs.readFileSync(path, 'utf8'));
+            edit(pkg);
+            fs.writeFileSync(path, `${JSON.stringify(pkg, null, 2)}\n`);
+          }
+          NODE
+          pnpm install --no-frozen-lockfile
+          node - <<'NODE'
+          const fs = require('node:fs');
+          const expected = process.env.SOLID_JS_VERSION;
+          for (const path of [
+            'examples/solid-vite/node_modules/solid-js/package.json',
+            'packages/clerk-solidjs/node_modules/solid-js/package.json',
+          ]) {
+            const version = JSON.parse(fs.readFileSync(path, 'utf8')).version;
+            console.log(`${path}: ${version}`);
+            if (version !== expected) {
+              process.exit(1);
+            }
+          }
+          NODE
+          pnpm exec turbo test --force
 
   smoke:
     name: Smoke example
@@ -295,7 +268,7 @@ jobs:
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 'dependabot[bot]' &&
       github.event.pull_request.user.login != 'renovate[bot]'))
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) && 'clerk-solidjs-arc' || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
       - name: Checkout
@@ -330,12 +303,9 @@ jobs:
     if: ${{ always() }}
     needs:
       - changes
-      - build
-      - tests
-      - oldest-node
-      - quality
+      - verify
       - smoke
-    runs-on: ubuntu-latest
+    runs-on: ${{ (github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) && 'clerk-solidjs-arc' || 'ubuntu-latest' }}
     timeout-minutes: 5
     steps:
       - name: Verify required jobs passed
@@ -376,10 +346,7 @@ jobs:
 
           const expected = {
             changes: 'success',
-            build: hasCode ? 'success' : 'skipped',
-            tests: hasCode ? 'success' : 'skipped',
-            'oldest-node': hasCode ? 'success' : 'skipped',
-            quality: hasCode || hasPackageDocs ? 'success' : 'skipped',
+            verify: hasCode || hasPackageDocs ? 'success' : 'skipped',
             smoke: hasCode && hasSecrets ? 'success' : 'skipped',
           };
 
