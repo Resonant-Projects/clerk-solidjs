@@ -1,5 +1,11 @@
 # clerk-solidjs
 
+## 5.1.2
+
+### Patch Changes
+
+- ca2f4f3: Calling `reload()` on a sign-in's `firstFactorVerification` or `secondFactorVerification` before Clerk has loaded now throws `reload() called before Clerk is loaded`. The message named `__internal_toSnapshot` instead.
+
 ## 5.1.1
 
 ### Patch Changes
