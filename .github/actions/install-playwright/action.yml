@@ -1,0 +1,43 @@
+name: "Install Playwright Chromium"
+description: "Restore cached Playwright Chromium binaries and ensure OS dependencies are installed"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Resolve Playwright version
+      id: playwright-version
+      shell: bash
+      run: |
+        node - <<'NODE'
+        const fs = require('node:fs');
+        const lock = fs.readFileSync('pnpm-lock.yaml', 'utf8');
+        const versions = [
+          ...new Set(
+            [...lock.matchAll(/^  ['"]?playwright-core@([^:'"(]+)['"]?:/gm)].map(
+              (match) => match[1],
+            ),
+          ),
+        ].sort();
+        if (versions.length === 0) {
+          console.error('Failed to resolve playwright-core version from pnpm-lock.yaml');
+          process.exit(1);
+        }
+        fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${versions.join('-')}\n`);
+        NODE
+
+    - name: Cache Playwright Chromium
+      id: playwright-cache
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/ms-playwright
+        key: ${{ runner.os }}-${{ runner.arch }}-playwright-chromium-${{ steps.playwright-version.outputs.version }}
+
+    - name: Install Playwright Chromium and system dependencies
+      if: steps.playwright-cache.outputs.cache-hit != 'true'
+      shell: bash
+      run: pnpm exec playwright install --with-deps chromium
+
+    - name: Install Playwright Chromium system dependencies
+      if: steps.playwright-cache.outputs.cache-hit == 'true'
+      shell: bash
+      run: pnpm exec playwright install-deps chromium

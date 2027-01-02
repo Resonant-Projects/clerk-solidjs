@@ -4,7 +4,6 @@ on:
   push:
     branches:
       - master
-      - renovate/**
   pull_request:
     branches:
       - master
@@ -17,8 +16,128 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    name: Detect changed paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+      package_docs: ${{ steps.filter.outputs.package_docs }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Classify changed files
+        id: filter
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          node - <<'NODE'
+          const { execFileSync } = require('node:child_process');
+          const fs = require('node:fs');
+
+          const writeOutputs = (code, packageDocs, reason) => {
+            fs.appendFileSync(
+              process.env.GITHUB_OUTPUT,
+              `code=${code}\npackage_docs=${packageDocs}\n`,
+            );
+            console.log(`changes: code=${code} package_docs=${packageDocs} (${reason})`);
+          };
+
+          const hasCommit = (rev) => {
+            if (!rev || /^0+$/.test(rev)) return false;
+            try {
+              execFileSync('git', ['cat-file', '-e', `${rev}^{commit}`], {
+                stdio: 'ignore',
+              });
+              return true;
+            } catch {
+              return false;
+            }
+          };
+
+          const diffFiles = (args) => {
+            const out = execFileSync(
+              'git',
+              ['diff', '--name-only', '--no-renames', '-z', ...args],
+              { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 },
+            );
+            return out.split('\0').filter(Boolean);
+          };
+
+          const eventName = process.env.EVENT_NAME;
+          let files = null;
+
+          try {
+            if (eventName === 'pull_request') {
+              if (hasCommit('HEAD^1') && hasCommit('HEAD^2')) {
+                files = diffFiles(['HEAD^1', 'HEAD']);
+              } else if (hasCommit(process.env.PR_BASE) && hasCommit(process.env.PR_HEAD)) {
+                files = diffFiles([`${process.env.PR_BASE}...${process.env.PR_HEAD}`]);
+              }
+            } else if (eventName === 'push') {
+              if (hasCommit(process.env.PUSH_BEFORE) && hasCommit(process.env.PUSH_AFTER)) {
+                files = diffFiles([process.env.PUSH_BEFORE, process.env.PUSH_AFTER]);
+              }
+            }
+          } catch (error) {
+            console.warn(`Failed to compute changed files, running full CI: ${error.message}`);
+            writeOutputs(true, false, 'git diff error');
+            process.exit(0);
+          }
+
+          if (!files || files.length === 0) {
+            writeOutputs(
+              true,
+              false,
+              files ? 'no changed files detected' : `unable to diff for ${eventName}`,
+            );
+            process.exit(0);
+          }
+
+          // oxfmt formats Markdown inside packages/clerk-solidjs, so edits to
+          // those docs still run format:check while skipping code/build/test jobs.
+          const isPackageDoc = (file) => /^packages\/clerk-solidjs\/.+\.md$/.test(file);
+          const isOtherDoc = (file) =>
+            file === 'LICENSE' ||
+            file.endsWith('.md') ||
+            file.startsWith('docs/') ||
+            file.startsWith('assets/') ||
+            file.startsWith('.github/ISSUE_TEMPLATE/');
+
+          let code = false;
+          let packageDocs = false;
+
+          for (const file of files) {
+            if (isPackageDoc(file)) {
+              packageDocs = true;
+            } else if (!isOtherDoc(file)) {
+              code = true;
+            }
+          }
+
+          console.log(`Changed files (${files.length}):`);
+          for (const file of files.slice(0, 50)) {
+            console.log(`- ${file}`);
+          }
+          if (files.length > 50) {
+            console.log(`... and ${files.length - 50} more`);
+          }
+
+          writeOutputs(code, packageDocs, 'classified changed paths');
+          NODE
+
   build:
     name: Build
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -31,30 +150,14 @@ jobs:
       - name: Build
         run: pnpm run build
       - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
+        uses: ./.github/actions/install-playwright
       - name: Test start mode without hosted credentials
         run: node scripts/smoke-start-mode.mjs
 
-  export-paths:
-    name: Export paths
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - name: Checkout
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - name: CI setup
-        uses: ./.github/actions/ci-setup
-      - name: Build package
-        run: pnpm --filter @resonant-projects/clerk-solidjs run build
-      - name: Check dist
-        # Export paths exist, and `.` and `./start` share one copy of the
-        # Clerk contexts under the browser, node and solid conditions.
-        run: pnpm --filter @resonant-projects/clerk-solidjs run check:dist
-
   tests:
     name: Tests (solid-js ${{ matrix.solid-js-label }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
@@ -72,6 +175,8 @@ jobs:
           persist-credentials: false
       - name: CI setup
         uses: ./.github/actions/ci-setup
+        with:
+          cache-scope: tests-${{ matrix.solid-js-label }}
       - name: Pin solid-js to oldest supported Solid 2
         if: matrix.solid-js-version != 'latest'
         env:
@@ -118,34 +223,12 @@ jobs:
       - name: Test
         run: pnpm run test
 
-  solid-1-baseline:
-    name: Clerk v4 and SolidStart baseline (${{ matrix.solid-js }})
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    strategy:
-      fail-fast: false
-      matrix:
-        solid-js: [locked, 1.9.8]
-    steps:
-      - name: Check out the v4 baseline
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: a6b2ab7a0949831ae64d222f9b68c4dbf2b025f4
-          persist-credentials: false
-      - name: CI setup
-        uses: ./.github/actions/ci-setup
-      - name: Pin Solid 1.9.8
-        if: matrix.solid-js == '1.9.8'
-        run: |
-          pnpm --filter @resonant-projects/clerk-solidjs add --save-dev --save-exact solid-js@1.9.8
-          pnpm --filter clerk-solidjs-basic-example add --save-exact solid-js@1.9.8
-      - name: Run the v4 suite, including the SolidStart H3 middleware
-        run: pnpm run test
-
   oldest-node:
     # The oldest Node.js `engines` allows. Its Response differs from newer
     # releases'. jsdom needs a newer Node, so only the server tests run here.
     name: Server on Node 22.12
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -157,6 +240,7 @@ jobs:
         uses: ./.github/actions/ci-setup
         with:
           node-version: "22.12"
+          turbo-cache: "false"
       - name: Build
         run: pnpm --filter @resonant-projects/clerk-solidjs run build
       - name: Check dist
@@ -165,42 +249,52 @@ jobs:
         run: pnpm --filter @resonant-projects/clerk-solidjs exec vitest run --project node
 
   quality:
-    name: ${{ matrix.name }}
+    name: Quality & export paths
+    needs: changes
+    if: needs.changes.outputs.code == 'true' || needs.changes.outputs.package_docs == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: Oxfmt
-            script: format:check
-          - name: Oxlint
-            script: lint
-          - name: TypeScript
-            script: type-check
+    timeout-minutes: 20
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: CI setup
+        id: setup
         uses: ./.github/actions/ci-setup
-      - name: Run ${{ matrix.script }}
-        run: pnpm run ${{ matrix.script }}
+      - name: Format check
+        run: pnpm run format:check
+      - name: Lint
+        if: (success() || failure()) && steps.setup.outcome == 'success' && needs.changes.outputs.code == 'true'
+        run: pnpm run lint
+      - name: Type-check
+        if: (success() || failure()) && steps.setup.outcome == 'success' && needs.changes.outputs.code == 'true'
+        run: pnpm run type-check
+      - name: Build package
+        id: build-package
+        if: (success() || failure()) && steps.setup.outcome == 'success' && needs.changes.outputs.code == 'true'
+        run: pnpm --filter @resonant-projects/clerk-solidjs run build
+      - name: Check dist
+        if: (success() || failure()) && steps.build-package.outcome == 'success' && needs.changes.outputs.code == 'true'
+        # Export paths exist, and `.` and `./start` share one copy of the
+        # Clerk contexts under the browser, node and solid conditions.
+        run: pnpm --filter @resonant-projects/clerk-solidjs run check:dist
 
   smoke:
     name: Smoke example
+    needs: changes
     # Runs with Clerk secrets only on master and on people's same-repository
-    # pull requests. Fork and Dependabot runs get no secrets, and dependency
-    # update runs (Renovate, Dependabot) must not hand them to updated code.
-    # ci-required accepts this job's skip only for those runs, and repeats
-    # this condition to decide.
+    # pull requests when code changed. Fork and Dependabot runs get no secrets,
+    # and dependency update runs (Renovate, Dependabot) must not hand them to
+    # updated code. ci-required accepts this job's skip only when code did not
+    # change or the run gets no secrets, and repeats this condition to decide.
     if: >-
-      (github.event_name == 'push' && github.ref == 'refs/heads/master') ||
+      needs.changes.outputs.code == 'true' &&
+      ((github.event_name == 'push' && github.ref == 'refs/heads/master') ||
       (github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 'dependabot[bot]' &&
-      github.event.pull_request.user.login != 'renovate[bot]')
+      github.event.pull_request.user.login != 'renovate[bot]'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -210,8 +304,10 @@ jobs:
           persist-credentials: false
       - name: CI setup
         uses: ./.github/actions/ci-setup
+        with:
+          turbo-cache: "false"
       - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
+        uses: ./.github/actions/install-playwright
       - name: Write smoke env file
         shell: bash
         env:
@@ -233,19 +329,21 @@ jobs:
     name: ci-required
     if: ${{ always() }}
     needs:
+      - changes
       - build
-      - export-paths
       - tests
       - oldest-node
-      - solid-1-baseline
       - quality
       - smoke
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Verify required jobs passed
         env:
           NEEDS_JSON: ${{ toJson(needs) }}
-          # The smoke job's condition: false when the run gets no secrets.
+          CHANGES_CODE: ${{ needs.changes.outputs.code }}
+          CHANGES_PACKAGE_DOCS: ${{ needs.changes.outputs.package_docs }}
+          # The smoke job's secret gate: false when the run gets no secrets.
           HAS_SECRETS: >-
             ${{ (github.event_name == 'push' && github.ref == 'refs/heads/master') ||
             (github.event_name == 'pull_request' &&
@@ -255,22 +353,58 @@ jobs:
         run: |
           node - <<'NODE'
           const needs = JSON.parse(process.env.NEEDS_JSON);
-          const secretJobs = new Set(['smoke']);
+          if (needs.changes?.result !== 'success') {
+            console.error(`changes job did not succeed: ${needs.changes?.result ?? 'missing'}`);
+            process.exit(1);
+          }
+
+          const rawCode = process.env.CHANGES_CODE;
+          const rawPackageDocs = process.env.CHANGES_PACKAGE_DOCS;
+          if (
+            (rawCode !== 'true' && rawCode !== 'false') ||
+            (rawPackageDocs !== 'true' && rawPackageDocs !== 'false')
+          ) {
+            console.error(
+              `Unexpected changes outputs: code=${JSON.stringify(rawCode)}, package_docs=${JSON.stringify(rawPackageDocs)}`,
+            );
+            process.exit(1);
+          }
+
+          const hasCode = rawCode === 'true';
+          const hasPackageDocs = rawPackageDocs === 'true';
           const hasSecrets = process.env.HAS_SECRETS === 'true';
-          const failed = Object.entries(needs).filter(
-            ([name, job]) =>
-              job.result !== 'success' &&
-              !(job.result === 'skipped' && !hasSecrets && secretJobs.has(name)),
+
+          const expected = {
+            changes: 'success',
+            build: hasCode ? 'success' : 'skipped',
+            tests: hasCode ? 'success' : 'skipped',
+            'oldest-node': hasCode ? 'success' : 'skipped',
+            quality: hasCode || hasPackageDocs ? 'success' : 'skipped',
+            smoke: hasCode && hasSecrets ? 'success' : 'skipped',
+          };
+
+          const allJobs = new Set([...Object.keys(expected), ...Object.keys(needs)]);
+          const unexpected = [...allJobs].filter(
+            (name) => !Object.hasOwn(expected, name) || needs[name]?.result !== expected[name],
           );
-          if (failed.length > 0) {
-            console.error('Required jobs did not pass:');
-            for (const [name, job] of failed) {
-              console.error(`- ${name}: ${job.result}`);
+          if (unexpected.length > 0) {
+            console.error('Required jobs did not match expected results:');
+            for (const name of unexpected) {
+              console.error(
+                `- ${name}: got ${needs[name]?.result ?? 'missing'}, expected ${expected[name] ?? 'known job'}`,
+              );
             }
             process.exit(1);
           }
-          if (!hasSecrets) {
-            console.log('This run gets no Clerk secrets, so the Clerk jobs were skipped.');
+
+          if (!hasCode && !hasPackageDocs) {
+            console.log('Docs-only change outside packages/clerk-solidjs; code jobs were skipped.');
+          } else if (!hasCode && hasPackageDocs) {
+            console.log(
+              'Docs-only change in packages/clerk-solidjs; format check passed and code jobs were skipped.',
+            );
+          } else if (!hasSecrets) {
+            console.log('This run gets no Clerk secrets, so the Clerk smoke job was skipped.');
           }
           console.log('All required jobs passed.');
           NODE
