@@ -3,8 +3,22 @@ name: E2E
 on:
   push:
     branches: [master]
+    paths-ignore:
+      - "**/*.md"
+      - ".changeset/*.md"
+      - "docs/**"
+      - "assets/**"
+      - "LICENSE"
+      - ".github/ISSUE_TEMPLATE/**"
   pull_request:
     branches: [master]
+    paths-ignore:
+      - "**/*.md"
+      - ".changeset/*.md"
+      - "docs/**"
+      - "assets/**"
+      - "LICENSE"
+      - ".github/ISSUE_TEMPLATE/**"
 
 permissions:
   contents: read
@@ -50,13 +64,16 @@ jobs:
         include:
           - name: SolidStart, Solid 2 SPA and Solid 2 start mode
             apps: basic,solid-vite,solid-start-mode
+            cache-scope: e2e-locked
           - name: SolidStart 2.0.0, router 0.16.0
             apps: basic
             solidjs-start: 2.0.0
             solidjs-router: 0.16.0
+            cache-scope: e2e-start-2.0.0-router-0.16.0
           - name: router 0.16.0
             apps: basic
             solidjs-router: 0.16.0
+            cache-scope: e2e-router-0.16.0
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -65,6 +82,8 @@ jobs:
 
       - name: CI setup
         uses: ./.github/actions/ci-setup
+        with:
+          cache-scope: ${{ matrix.cache-scope }}
 
       - name: Pin SolidStart and the router
         if: matrix.solidjs-start || matrix.solidjs-router
@@ -127,7 +146,7 @@ jobs:
         run: pnpm run build
 
       - name: Install Playwright Chromium
-        run: pnpm exec playwright install --with-deps chromium
+        uses: ./.github/actions/install-playwright
 
       - name: Run E2E tests
         env:

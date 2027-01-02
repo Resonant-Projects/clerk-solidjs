@@ -1,0 +1,41 @@
+# Runs the historical Clerk v4 and SolidStart (Solid 1) baseline test suite on a
+# daily schedule and on demand. The job checks out a fixed pre-Solid-2 commit and
+# does not test pull request changes, so it runs outside per-PR CI.
+name: V4 Baseline
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # Daily at 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  solid-1-baseline:
+    name: Clerk v4 and SolidStart baseline (${{ matrix.solid-js }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        solid-js: [locked, 1.9.8]
+    steps:
+      - name: Check out the v4 baseline
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: a6b2ab7a0949831ae64d222f9b68c4dbf2b025f4
+          persist-credentials: false
+      - name: CI setup
+        uses: ./.github/actions/ci-setup
+      - name: Pin Solid 1.9.8
+        if: matrix.solid-js == '1.9.8'
+        run: |
+          pnpm --filter @resonant-projects/clerk-solidjs add --save-dev --save-exact solid-js@1.9.8
+          pnpm --filter clerk-solidjs-basic-example add --save-exact solid-js@1.9.8
+      - name: Run the v4 suite, including the SolidStart H3 middleware
+        run: pnpm exec turbo test --force
