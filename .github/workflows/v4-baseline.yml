@@ -38,4 +38,4 @@ jobs:
           pnpm --filter @resonant-projects/clerk-solidjs add --save-dev --save-exact solid-js@1.9.8
           pnpm --filter clerk-solidjs-basic-example add --save-exact solid-js@1.9.8
       - name: Run the v4 suite, including the SolidStart H3 middleware
-        run: pnpm run test
+        run: pnpm exec turbo test --force
