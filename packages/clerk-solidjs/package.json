@@ -1,6 +1,6 @@
 {
   "name": "@resonant-projects/clerk-solidjs",
-  "version": "5.1.1",
+  "version": "5.1.2",
   "private": false,
   "description": "Clerk SDK for Solid 2",
   "keywords": [
